@@ -1,7 +1,7 @@
 -- Scenario "skid": the plan's clean throw (arc half past 3) at the circle on
 -- bare ground 5 m out, past the king, on grass: the baton lands there and kicks on along the
 -- lawn. Frames: 1 the landing,
--- 2 0.3 s later, 3 at rest. The check wants a kick of 0.4 to 2.5 m from the
+-- 2 0.3 s later, 3 at rest. The check wants a kick of 0.15 to 2.5 m from the
 -- first touch to the rest point (skid-sand wants much less).
 import "selftest/_throw"
 
@@ -39,4 +39,7 @@ function st.skidScenario(surface, minKick, maxKick)
 	}
 end
 
-st.scenarios.skid = st.skidScenario("grass", 0.4, 2.5)
+-- (engine 1.5.0: the square arrival brings the baton down level and end on, not upright
+-- and turning over, and it kicks on less: 0.26 m on grass where 1.4's went 1.5; sand
+-- stops it at about 0, snow about 1.1 on the desktop)
+st.scenarios.skid = st.skidScenario("grass", 0.15, 2.5)

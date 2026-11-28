@@ -177,7 +177,9 @@ st.scenarios["drive"] = {
 				if err then fail(err) end
 				local sol = ctx.scene.sol
 				if not (sol.loft > 3 and sol.loft < 7) then fail(fmt("4 m: the default loft %.1f", sol.loft)) end
-				if not (sol.speed > 10 and sol.speed < 10.6) then fail(fmt("4 m: the default speed %.2f m/s", sol.speed)) end
+				-- (engine 1.5.0: the square plan aims the leading end 0.7 up the kubb's face, aim
+				-- height 0.105 for 0.152, on a shorter line: 9.48 m/s where 1.4 planned 10.14)
+				if not (sol.speed > 9.2 and sol.speed < 9.8) then fail(fmt("4 m: the default speed %.2f m/s", sol.speed)) end
 				ctx.d4 = fmt("4m rel=%.1f loft=%.1f v=%.2f", sol.release, sol.loft, sol.speed)
 			end
 		elseif ctx.part == 2 then

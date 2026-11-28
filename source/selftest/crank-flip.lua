@@ -36,7 +36,9 @@ st.scenarios["crank-flip"] = st.throwScenario {
 		end,
 		function(s)
 			local sw = s.swing
-			if s.throws == 0 and sw.phase == "winding" and sw.arm < -60 then
+			-- the flick ends the arm at the release's angle back (60 at 8 m), a hair either
+			-- side of it by the crank's float steps: 59 counts
+			if s.throws == 0 and sw.phase == "winding" and sw.arm < -59 then
 				seen.wound = true
 				return true
 			end

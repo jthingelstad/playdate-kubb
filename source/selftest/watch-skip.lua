@@ -1,6 +1,6 @@
 -- Scenario "watch-skip" (1.1.0): the Playdate's turn against the Playdate, watched
 -- and skipped. The same match twice to turn 4 (the player's throws from
--- core/autothrow seed 5, the Playdate's cpuSeed 7, raising by hand with Auto raise
+-- core/autothrow seed 5, the Playdate's cpuSeed 3, raising by hand with Auto raise
 -- on, punishment kubbs placed with A): first watched at SPEED 4X (B pressed twice
 -- on the Playdate's first throw: 1X -> 2X -> 4X), then with A, SKIP, pressed at the
 -- start of every Playdate turn and raise. The check: both game files are the same, line for
@@ -17,7 +17,9 @@ import "core/match"
 local scene, cmatch = tw.scenes.match, tw.match
 local B, A = { press = { "b" } }, { press = { "a" } }
 
-local OPTS = { vs = "B", seed = 5, cpuSeed = 7, maxTurns = 4, cpuThink = 0.12, skipHandoff = true, instantPlayer = true,
+-- (cpuSeed 3 since engine 1.5.0: its throws changed, and with 7, 1 or 2 the Playdate
+-- has nothing to raise by turn 4)
+local OPTS = { vs = "B", seed = 5, cpuSeed = 3, maxTurns = 4, cpuThink = 0.12, skipHandoff = true, instantPlayer = true,
 	byHand = true, noSave = true, noFile = true, computer = "club" }
 
 local function run(ctx, which)
