@@ -18,7 +18,9 @@ st.scenarios["clock-throw"] = st.throwScenario {
 		function(s, f) return f == 3 end,
 		function(s)
 			local sw = s.swing
-			if sw.phase == "winding" and sw.back >= s.sol.powerLo + 2 then promptSeen = s.promptText; return true end
+			-- inside the power target: the wind-up stops on its centre (powerLo + 2 at 8 m), which
+			-- the crank's float steps can leave a hair short of (engine 1.5.0's plan), so 1.5 in
+			if sw.phase == "winding" and sw.back >= s.sol.powerLo + 1.5 then promptSeen = s.promptText; return true end
 		end,
 		function(s) return s.mode == "flight" and s.showTime > 0.35 end,
 		st.restShot(30),
