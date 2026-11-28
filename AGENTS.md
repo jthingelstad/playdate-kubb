@@ -68,7 +68,7 @@ nothing else without asking.
 - `source/core/` is the Kubb Engine's `core/` (`jthingelstad/kubb-engine`) at the release
   tag in `engine-core.json`, byte for byte, and `source/engine/version.lua` is the engine's
   `version.lua` at the same tag (`tw.engine.version`, the version the title shows). Today:
-  v1.4.1. Never edit `source/core` or `source/engine`. Fix behaviour in
+  v1.5.0. Never edit `source/core` or `source/engine`. Fix behaviour in
   kubb-engine, release it there as a tag, then `make vendor-sync TAG=vX.Y.Z` here (it
   reads the tag from the checkout `../kubb-engine` or `$KUBB_ENGINE` through git, never
   its working tree, and refuses files that disagree with the tag's `engine.json`). Never
@@ -79,7 +79,7 @@ nothing else without asking.
 - The core's rules (pure Lua, no `playdate.*`, no tables per physics step, tolerances not
   bit-exact) and its notes, tests and tools are in kubb-engine's `AGENTS.md`.
 - Playdate-only pure modules live in `source/device/` (`version`, `crank`, `frametel`,
-  `microbench`, `namepick`, `enginetune`), tested on the desktop like the core and kept
+  `microbench`, `namepick`, `enginetune`, `batonhand`), tested on the desktop like the core and kept
   free of `playdate.*`.
   Drawing, input and files live in `main.lua`, `input.lua`, `recorder.lua`, `scenes/`,
   `render/` and `selftest/`. In per-frame paths avoid making tables or closures.

@@ -161,7 +161,8 @@ local function baseSetup()
 end
 
 -- The plan's clean throw at (tx, ty) from (px, py): an action for
--- throw.autoLaunch, with its plan (so the throw leaves the plan's hand).
+-- throw.autoLaunch, with its plan (so the throw leaves the plan's hand) and its
+-- lean (engine 1.5.0: L.tip, the square arrival on the person's meter).
 local CLEAN = { back = 0, releaseAngle = 0, flickFrac = 1, smoothness = 1, shake = 0, pull = 1, how = "stopped" }
 local function cleanBaton(s, tx, ty, px, py)
 	throw.aimAt(s, tx, ty)
@@ -171,7 +172,7 @@ local function cleanBaton(s, tx, ty, px, py)
 	local _, lv = throw.planBy(s)   -- a person's: the meter's (no level), engine 0.13
 	local L = plan.launch(sol, CLEAN, { projectile = "baton", tilt = 0, spin = 0, level = lv }, {})
 	return { x = s.playerX, y = s.playerY, swivel = L.swivel, loftDeg = L.loft, speed = L.speed,
-		tumbleRate = L.tumble, tilt = L.tilt or 0, legal = L.legal, plan = sol }
+		tumbleRate = L.tumble, tilt = L.tilt or 0, legal = L.legal, plan = sol, tip = L.tip }
 end
 
 perf.throws = {
