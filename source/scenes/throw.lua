@@ -486,6 +486,16 @@ local function replan(s)
 	end
 	local sol = plan.solve(q, s.sol)
 	s.swivel, s.loftDeg = sol.swivel, sol.loft
+	-- (engine 1.5.0) a square plan at a piece solves its line short of the target (the
+	-- baton's leading end, not its centre, meets the face) but keeps sol.dist the target's
+	-- distance: the arc's range is then the solved launch's own carry to sol.aimZ in
+	-- sol.flightT, worked out once a solve (about half a millisecond on the device), not
+	-- per drawn frame (arcLaunch; Codex on #174). nil: sol.dist is the line's range
+	s.arcR = nil
+	if sol.square and not kubb and sol.flightT and sol.speed and sol.speed > 0 then
+		local ft = flight.tune
+		s.arcR = flight.carry(sol.speed, rad(sol.loft), (sol.handZ or ft.handHeight) - (sol.aimZ or 0), ft.dragK.baton)
+	end
 	s.planLevel, s.planDirty, s.planSkipped, s.planStale = q.meter or q.level, false, false, false
 	throw.solves = (throw.solves or 0) + 1   -- (self-tests count the scene's solves)
 end
@@ -1847,6 +1857,9 @@ local function arcLaunch(s)
 	local Tdraw = nil
 	if s.projectile ~= "kubb" and sol.flightT and sol.dist then
 		T, R, z1 = sol.flightT, sol.dist > 0.1 and sol.dist or 0.1, sol.aimZ or 0
+		-- a square plan's line (replan's s.arcR, from the hand: put back the hand's step
+		-- ahead, which is taken off below)
+		if s.arcR then R = s.arcR + (sol.handFwd or 0) end
 		local face = s.aimFace
 		if face and face > 0 and face < R then Tdraw = T * face / R end
 	elseif not (s.drill and T and R) then
