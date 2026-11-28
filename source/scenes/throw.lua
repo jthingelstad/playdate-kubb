@@ -41,6 +41,7 @@ import "recorder"
 import "framelog"
 import "device/frametel"
 import "device/crank"
+import "device/batonhand"
 import "core/drill"
 import "core/throwplan"
 import "core/howto"
@@ -54,6 +55,7 @@ local phys, playback, frametel, drill, plan = tw.world, tw.playback, tw.frametel
 local render, hud, burst = tw.render.world, tw.render.hud, tw.render.burst
 local burstpick = tw.burstpick
 local crank = tw.crank
+local batonhand = tw.batonhand
 local sound = tw.sound
 local max, min, rad, abs, sqrt, floor = math.max, math.min, math.rad, math.abs, math.sqrt, math.floor
 
@@ -1128,7 +1130,9 @@ end
 -- handTip; flight.handAt of the planned distance): under flight.tune.nearM
 -- lower, ahead of the feet and tipped toward the target, the short throw's
 -- firm bowl (engine 0.8, docs/notes/throw.md "The short throw"); without a
--- plan, or from nearM out, from the feet at handHeight as always.
+-- plan, or from nearM out, from the feet at handHeight as always. From engine
+-- 1.5.0 it leans as L.tip says when the launch has one, the square arrival's
+-- release (device/batonhand: the session's throw.fire and autothrow.launch alike).
 local function fire(s, L, how, sol)
 	s.knockT = -1
 	-- the follow camera starts from the aim camera as it is (normally first
@@ -1148,7 +1152,7 @@ local function fire(s, L, how, sol)
 	local tumble = drilling and 0 or (L.tumble or 0)
 	local tilt = kubb and 0 or (L.tilt or 0)
 	local handZ, handFwd, handTip = nil, nil, nil
-	if not kubb and sol and sol.handZ then handZ, handFwd, handTip = sol.handZ, sol.handFwd, sol.handTip end
+	if not kubb then handZ, handFwd, handTip = batonhand.of(sol, L) end
 	-- the stage 1 prediction: landing point and flight time for the cameras
 	flight.launch(fl, s.playerX, s.playerY, L.swivel, L.loft, L.speed, tumble, tilt, handZ, handFwd, handTip)
 	-- Pick up the next of the six practice batons before building the world.
@@ -1771,6 +1775,7 @@ autoFire = function(s, a)
 		if d.noseDown then
 			L.speed, L.loft, L.swivel, L.tilt, L.tumble, L.legal = a.speed, a.loftDeg, a.swivel, 0, 0, true
 			L.noseDown, L.rollLand, L.spin, L.wobble, L.scatter = d.noseDown, d.rollLand, d.spin, d.wobble, d.scatter
+			L.tip = nil
 		else
 			s.stanceSet, s.arcSet, s.tilt, s.spin = false, false, 0, 0
 			s.projectile, s.drill = "kubb", true
@@ -1787,6 +1792,10 @@ autoFire = function(s, a)
 	end
 	L.speed, L.loft, L.swivel, L.tilt, L.tumble, L.legal = a.speed, a.loftDeg, a.swivel, a.tilt or 0, a.tumbleRate,
 		a.legal ~= false
+	-- the square arrival's lean (engine 1.5.0: autothrow.choose's and togo.cpuThrow's
+	-- a.tip, the club and pro computers'); nil leaves the plan's own hand. L is reused,
+	-- so it is set every throw
+	L.tip = a.tip
 	-- the computer's batons leave the hand of their own plan (a.plan): it
 	-- never stands nearer than nearM, so that is the feet at handHeight
 	fire(s, L, s.projectile == "kubb" and "lob" or "baton", a.plan)

@@ -36,6 +36,11 @@ https://playdate.thingelstad.xyz/throwing-wood/ (that site's repository).
   application. Against the Playdate the end camera keeps the king, the thrower and the
   circle in view, and its raise watched from your end takes the raise camera. The
   frame-time log (`frames.jsonl`) is written only while the `debug` file is there.
+- 1.2.0 (build 20), not yet released, on Kubb Engine 1.5.0: a person's baton (EASY,
+  STANDARD, HARD) and the club and pro computers' arrive level and end on from 2 m out
+  (the square arrival: the release sets the lean, the plan the turn); the computer at every
+  level keeps its baton's line off the king and its own half's kubbs (field.king). The
+  real pieces of the 1.5 core stay switched off on the Playdate.
 
 The bundle id changed on 2026-11-17 from `com.thingelstad.throwingwood` to
 `com.throwingwood.playdate`, so every id is rooted at the game's own domain (the iPhone app

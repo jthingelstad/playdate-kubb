@@ -384,6 +384,72 @@ and the same kubbs toppled (2 / 1 / 2 / 1 / 0). `plan.solve` 1.0 / 1.5 / 3.0 / 8
 choose frame 90.3. New match 99 ms, save 75, resume 160; memory after a full collection
 1687 KB.
 
+### Engine 1.5
+
+Kubb Engine 1.4.1 to 1.5.0 (game 1.1.1 build 19 against 1.2.0 build 20, 2026-11-28). An
+estimate, not yet measured on the device: desktop Lua 5.4, both cores in the same session,
+the perfbench's own scenes run without the screen (each the best or the median of many
+repeats), and each device figure of 2026-11-27 above scaled by its own desktop ratio, new
+over old. What 1.5 changes for the cost: a person's square plan from 2 m out solves its line
+once more (docs/notes/throw.md "The square arrival"), field.king checks the computer's
+line at every level and searches the throwing line for a stance when it is not clear, and
+the square baton strikes a group differently. The real pieces are in the core switched off
+(below).
+
+| | 1.4.1 on the device | desktop, 1.4.1 / 1.5.0 | 1.5.0 on the device (estimated) |
+|---|---|---|---|
+| physics step, the same launch on both cores | | +1 to 2% | the same |
+| throw: cluster 5 m, ms a step and steps | 8.09, 383 | 0.0140, 383 / 0.0205, 344 | about 11.8, 344: 4.1 s of physics against 3.1 |
+| throw: cluster 1 m / drive 1.5 m (under 2 m: no square plan) | 15.55 / 15.41 | the same | the same |
+| throw: 8 m base | 4.16, 467 | 0.0067, 466 / 0.0065, 423 | about 4.1, 423 |
+| `plan.solve` 1.0 / 1.5 / 3.0 m, drill | 23.01 / 3.30 / 4.94, 5.74 | the same within 3% | the same |
+| `plan.solve` 8.0 m (5 m: no device row) | 4.46 | 0.0153 / 0.0267 (5 m 0.0109 / 0.0183) | about 7.8 |
+| drive: solve at the floor, a kept drive at a new floor (1.5, 3 m) | 4.4 / 155, 33 / 150 | the same | the same |
+| aim, the circle moving every frame: 1 m / 6 m, update | 27.6 / 5.4 | 1 m the same; 6 m 0.0121 / 0.0207 | 27.6 / about 9.3 |
+| aim d-pad 6 m, update (draw 31.9) | 8.6 | as the row above | about 12.5 |
+| choose, base / toss / field baton, kid and beginner | 15.7 to 17.6 | within 5% | the same |
+| choose, base / field baton, club and pro | 16.1 to 17.7 | about 1.1 to 1.25 times | about 18 to 22 |
+| choose, eight field kubbs: kid / beginner / club | 17.5 / 17.4 / 18.0 | 0.049 / 0.183, about 3.7 times | about 65 / 65 / 68 |
+| choose, eight field kubbs: pro | 52.1 | 0.117 / 0.124 | about 55 |
+| pro's first baton at 8 field kubbs: choose frame | 90.3 | | about 93 (club, not in the check: about 105) |
+
+What gets worse, and the Playdate-only answer if the device run shows it:
+
+- **The computer's choose at a group** (kid, beginner and club: field.king's stance search;
+  pro already read its lines). Once a turn, while its aim is shown still for `cpuThink`
+  (0.9 s): a club frame of about 105 ms would pass the 100 ms the soak counts as slow. The
+  engine's own worst case (ten kubbs huddled behind the king, about 1 ms a decision on the
+  desktop, docs/notes/computer-player.md in kubb-engine) would be some 350 ms on the device
+  by choose's ratio (about 370 times desktop); the game's own setups did not reach it.
+  Smallest fix: `cpu.tune.king.step` 0.3 m in `device/enginetune` (the stances tried along
+  the throwing line, 0.15 in the engine): desktop 0.185 -> 0.12 ms at eight field kubbs, about
+  45 ms on the device; the computer then tries half the stances when its line passes the king.
+- **The aim at 4 m and out with the circle moving**: about 4 ms more an update. With the
+  plan solved every frame the 6 m aim frame goes from about 18.6 to 22.5 ms against the 20 ms
+  of 50 fps; the d-pad's frame (its draw 32 ms) from about 40 to 44. Smallest fix: solve every
+  other frame while the circle moves at any distance, as under 2 m today (`throw.tune.halfRateM`
+  from 2.0 to 9, one tune; the arc then trails the circle by a frame).
+- **A square baton into the cluster from 5 m**: no code is slower (the same launch costs the
+  same), but the level baton sets more of the cluster moving at once, so a step costs more
+  (about 11.8 ms on the device) over fewer steps. The flight frame's update was 31.8 ms of
+  62; expect it near 40 to 45, and starved frames and a longer rest, as the 1 m cluster's
+  15.5 ms steps show today (39 starved, 11.1 s to rest). Nothing to fix on the Playdate short
+  of a cheaper physics model; measure it.
+
+Unchanged: everything under 2 m (the short throw, the drive and its floor, the 1 m aim's
+27.6 ms replan), the drill, the inkast, raising and the settle, and a lone flight's step.
+
+**The real pieces stay off on the Playdate.** The 1.5.0 core carries the weighed weights
+(`body.tune.realWeights`), the baton's flat end (`body.tune.batonEnd`) and the moment of
+touch (`world.tune.atTouch`), each switched off by default (bevels and the seated base are
+not built). Switched on they would change every throw and add narrow-phase work at every
+baton contact (four rim points an end, a second pose a fast step). The game shares no
+match with the web or the iPhone and may run the cheaper model: its compromises stay here.
+`tests/lua/test_square.lua` pins them off as the game runs (the switches, the bodies' 1.4
+masses and capsule ends, and no file of the game outside the vendored core naming a
+switch), so a later core that turns one on by default fails until the Playdate decides on
+it with a device measurement.
+
 ## Drawing speed
 
 On the device a graphics call costs 20 to 50 us (a small `fillPolygon` 41 us,

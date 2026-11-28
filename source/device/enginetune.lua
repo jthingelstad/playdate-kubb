@@ -72,6 +72,12 @@ function tw.raising.fairSpot(ctx)
 	return spot
 end
 
+-- Kept off, as the engine ships them (engine 1.5.0, not set here): the real pieces,
+-- body.tune.realWeights, body.tune.batonEnd and world.tune.atTouch. The Playdate may run
+-- the cheaper physics model and shares no match with another client; switching one on is
+-- a device measurement and a decision first (tests/lua/test_square.lua pins them off;
+-- docs/notes/performance.md "Engine 1.5").
+--
 -- Kept on (measured, no stall): field.line and inkast.depth at pro (cpu.tune.line,
 -- cpu.tune.depth). autothrow.choose with eight field kubbs standing in a tight group:
 -- 15 ms on 0.9, 50 ms at pro on 0.13.1 (17 at club); the Playdate's choose frame 55

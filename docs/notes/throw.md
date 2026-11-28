@@ -506,6 +506,44 @@ circle by one frame; the frame the circle is let go solves it, and `launch` solv
 dirty plan before it throws, so a throw always uses the plan for its final aim. The
 perfbench's "aim d-pad" row drives the scene with the d-pad held and reports both rates.
 
+## The square arrival (engine 1.5.0)
+
+From Kubb Engine 1.5.0 (game 1.2.0, build 20) a baton planned from `flight.tune.nearM`
+(2 m) out by a thrower with the square arrival on leaves the hand leaning with the release
+and is turned so it arrives level and end on (kubb-engine docs/notes/throw.md "The square
+arrival"; `plan.squareFor`). On for a person's EASY, STANDARD and HARD meters and the club
+and pro computers; off for the Kid meter and the kid and beginner computers, whose batons
+leave upright as on 1.4. Nothing about the crank changes: the wind-up and the stop are read
+as before, and the stop now also sets the lean (`plan.releaseTip`: upright at 6 o'clock,
+flat at 4 o'clock and past it), so a late or early release shows up in how the baton
+arrives.
+
+What the game had to change: it launches batons itself (`fire`), and until 1.5 it took the
+lean from the plan's hand (`sol.handTip`, a short throw's bowl, else upright). On the 1.5
+core that launched a square plan's baton upright, and it arrived mid-turn: a clean crank
+throw on STANDARD 35 degrees off level at 5 m and 54 at 8 m (desktop, the core's own
+physics; with the lean 0 to 2). So:
+
+- `device/batonhand` chooses the hand: the plan's height and step ahead, and the launch's
+  lean (`L.tip`) when it has one, as the engine's `throw.fire` and `autothrow.launch` do.
+  `fire` uses it for `flight.launch` and `world.launchBaton`.
+- `autoFire` copies the computer's lean (`a.tip`, from `autothrow.choose` and
+  `togo.cpuThrow`) into the reused launch every throw, and clears it for a drilled kubb.
+- The perfbench's clean baton keeps `L.tip` in the action it builds, so its throws are the
+  person's.
+
+The aim arc is the plan's centre line (`sol.dist`, `sol.aimZ`, `sol.flightT`), as the
+engine's session draws it; the square plan lowers the aim (its leading end meets a kubb
+0.7 up its face) and the arc follows, so the arc and the throw agree. The lean is the
+baton's attitude about its centre and does not move the centre's line. The flight is drawn
+from the physics' poses, so the baton is seen leaning as it goes.
+
+`tests/lua/test_square.lua` holds it: the switch per meter and level, `batonhand`, a clean
+crank throw on STANDARD at 5, 6 and 8 m arriving within 6 degrees of level (and over 23
+off without the lean), EASY and HARD at 6 m, the Kid meter's baton as before, and the
+computer's lean at each level. It also pins the 1.5 core's real pieces off
+(docs/notes/performance.md "Engine 1.5").
+
 ## The aim camera
 
 Jamie (2026-11-15, after play-testing the over-the-shoulder crane): "when throwing a baton

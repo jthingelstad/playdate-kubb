@@ -24,6 +24,8 @@ usually in 1 to 3 weeks; a title they pass on can be changed and sent again.
 
 - **Build**: 1.1.1 (build 19) on Kubb Engine 1.4.1, tag `v1.1.1`, the zip from
   `make release` (`ThrowingWood-1.1.1.pdx.zip`).
+  Main has since moved to 1.2.0 (build 20) on Kubb Engine 1.5.0 (docs/notes/releases.md);
+  the build Panic reviews is still 1.1.1, and the build sent after acceptance is chosen then.
 - **Screenshots** (three, 400x240, from `make selftest` on that build):
   `match-opening-02` (aiming a baton, WIND BACK on the clock), `burst-02` (TOK! in slow
   motion) and `match-opening-06` (kubbs thrown in beside the king, "16 CM AWAY").

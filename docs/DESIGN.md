@@ -210,6 +210,14 @@ starts.
   lob turns only about two thirds of a turn). A slow flick turns it less, and like the
   nerves each throw draws its own turn, more for a beginner, so the same plan lands the
   baton end first one throw and flat the next.
+- **The square arrival** (Kubb Engine 1.5.0, game 1.2.0). From 2 m out a person on EASY,
+  STANDARD or HARD, and the club and pro computers, throw the baton to arrive level and end
+  on, the way good players time the turn (the owner, 2026-11-28: a hit is all about how the
+  baton meets the kubb). The release sets how it leaves the hand: upright from a release at
+  6 o'clock, leaning to flat by 4 o'clock, and the plan turns it so it comes in level, about
+  one turn in 8 m. A late or early stop leaves it leaning wrong, so it arrives turned. The
+  Kid meter and the kid and beginner computers keep the upright release
+  (docs/notes/throw.md "The square arrival").
 - **What goes wrong.** Stopping before 6 lets the wind-up down (no throw). Cranking on past
   12 is a sky ball: the highest launch, with a large error. The crank swinging back after a
   throw is ignored for a moment, so it does not start a new one.
