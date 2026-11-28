@@ -532,9 +532,12 @@ physics; with the lean 0 to 2). So:
 - The perfbench's clean baton keeps `L.tip` in the action it builds, so its throws are the
   person's.
 
-The aim arc is the plan's centre line (`sol.dist`, `sol.aimZ`, `sol.flightT`), as the
-engine's session draws it; the square plan lowers the aim (its leading end meets a kubb
-0.7 up its face) and the arc follows, so the arc and the throw agree. The lean is the
+The aim arc is the plan's centre line (`sol.aimZ` in `sol.flightT`). The square plan
+lowers the aim (its leading end meets a kubb 0.7 up its face) and solves the line to where
+that end, not the centre, meets the face: 0.185 m short of the target, while `sol.dist`
+stays the target's distance. So for a square plan `replan` keeps the solved launch's own
+carry to the aim height (`s.arcR`, `flight.carry` once a solve) and `arcLaunch` draws to it
+(Codex on #174); the arc then ends where the centre is as the baton meets the piece. The lean is the
 baton's attitude about its centre and does not move the centre's line. The flight is drawn
 from the physics' poses, so the baton is seen leaning as it goes.
 

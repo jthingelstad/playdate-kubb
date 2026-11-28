@@ -89,6 +89,20 @@ test("square: a clean crank throw on the Standard meter arrives level (upright i
 	end
 end)
 
+test("square: the arc's range is the solved launch's carry, short of the target", function()
+	-- scenes/throw's replan (s.arcR) and arcLaunch: a square plan at a piece keeps sol.dist
+	-- the target's distance but solves its line to where the leading end meets the face;
+	-- the solved launch's own carry to sol.aimZ lands there in sol.flightT
+	local flight = tw.flight
+	for _, d in ipairs { 3, 5, 8 } do
+		local sol = solveAt(d, "standard")
+		local r, T = flight.carry(sol.speed, math.rad(sol.loft), sol.handZ - sol.aimZ, flight.tune.dragK.baton)
+		expect.near(T, sol.flightT, 1e-3, "the carry's time is the plan's at " .. d)
+		local short = sol.dist - (sol.handFwd or 0) - r
+		expect.truthy(short > 0.15 and short < 0.22, string.format("short of the target by %.3f at %d m", short, d))
+	end
+end)
+
 test("square: the Kid meter's baton leaves as before 1.5", function()
 	for _, d in ipairs { 3, 6 } do
 		local _, sol, L = arrival(d, "kid")
