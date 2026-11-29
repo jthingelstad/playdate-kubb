@@ -23,6 +23,7 @@ corepieces.off = {
 	{ "body", "realWeights" }, { "body", "batonEnd" }, { "body", "rimExact" }, { "body", "bevel" },
 	{ "collide", "prismSweep" },
 	{ "world", "seatHold" }, { "world", "islands" }, { "world", "islandSub" }, { "world", "atTouch" },
+	{ "world", "ground" }, { "world", "grassStiffness" },
 }
 
 local function tunes()
@@ -45,6 +46,7 @@ function corepieces.check()
 	local B = tw.body
 	local b, k, kg = B.new("baton"), B.new("kubb"), B.new("king")
 	return want(B.tune.rimPoints, 4, "body.tune.rimPoints")
+		or want(tw.world.tune.deadLanding, 1, "world.tune.deadLanding")
 		or want(tw.collide.tune.batonRound, 0.01, "collide.tune.batonRound")
 		or want(b.m, 0.25, "the baton's mass") or want(k.m, 0.4, "a kubb's mass") or want(kg.m, 1.2, "the king's mass")
 		or want(b.rim, 0, "the baton's rim (its ends the capsule's domes)")

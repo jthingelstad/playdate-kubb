@@ -177,7 +177,8 @@ Subsystem notes moved out of `AGENTS.md` (2026-11-17). The hard rules are also i
 - `corepieces` (game 1.3.0, docs/notes/performance.md "Engine 1.7"): in the game as built,
   every faithful switch of the 1.7 core is off, the pieces and the computer's hand are the
   core's (`device/corepieces.check`), `cpu.tune.king.step` is 0.3 and `throw.tune.halfRateM`
-  9. One frame, the title.
+  9. Since engine 1.8 the same check also pins the Playdate's plane, zero grass
+  stiffness and landing catch. One frame, the title.
 - `aim-halfrate` and `aim-halfrate-odd` (game 1.2.0, docs/notes/performance.md "Engine 1.5"):
   the d-pad moves the circle 6 m out through the flick and past the release; the plan is
   skipped on alternate frames (`throw.tune.halfRateM` 9) and the thrown plan is a fresh
@@ -192,8 +193,8 @@ Subsystem notes moved out of `AGENTS.md` (2026-11-17). The hard rules are also i
   and 0.13; until 0.13 it was 3 o'clock and club's half width), B tilts, a drill's spin and arc, the
   drill's circle moves freely, `aimAt` snaps a baton's onto b2, and the d-pad moves it off
   b2 without snapping back), `clock-drill` (a drill at half
-  past 1 with a tap of spin rests within 1 m of the circle and stays on the pitch; 0.4 m
-  before drills ran on, 2026-11-16),
+  past 1 with a tap of spin leaves the hand at the measured angle with zero scatter,
+  rests within 1 m of the circle and stays on the pitch),
   `clock-letdown` (a flick stopped at 8 o'clock and a slow let-down throw nothing; CRANK
   DOWN while the crank is parked behind 6), `crank-flip` (the crank flipped with
   `throw.flipCrank`, what "crank" calls: CRANK FLIPPED, today's swing winds and is let
