@@ -173,6 +173,10 @@ Subsystem notes moved out of `AGENTS.md` (2026-11-17). The hard rules are also i
   `autoreset`, and `bench` (the Bench screen; its note has the Simulator's figures, which
   are the Mac's, not the device's). They set the target circle (and the arc) in `setup`
   and throw the plan's clean swing (`planned`): the default aim is the circle on b3.
+- `corepieces` (game 1.3.0, docs/notes/performance.md "Engine 1.7"): in the game as built,
+  every faithful switch of the 1.7 core is off, the pieces and the computer's hand are the
+  core's (`device/corepieces.check`), `cpu.tune.king.step` is 0.3 and `throw.tune.halfRateM`
+  9. One frame, the title.
 - `aim-halfrate` and `aim-halfrate-odd` (game 1.2.0, docs/notes/performance.md "Engine 1.5"):
   the d-pad moves the circle 6 m out through the flick and past the release; the plan is
   skipped on alternate frames (`throw.tune.halfRateM` 9) and the thrown plan is a fresh

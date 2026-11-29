@@ -41,6 +41,11 @@ https://playdate.thingelstad.xyz/throwing-wood/ (that site's repository).
   (the square arrival: the release sets the lean, the plan the turn); the computer at every
   level keeps its baton's line off the king and its own half's kubbs (field.king). The
   real pieces of the 1.5 core stay switched off on the Playdate.
+- 1.3.0 (build 21), not yet released, on Kubb Engine 1.7.0 (1.2.0 was never released
+  on its own; 1.3.0 carries it): the computer's batons are rarely helicopters (its tilt is
+  its hand's own small draw, no longer its swing's shake: in 1.5 about half of beginner's
+  and 40% of club's king shots were helicopters). The faithful pieces 1.7.0 gives the web
+  and the iPhone stay off on the Playdate (device/corepieces, the `corepieces` self-test).
 
 The bundle id changed on 2026-11-17 from `com.thingelstad.throwingwood` to
 `com.throwingwood.playdate`, so every id is rooted at the game's own domain (the iPhone app

@@ -1,18 +1,12 @@
 -- Engine 1.5.0 on the Playdate: the square arrival reaches the crank's throw and the
--- computer's (device/batonhand, scenes/throw's fire), and the real pieces stay off.
+-- computer's (device/batonhand, scenes/throw's fire). The real pieces staying off is
+-- tests/lua/test_corepieces.lua (engine 1.7.0: every faithful switch).
 --
 -- The square arrival (kubb-engine docs/notes/throw.md "The square arrival"): on for a
 -- person's Easy, Standard and Hard meters and the club and pro computers, off for the
 -- Kid meter and the kid and beginner computers. Its baton leaves the hand leaning
 -- (plan.launch's L.tip, an action's tip) and the plan turns it so it arrives level;
 -- launched upright, it would arrive mid-turn.
---
--- The real pieces (kubb-engine docs/notes/physics.md "The real pieces": the weighed
--- weights, the baton's flat end, the moment of touch; bevels and the seated base are not
--- built) are in the 1.5.0 core switched off. The Playdate keeps them off: it may run a
--- cheaper physics model than the other clients, and shares no match with them, so its
--- compromises stay here. A later core that switches one on by default fails this test
--- until the Playdate decides (and measures on the device) whether to take it.
 import "device/enginetune"
 import "device/batonhand"
 import "core/world"
@@ -131,34 +125,4 @@ test("square: the club and pro computers' batons carry their lean; kid and begin
 			expect.eq(a.plan.square, nil, lv .. " plans as before")
 		end
 	end
-end)
-
-test("real pieces: the 1.5 core's weights, flat end and moment of touch are off on the Playdate", function()
-	expect.eq(body.tune.realWeights, 0, "body.tune.realWeights")
-	expect.eq(body.tune.batonEnd, 0, "body.tune.batonEnd")
-	expect.eq(world.tune.atTouch, 0, "world.tune.atTouch")
-	expect.eq(collide.tune.batonRound, 0.01, "collide.tune.batonRound (as on 1.4)")
-	-- the bodies the Playdate makes are the engine's capsule and boxes at 1.4's weights
-	local b, k, kg = body.new("baton"), body.new("kubb"), body.new("king")
-	expect.eq(b.m, 0.25, "baton mass"); expect.eq(k.m, 0.4, "kubb mass"); expect.eq(kg.m, 1.2, "king mass")
-	expect.eq(b.rim, 0, "a baton's ends are the capsule's domes")
-end)
-
-test("real pieces: nothing outside the vendored core sets their switches", function()
-	local root = (arg and arg[0] and arg[0]:match("^(.*)/tests/lua/[^/]*$")) or "."
-	local p = io.popen('find "' .. root .. '/source" -name "*.lua" -not -path "*/source/core/*" -not -path "*/source/engine/*"')
-	local n = 0
-	for path in p:lines() do
-		local f = assert(io.open(path))
-		-- the code only: a comment may name a switch (device/enginetune says why they stay off)
-		local src = f:read("a"):gsub("%-%-[^\n]*", "")
-		f:close()
-		n = n + 1
-		for _, name in ipairs { "realWeights", "batonEnd", "batonRim", "atTouch", "batonRound" } do
-			-- the switch as a field (t.name, t["name"], or name = in a table), not a longer word
-			expect.eq(src:find("%f[%w_]" .. name .. "%f[^%w_]"), nil, path .. " names " .. name)
-		end
-	end
-	p:close()
-	expect.truthy(n > 20, "scanned the game's sources (" .. n .. ")")
 end)

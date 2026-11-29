@@ -9,6 +9,9 @@
 -- (file=...).
 -- Frames: 1 the Playdate's aim view, 2 the winner card.
 import "selftest/_match"
+import "device/corepieces"
+
+local cpuAt = tw.corepieces.isCpuLevel
 
 local st = tw.selftest
 local shot = false
@@ -24,7 +27,7 @@ st.scenarios["match-vs"] = st.matchScenario {
 			if s and s.side == "B" then error("a hand-off card before the Playdate's turn") end
 			if h.idle() then h.pressA() end
 		end
-		if ms.cpuAim and ms.cpuAim.plan.level ~= tw.autothrow.cpuLevel("pro") then
+		if ms.cpuAim and not cpuAt(ms.cpuAim.plan.level, "pro") then
 			error("the computer ignored its match option level")
 		end
 		if not shot and ms.phase == "play" and s and s.side == "B" and ts.mode == "aim" and ms.cpuWait > 0.05 then

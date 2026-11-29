@@ -456,10 +456,42 @@ touch (`world.tune.atTouch`), each switched off by default (bevels and the seate
 not built). Switched on they would change every throw and add narrow-phase work at every
 baton contact (four rim points an end, a second pose a fast step). The game shares no
 match with the web or the iPhone and may run the cheaper model: its compromises stay here.
-`tests/lua/test_square.lua` pins them off as the game runs (the switches, the bodies' 1.4
+`tests/lua/test_square.lua` pinned them off as the game runs (the switches, the bodies' 1.4
 masses and capsule ends, and no file of the game outside the vendored core naming a
 switch), so a later core that turns one on by default fails until the Playdate decides on
-it with a device measurement.
+it with a device measurement. From 1.7.0 that check is `tests/lua/test_corepieces.lua`
+("Engine 1.7").
+
+### Engine 1.7
+
+Kubb Engine 1.5.0 to 1.7.0 (game 1.2.0 build 20 against 1.3.0 build 21, 2026-11-28). A
+desktop estimate, not yet measured on the device. 1.7.0 brings the Playdate one change of
+play, the computer's rare-helicopter hand (`autothrow.tune.tiltApart` 1, the core's
+default), and carries the faithful pieces for the web and the iPhone in the core switched
+off. Desktop Lua 5.4, both cores the same afternoon:
+
+| | desktop, 1.5.0 / 1.7.0 |
+|---|---|
+| `make bench`, a throw into the pieces (best of 5, twice) | 0.030 / 0.031 ms a step (about +3%) |
+| the same with a turn's debris lying asleep | 0.033 / 0.033 ms a step |
+| `autothrow.choose`, the bench's match setup, per level (best of 5 x 200) | 0.036 to 0.043 ms on both, within 2% |
+
+The switched-off faithful code adds a few tests of the switches per step (the +3%); the
+computer's new draw costs nothing to see. Expect the device the same within its spread.
+
+**The faithful pieces stay off on the Playdate.** The 1.7.0 core carries them all switched
+off: the weighed weights (`body.tune.realWeights`), the baton's flat end (`batonEnd`,
+`rimExact`), the bevels (`body.tune.bevel`), the bevelled sweep (`collide.tune.prismSweep`),
+the seated base (`world.tune.seatHold`), the islands (`world.tune.islands`, `islandSub`) and
+the moment of touch (`world.tune.atTouch`). Only the engine's `tune/pointer.lua` switches
+them on, for the web and the iPhone, and the Playdate vendors `core/` and `version.lua`
+alone. On the web they cost two to five times the old pieces' where pieces touch, which the
+Playdate's step budget cannot carry. `device/corepieces` lists them and checks them off
+with the 1.5 masses, the capsule's ends, the core's drag and the core's hand;
+`tests/lua/test_corepieces.lua` runs it on the desktop (and fails if any file of the game
+outside the vendored core names a switch or imports an engine tune) and the `corepieces`
+self-test in the game as built. A later core that switches one on by default fails both
+until the Playdate decides on it with a device measurement.
 
 ## Drawing speed
 
