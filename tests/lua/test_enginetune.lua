@@ -54,3 +54,37 @@ test("enginetune: the fair spot on the coarse grid is valid and near the engine'
 	expect.truthy(math.abs(coarse.x - fine.x) + math.abs(coarse.y - fine.y) <= 0.3, "near the engine's")
 	expect.eq(raising.tune.punishGrid, 0.1, "the grid put back")
 end)
+
+-- 5. field.king's stance search at 0.3 m on the Playdate (engine 1.5.0). The Playdate's
+-- alone: it shares no match with another client, and the engine's finer step made the
+-- computer's choose at a group cost about 65 ms on the device against about 45 at 0.3.
+-- The probe holds that the coarser step still keeps the king up (kubb-engine
+-- tests/lua/test_cpu_king.lua's shape: a field kubb straight behind the king).
+test("enginetune: field.king searches the throwing line every 0.3 m and still keeps the king up", function()
+	import "core/autothrow"
+	import "core/world"
+	local autothrow, world = tw.autothrow, tw.world
+	expect.eq(cpu.tune.king.step, 0.3)
+	expect.eq(et.kingStep, 0.3)
+	for _, lv in ipairs { "club", "pro" } do
+		expect.eq(cpu.tune.king[lv], 1, lv .. " knows field.king")
+		for _, gap in ipairs { 0.3, 0.6, 1.0 } do
+			local down = 0
+			for seed = 1, 30 do
+				local fy = 4 + gap
+				local s = { kind = "baton", side = "A", lineY = 0, forwardY = 0, batonId = "baton1", surface = "grass",
+					pieces = { { id = "f1", kind = "kubb", role = "field", half = "B", x = 0, y = fy, toppled = false },
+						{ id = "king", kind = "king", role = "king", x = 0, y = 4, toppled = false } }, targets = { "f1" } }
+				local a = autothrow.choose(s, autothrow.rng(seed), 1, lv)
+				local w = world.new { surface = "grass", stakes = false,
+					pieces = { { id = "f1", kind = "kubb", x = 0, y = fy }, { id = "king", kind = "king", x = 0, y = 4 } } }
+				autothrow.launch(w, s, a)
+				world.run(w, 4)
+				if w.byId.king.toppled then down = down + 1 end
+			end
+			-- (the engine's own bounds, per 60: 15 at 0.3 m, 6 beyond; here per 30)
+			local most = gap == 0.3 and 7 or 3
+			expect.truthy(down <= most, string.format("%s, gap %.1f m: the king down %d of 30", lv, gap, down))
+		end
+	end
+end)

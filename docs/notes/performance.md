@@ -413,7 +413,8 @@ the square baton strikes a group differently. The real pieces are in the core sw
 | choose, eight field kubbs: pro | 52.1 | 0.117 / 0.124 | about 55 |
 | pro's first baton at 8 field kubbs: choose frame | 90.3 | | about 93 (club, not in the check: about 105) |
 
-What gets worse, and the Playdate-only answer if the device run shows it:
+What gets worse, and the two Playdate-only settings 1.2.0 takes for it (the owner's rule:
+the Playdate may run cheaper settings, kept on the Playdate):
 
 - **The computer's choose at a group** (kid, beginner and club: field.king's stance search;
   pro already read its lines). Once a turn, while its aim is shown still for `cpuThink`
@@ -421,14 +422,24 @@ What gets worse, and the Playdate-only answer if the device run shows it:
   engine's own worst case (ten kubbs huddled behind the king, about 1 ms a decision on the
   desktop, docs/notes/computer-player.md in kubb-engine) would be some 350 ms on the device
   by choose's ratio (about 370 times desktop); the game's own setups did not reach it.
-  Smallest fix: `cpu.tune.king.step` 0.3 m in `device/enginetune` (the stances tried along
-  the throwing line, 0.15 in the engine): desktop 0.185 -> 0.12 ms at eight field kubbs, about
-  45 ms on the device; the computer then tries half the stances when its line passes the king.
+  **Taken:** `cpu.tune.king.step` 0.3 m in `device/enginetune` (the stances tried along the
+  throwing line; the engine's 0.15): desktop 0.185 -> 0.12 ms at eight field kubbs, about
+  45 ms on the device, a club choose frame about 83 ms. The engine's king probe (a field kubb
+  straight behind the king, from the baseline, 100 seeds; king toppled with the play off /
+  at 0.15 / at 0.3): club gap 0.3 m 83 / 10 / 10, 0.6 m 76 / 0 / 0, 1.0 m 52 / 5 / 2; pro
+  98 / 2 / 2, 93 / 0 / 0, 62 / 0 / 0. `test_enginetune.lua` pins the step and runs the probe
+  (30 seeds).
 - **The aim at 4 m and out with the circle moving**: about 4 ms more an update. With the
-  plan solved every frame the 6 m aim frame goes from about 18.6 to 22.5 ms against the 20 ms
-  of 50 fps; the d-pad's frame (its draw 32 ms) from about 40 to 44. Smallest fix: solve every
-  other frame while the circle moves at any distance, as under 2 m today (`throw.tune.halfRateM`
-  from 2.0 to 9, one tune; the arc then trails the circle by a frame).
+  plan solved every frame the 6 m aim frame went from about 18.6 to 22.5 ms against the 20 ms
+  of 50 fps. **Taken:** `throw.tune.halfRateM` 9 (was 2): while the d-pad moves the circle the
+  plan is solved every other frame anywhere on the pitch, as it was under 2 m. The 6 m update
+  averages about 4.7 ms (9.3 on a solving frame, next to none on a skipped one): frames of
+  about 13.5 and 22.5 ms in turn, 18 on average, inside 20 on average but a solving frame
+  still a little over it (the draw's 13.2 ms is the rest). The arc
+  trails the circle by at most a frame; a throw solves a dirty plan before it launches, so
+  the plan thrown is always the circle's own (the `aim-halfrate` and `aim-halfrate-odd`
+  self-tests release on a skipped frame and on a solved one and compare the thrown plan
+  with a fresh solve).
 - **A square baton into the cluster from 5 m**: no code is slower (the same launch costs the
   same), but the level baton sets more of the cluster moving at once, so a step costs more
   (about 11.8 ms on the device) over fewer steps. The flight frame's update was 31.8 ms of

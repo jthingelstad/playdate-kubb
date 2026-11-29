@@ -173,6 +173,11 @@ Subsystem notes moved out of `AGENTS.md` (2026-11-17). The hard rules are also i
   `autoreset`, and `bench` (the Bench screen; its note has the Simulator's figures, which
   are the Mac's, not the device's). They set the target circle (and the arc) in `setup`
   and throw the plan's clean swing (`planned`): the default aim is the circle on b3.
+- `aim-halfrate` and `aim-halfrate-odd` (game 1.2.0, docs/notes/performance.md "Engine 1.5"):
+  the d-pad moves the circle 6 m out through the flick and past the release; the plan is
+  skipped on alternate frames (`throw.tune.halfRateM` 9) and the thrown plan is a fresh
+  solve for the circle at the release, with the release frame a skipped one in `-odd` and
+  a solved one in the other.
 - The throw ("The throw" below): `clock-throw` (point and throw, no A or B: the default
   target, stance and arc, wound into the power target and stopped on the release target,
   the default arc for 8 m, 4 o'clock since engine 0.10 (3 o'clock before); a base

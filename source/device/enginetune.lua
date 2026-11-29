@@ -72,6 +72,19 @@ function tw.raising.fairSpot(ctx)
 	return spot
 end
 
+-- 5. field.king's stance search (engine 1.5.0, on at every level: cpu.tune.king) tries the
+-- throwing line every 0.3 m, not the engine's 0.15. When a baton's line passes the king,
+-- the computer walks the line for a stance that clears it; at eight field kubbs that
+-- search took autothrow.choose from 0.049 to 0.185 ms on the desktop at kid, beginner and
+-- club (about 18 -> 65 to 68 ms on the device by choose's ratio, a choose frame over the
+-- soak's 100 ms); at 0.3 m it is 0.12 ms (about 45 ms). The play still does its job: the
+-- engine's probe (a field kubb straight behind the king, thrown at from the baseline,
+-- 100 seeds; king toppled, off / 0.15 / 0.3) club gap 0.3 m 83 / 10 / 10, 0.6 m 76 / 0 / 0,
+-- 1.0 m 52 / 5 / 2; pro 98 / 2 / 2, 93 / 0 / 0, 62 / 0 / 0 (2026-11-28). The Playdate
+-- shares no match with another client, so its computer may search more coarsely.
+enginetune.kingStep = 0.3
+tw.cpu.tune.king.step = enginetune.kingStep
+
 -- Kept off, as the engine ships them (engine 1.5.0, not set here): the real pieces,
 -- body.tune.realWeights, body.tune.batonEnd and world.tune.atTouch. The Playdate may run
 -- the cheaper physics model and shares no match with another client; switching one on is
