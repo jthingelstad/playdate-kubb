@@ -12,9 +12,12 @@
 -- game file: [Base kubbs "3"], the Kid [Rules], [Throw Levels] naming the computer
 -- only. Its game file is gated (file=...).
 import "selftest/_match"
+import "device/corepieces"
 import "scenes/options"
 import "render/hud"
 import "core/throwplan"
+
+local cpuAt = tw.corepieces.isCpuLevel
 
 local st = tw.selftest
 local throw, hud, plan = tw.scenes.throw, tw.render.hud, tw.plan
@@ -61,7 +64,7 @@ local def = {
 			if not shot.handoff then ctx:capture(); shot.handoff = true end
 			if h.idle() then h.pressA() end
 		end
-		if ms.cpuAim and ms.cpuAim.plan.level ~= tw.autothrow.cpuLevel("kid") then
+		if ms.cpuAim and not cpuAt(ms.cpuAim.plan.level, "kid") then
 			error("the computer is not at kid")
 		end
 		if ms.phase == "play" and s and ts.mode == "aim" then

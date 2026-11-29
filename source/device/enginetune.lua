@@ -85,11 +85,13 @@ end
 enginetune.kingStep = 0.3
 tw.cpu.tune.king.step = enginetune.kingStep
 
--- Kept off, as the engine ships them (engine 1.5.0, not set here): the real pieces,
--- body.tune.realWeights, body.tune.batonEnd and world.tune.atTouch. The Playdate may run
--- the cheaper physics model and shares no match with another client; switching one on is
--- a device measurement and a decision first (tests/lua/test_square.lua pins them off;
--- docs/notes/performance.md "Engine 1.5").
+-- Kept off, as the engine ships them (not set here): the faithful pieces of engine 1.7.0
+-- (the weighed weights, the baton's flat end, bevels, the seated base, islands, the moment
+-- of touch), which only the engine's tune/pointer.lua switches on for the web and the
+-- iPhone; the Playdate vendors core/ alone. It may run the cheaper physics model and shares
+-- no match with another client; switching one on is a device measurement and a decision
+-- first (device/corepieces lists them and checks them off; docs/notes/performance.md
+-- "Engine 1.7"). The computer's hand is the core's (1.7.0: its tilt apart from its shake).
 --
 -- Kept on (measured, no stall): field.line and inkast.depth at pro (cpu.tune.line,
 -- cpu.tune.depth). autothrow.choose with eight field kubbs standing in a tight group:
