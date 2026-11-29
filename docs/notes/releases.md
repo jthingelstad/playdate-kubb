@@ -46,7 +46,7 @@ https://playdate.thingelstad.xyz/throwing-wood/ (that site's repository).
   its hand's own small draw, no longer its swing's shake: in 1.5 about half of beginner's
   and 40% of club's king shots were helicopters). The faithful pieces 1.7.0 gives the web
   and the iPhone stay off on the Playdate (device/corepieces, the `corepieces` self-test).
-- 1.4.0 (build 22), in preparation for Kubb Engine 1.8.0. The crank supplies
+- 1.4.0 (build 22), not yet released, on Kubb Engine 1.8.0. The crank supplies
   the player's whole inkast release. Practice and match throws both pass its
   nose angle, roll, spin and wobble to the engine. The Playdate keeps the
   existing ground and piece geometry.

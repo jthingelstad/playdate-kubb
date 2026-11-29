@@ -23,7 +23,18 @@ st.scenarios["clock-drill"] = st.throwScenario {
 	script = function(s) return st.planned(s) end,
 	shots = {
 		function(s, f) return f == 3 end,
-		function(s) return s.mode == "flight" and s.showTime > 0.35 end,
+		function(s)
+			if s.mode ~= "flight" or s.showTime <= 0.35 then return false end
+			-- Playback frame zero is the actual launch through the game's throw scene.
+			local L = s.launchOut
+			assert(L.scatter == 0, "a human inkast added release scatter")
+			local _, _, _, qw, qx, qy, qz = tw.world.drillLaunchState(s.playerX, s.playerY,
+				L.swivel, L.loft, L.speed, L.noseDown, L.rollLand, L.spin, L.wobble)
+			local _, _, _, aw, ax, ay, az = tw.playback.pose(s.pb, s.batonIndex, 0)
+			assert(math.max(math.abs(qw - aw), math.abs(qx - ax), math.abs(qy - ay),
+				math.abs(qz - az)) < 1e-5, "the kubb left the hand at a different angle")
+			return true
+		end,
 		st.restShot(30),
 		st.restShot(70),
 	},
