@@ -103,7 +103,13 @@ from the player's end, both runs to their last line, nobody pressing anything.
 
 ## 2026-11-29
 
-The installed game 1.3.0 build 21 on Kubb Engine 1.7.0 completed the
-[hardware performance check](2026-11-29/bench/run1-engine-1.7.0-perfbench.txt).
-Median new match, save and resume times were 107, 73 and 164 ms. The 5 m cluster
-averaged 56.9 ms per live flight frame and the drill averaged 43.2 ms.
+On one device running game 1.3.0 build 21 and Kubb Engine 1.7.0, median new
+match, save and resume times were 107, 73 and 164 ms. The 5 m cluster's median
+live-frame mean was 56.9 ms. The drill's was 43.2 ms. Each fixed throw had one
+warm-up and five measured repetitions. The [full report](2026-11-29/bench/run1-engine-1.7.0-perfbench.txt)
+includes the ranges.
+
+To repeat the workload, create the `perfbench` flag in the game's Data folder,
+eject the data disk and run `pdutil <port> run /Games/ThrowingWood.pdx`.
+Follow the [hardware performance check](../docs/notes/performance.md#the-performance-check)
+for the workload and data-handling procedure.
