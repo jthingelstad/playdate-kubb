@@ -73,8 +73,14 @@ throw.tune = {
 	                      -- through it at plan.aimZFor's height)
 	howtoTap = 0.3,       -- s: B let go within this, with no d-pad while it was down, is
 	                      -- HOW TO THROW's tap (skip a step)
-	halfRateM = 2.0,      -- m: a circle the d-pad moves nearer the stance than this is planned every
-	                      -- other frame (aimInput; flight.tune.nearM, where the plan grows costly)
+	halfRateM = 9.0,      -- m: a circle the d-pad moves nearer the stance than this is planned every
+	                      -- other frame (aimInput). 2.0 (flight.tune.nearM, where the plan grew
+	                      -- costly) until engine 1.5.0, whose square plan solves its line once more
+	                      -- from 2 m out: the 6 m aim's update about 5.4 -> 9.3 ms on the device,
+	                      -- over the 20 ms aim frame with its draw; every other frame across the
+	                      -- whole pitch (9 m: past any circle) keeps it inside. The Playdate's alone
+	                      -- (the engine's session solves when asked). A throw, a let-go circle and
+	                      -- every other change still solve at once (launch: no stale plan is thrown)
 	keepNear = 1.0,       -- m: a circle moved by hand stays put for the next throw while a live
 	                      -- target stands this near it (else it goes onto the nearest target)
 	                      -- snaps onto it (the circle's radius, DESIGN 4)
