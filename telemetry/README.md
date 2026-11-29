@@ -100,3 +100,10 @@ from the player's end, both runs to their last line, nobody pressing anything.
 | --- | --- |
 | `run1-engine-1.4.1-autobench.txt` | the autobench: `autobench done` |
 | `run1-engine-1.4.1-perfbench.txt` | the performance check: `perfbench done` |
+
+## 2026-11-29
+
+The installed game 1.3.0 build 21 on Kubb Engine 1.7.0 completed the
+[hardware performance check](2026-11-29/bench/run1-engine-1.7.0-perfbench.txt).
+Median new match, save and resume times were 107, 73 and 164 ms. The 5 m cluster
+averaged 56.9 ms per live flight frame and the drill averaged 43.2 ms.
