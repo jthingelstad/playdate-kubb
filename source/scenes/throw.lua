@@ -1197,8 +1197,8 @@ local function fire(s, L, how, sol)
 	local b
 	if kubb then
 		if drilling then
-			-- the hand's steadiness last (engine 0.11: plan.launch's scatter, the
-			-- meter's for a person, the level's drillScatter for the Playdate)
+			-- The crank supplies the player’s complete release (zero scatter).
+			-- A computer throw carries the scatter from its level’s hand.
 			b = phys.launchDrill(w, id, s.playerX, s.playerY, L.swivel, L.loft, L.speed, L.noseDown, L.rollLand,
 				L.spin, L.wobble, L.scatter)
 		else
