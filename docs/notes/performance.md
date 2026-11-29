@@ -54,7 +54,9 @@ baton at a base kubb, a drilled kubb settling; from engine 0.16 also the drive a
 and their real frame time (mean, sd, max; the calm tail's frames counted apart, they are
 held by design), update and draw per frame, starved frames, physics steps and ms per step,
 memory. Each throw runs once uncounted, then five times: median [min-max]. Read `perf.txt`
-and delete it when done.
+and delete it when done. From game 1.3.0 a section that fails or runs past its cap says so
+and the next one runs, and `perf-mark.txt` names the step last begun until the run ends
+("Engine 1.7", "The performance check on 1.7").
 
 Engine 0.5.1 to 0.8.1 on the device (2026-11-20, game 0.9.7 build 8 then 0.9.8 build 9):
 the same within the spread everywhere but the short throw's plan. Throws: cluster 5m 61.3
@@ -478,6 +480,29 @@ off. Desktop Lua 5.4, both cores the same afternoon:
 
 The switched-off faithful code adds a few tests of the switches per step (the +3%); the
 computer's new draw costs nothing to see. Expect the device the same within its spread.
+
+**The performance check on 1.7 (game 1.3.0 build 21, 2026-11-29).** The first two device
+runs wrote the header, "match start" and "plan.solve" and then nothing for 25 minutes, with
+no error logged. Off the device the same build's check runs to "perfbench done" in the
+Simulator, whose Lua is the device's (32-bit floats and integers), with `autothrow.choose`
+at 0.25 to 0.39 ms per level and setup (about 12 to 19 ms on the device by plan.solve's ratio
+of about 48); desktop Lua built with 32-bit numbers, with and without flush-to-zero, takes
+8,000 chooses over 500 seeds per level and setup with none above 26,000 instructions. So the
+stall did not reproduce and is not a slow choose. Whatever it is, the check now says where:
+each section runs as a coroutine of its own (an error writes `<name>: error ...` and the
+next section starts; one still yielding after `perf.tune.sectionCapS`, 300 s, writes
+`<name>: stopped ...`); the computer section writes each line as it is measured, its
+setups first; and `perf-mark.txt` holds the step last begun (the section, matchSetups'
+step, the level, setup and rep of each choose, each decision row's rep), deleted when the
+run ends. The Playdate's Lua has no `debug.sethook` (checked in the Simulator), so a call
+that never returns cannot be stopped from Lua: a `perf-mark.txt` left with no "perfbench
+done" names it.
+
+The plan at 8 m, 4.44 ms on core 1.4.1 to 7.16 on 1.7.0 (device): 1.5.0's square arrival.
+From 2 m out a person's plan on the Standard meter is square (plan.squareFor) and solves its
+line once more, to where the leading end meets the kubb's face (docs/notes/throw.md "The
+square arrival"); on the desktop 0.0153 to 0.0267 ms ("Engine 1.5" above estimated about 7.8
+on the device). 1.7.0 adds nothing to it (desktop, 1.5.0 and 1.7.0: 0.0183 and 0.0185 ms).
 
 **The faithful pieces stay off on the Playdate.** The 1.7.0 core carries them all switched
 off: the weighed weights (`body.tune.realWeights`), the baton's flat end (`batonEnd`,

@@ -108,6 +108,19 @@ end
 
 local function kb() return collectgarbage("count") end
 
+-- Where the run is (from game 1.3.0): perf-mark.txt holds the last step begun, written
+-- before it starts and deleted when the run ends. The Playdate's Lua has no
+-- debug.sethook, so nothing in Lua can stop a call that never returns; a perf-mark.txt
+-- left behind with no "perfbench done" names that call. Written outside every timed span.
+perf.markFile = "perf-mark.txt"
+local function mark(text)
+	local f = playdate.file.open(perf.markFile, playdate.file.kFileWrite)
+	if not f then return end
+	f:write(string.format("%s (%d ms since launch)\n", text, playdate.getCurrentTimeMilliseconds()))
+	f:close()
+end
+perf.mark = mark
+
 -- median, min and max of a list of numbers
 local function spread(xs)
 	local c = {}
@@ -393,11 +406,13 @@ end
 -- Setups from a real match: the first baton (from the baseline at the base
 -- kubbs), a kubb toss, and a field kubb baton once the tossed kubbs stand.
 local function matchSetups()
+	mark("computer: matchSetups, the match and its first setup")
 	local m = cmatch.new { start = { year = 2026, month = 11, day = 20, hour = 12, min = 0 } }
 	local g = m.game
 	local MISS = {}
 	local S = {}
 	S.base = cmatch.setup(m)
+	mark("computer: matchSetups, two batons and the toss setup")
 	-- turn 1 (2-4-6): two batons, the second toppling b1, which B tosses in
 	g:throwBaton(MISS); g:throwBaton({ toppled = { "b1" } })
 	S.toss = cmatch.setup(m)
@@ -406,16 +421,25 @@ local function matchSetups()
 		local ok = pcall(function() g:toss({ rest = { x = 0.5, y = 2.4, standing = false, angle = 0.4 }, moved = {} }) end)
 		if not ok then break end
 	end
+	mark("computer: matchSetups, raiseAll")
 	pcall(function() g:raiseAll() end)
+	mark("computer: matchSetups, the field setup")
 	S.field = cmatch.setup(m)
 	if S.field and S.field.kind ~= "baton" then S.field = nil end
 	return S
 end
 
 local function chooseLines(y)
-	local lines = { string.format("computer: autothrow.choose (ms, %d each; median [min-max]):", perf.tune.chooseReps) }
+	-- each line written as it is measured (from game 1.3.0: a device run stalled in this
+	-- section with nothing written, so the lines say how far it got)
+	local function emit(l) out { l } end
+	emit(string.format("computer: autothrow.choose (ms, %d each; median [min-max]):", perf.tune.chooseReps))
+	local t0 = msNow()
 	local ok, S = pcall(matchSetups)
-	if not ok then return { "computer: setup error " .. tostring(S) } end
+	if not ok then emit("  setup error " .. tostring(S)); return {} end
+	emit(string.format("  setups made in %d ms: base %s, toss %s, field %s", msNow() - t0,
+		S.base and S.base.kind or "none", S.toss and S.toss.kind or "none", S.field and S.field.kind or "none"))
+	y()
 	for _, lv in ipairs(tw.plan.levels.kid and { "kid", "beginner", "club", "pro" } or { "beginner", "club", "pro" }) do
 		local parts = {}
 		for _, k in ipairs { "base", "toss", "field" } do
@@ -424,17 +448,23 @@ local function chooseLines(y)
 				local xs = {}
 				local r = autothrow.rng(1234)
 				for i = 1, perf.tune.chooseReps do
-					local t0 = clock()
-					autothrow.choose(st, r, 1, lv)
-					xs[i] = (clock() - t0) * 1000
+					mark(string.format("computer: autothrow.choose %s %s rep %d", lv, k, i))
+					local c0 = clock()
+					local cok, err = pcall(autothrow.choose, st, r, 1, lv)
+					xs[i] = (clock() - c0) * 1000
+					if not cok then
+						parts[#parts + 1] = string.format("%s (%s) error at rep %d: %s", k, st.kind, i, tostring(err))
+						xs = nil
+						break
+					end
 					y()
 				end
-				parts[#parts + 1] = string.format("%s (%s) %s", k, st.kind, fmtSpread(xs, "%.2f"))
+				if xs then parts[#parts + 1] = string.format("%s (%s) %s", k, st.kind, fmtSpread(xs, "%.2f")) end
 			end
 		end
-		lines[#lines + 1] = "  " .. lv .. ": " .. table.concat(parts, "; ")
+		emit("  " .. lv .. ": " .. table.concat(parts, "; "))
 	end
-	return lines
+	return {}
 end
 
 -- ---------- the computer's decisions at their costliest (engine 0.12, 0.13) ----------
@@ -512,6 +542,7 @@ local function decideLines(y)
 		local function timeIt(label, f)
 			local xs = {}
 			for i = 1, R do
+				mark("decisions: " .. label .. " rep " .. i)
 				local t0 = clock()
 				f()
 				xs[i] = (clock() - t0) * 1000
@@ -847,49 +878,47 @@ local function driveLines(y)
 	return lines
 end
 
-local function body()
-	local y = coroutine.yield
+-- The sections in order. From game 1.3.0 each runs as a coroutine of its own (perf.update
+-- drives them one after another): a section that fails writes "<name>: error ..." and the
+-- next one starts; one still yielding past perf.tune.sectionCapS writes "<name>: stopped
+-- ..." and is left; so a run ends with "perfbench done" unless one call never returns
+-- (the Playdate's Lua has no debug.sethook to stop it: perf-mark.txt then names the call).
+local sections = {
+	{ "start", startLines }, { "plan.solve", solveLines }, { "computer", chooseLines },
+	{ "decisions", decideLines }, { "cpu turn", turnLines }, { "kid", kidLines },
+	{ "aim", aimLines }, { "aim d-pad", dpadLines }, { "drive", driveLines }, { "throws", throwLines },
+}
+perf.sections = sections
+perf.tune.sectionCapS = 300
+
+local function header()
 	local t = playdate.getTime()
 	local v = tw.version or {}
 	out { string.format("perfbench %04d-%02d-%02d %02d:%02d; version %s; build %s; memory %.0f KB",
 		t.year, t.month, t.day, t.hour, t.minute, v.text or "?", tostring(v.build or "?"), kb()) }
-	y()
-	out(startLines(y))
-	y()
-	out(solveLines(y))
-	y()
-	out(chooseLines(y))
-	y()
-	out(decideLines(y))
-	y()
-	out(turnLines(y))
-	y()
-	out(kidLines(y))
-	y()
-	out(aimLines(y))
-	y()
-	out(dpadLines(y))
-	y()
-	out(driveLines(y))
-	y()
-	out(throwLines(y))
-	y()
-	collectgarbage("collect")
-	out { string.format("memory after a full collection %.0f KB", kb()), "perfbench done", "" }
+end
+
+-- A section's coroutine: its lines (when it returns them at the end) or its error.
+local function sectionCo(fn)
+	return coroutine.create(function() return fn(coroutine.yield) end)
 end
 
 function perf.start()
 	playdate.file.delete(perf.flag)
 	local rec = tw.recorder
-	local a = { co = coroutine.create(body), recOn = rec.on, logOn = tw.framelog.on }
+	local a = { i = 0, co = nil, t0 = 0, recOn = rec.on, logOn = tw.framelog.on }
 	rec.on = false
 	rec.clear()
 	tw.framelog.on = false
 	playdate.setAutoLockDisabled(true)
+	header()
 	return a
 end
 
 local function finish(a)
+	collectgarbage("collect")
+	out { string.format("memory after a full collection %.0f KB", kb()), "perfbench done", "" }
+	playdate.file.delete(perf.markFile)
 	local rec = tw.recorder
 	rec.clear()
 	rec.on = a.recOn
@@ -898,14 +927,30 @@ local function finish(a)
 	return true
 end
 
--- One frame. Returns true when finished.
+-- One frame: a step of the current section, or the next section's start. Returns true
+-- when finished.
 function perf.update(a)
-	local ok, err = coroutine.resume(a.co)
-	if not ok then
-		out { "perfbench error: " .. tostring(err) }
-		return finish(a)
+	if not a.co then
+		a.i = a.i + 1
+		local s = sections[a.i]
+		if not s then return finish(a) end
+		a.t0 = msNow()
+		mark("section " .. s[1])
+		a.co = sectionCo(s[2])
+		return false
 	end
-	if coroutine.status(a.co) == "dead" then return finish(a) end
+	local name = sections[a.i][1]
+	local ok, lines = coroutine.resume(a.co)
+	if not ok then
+		out { name .. ": error " .. tostring(lines) }
+		a.co = nil
+	elseif coroutine.status(a.co) == "dead" then
+		if type(lines) == "table" then out(lines) end
+		a.co = nil
+	elseif msNow() - a.t0 > perf.tune.sectionCapS * 1000 then
+		out { string.format("%s: stopped after %d s (the cap), still running", name, math.floor((msNow() - a.t0) / 1000)) }
+		a.co = nil
+	end
 	return false
 end
 
