@@ -66,7 +66,7 @@ selftest: build
 	@fail=0; for s in $(SCENARIOS); do \
 	  rm -f "$(SIMDATA)/$$s.done"; \
 	  start=$$(date +%s); \
-	  timeout -k 5 $(SIM_TIMEOUT) "$(SIM)" "$(CURDIR)/$(PDX)" selftest=$$s out="$(OUT)" > "$(OUT)/$$s.log" 2>&1; \
+	  timeout -k 5 $(SIM_TIMEOUT) /usr/bin/sandbox-exec -f "$(CURDIR)/tools/selftest.sb" "$(SIM)" "$(CURDIR)/$(PDX)" selftest=$$s out="$(OUT)" > "$(OUT)/$$s.log" 2>&1; \
 	  rc=$$?; secs=$$(( $$(date +%s) - start )); \
 	  if [ $$rc -eq 124 ] || [ $$rc -eq 137 ]; then \
 	    if grep -q '^DONE' "$(SIMDATA)/$$s.done" 2>/dev/null; then echo "selftest $$s: the Simulator hung after DONE (exit $$rc); counted by its marker"; \

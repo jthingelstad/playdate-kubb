@@ -20,8 +20,9 @@ Subsystem notes moved out of `AGENTS.md` (2026-11-17). The hard rules are also i
   marker; now and then the crash leaves it hanging until the timeout (`SIM_TIMEOUT`, 300 s). The Makefile
   counts a timed-out run by its `DONE` marker when there is one (and says so), so these
   are not failures; a run with no marker still is.
-- The Simulator connects to a Playdate plugged in over USB when it starts. Self-tests do not
-  touch the device, but do not unplug or reboot it.
+- The SDK Simulator opens an attached Playdate serial port at launch. The Makefile starts each
+  self-test Simulator under the macOS profile in `tools/selftest.sb`. It denies device serial
+  access and the mounted Playdate disk while allowing the simulated Disk/Data and frame outputs.
 - Screenshots for Jamie are the 2x frames. The 1x frames are for agent checks.
 - Film mode: with `film=1` after `out=` the runner also saves every frame (1x) as
   `<out>/<name>-f00001.png` and on, 50 to a second of shown time (the scripted input's

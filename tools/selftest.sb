@@ -1,0 +1,6 @@
+; The SDK simulator otherwise opens attached Playdate serial ports at launch.
+(version 1)
+(allow default)
+(deny file*
+  (regex #"^/dev/(cu|tty)[.]usbmodem")
+  (regex #"^/Volumes/PLAYDATE( [0-9]+)?(/|$)"))

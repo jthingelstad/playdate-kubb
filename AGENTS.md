@@ -29,6 +29,8 @@ stands, the listing assets and the accessibility disclosure).
   over `tests/fixtures/games/`, `tests/node/gate-rejects.mjs` over `tests/fixtures/bad/`).
 - `make selftest`: builds, then runs every scenario in `source/selftest/` in the Simulator,
   and gates the game files its matches write. Frames land in `build/selftest/`.
+  Use this target when a Playdate is attached. It keeps the automated Simulator off
+  USB serial and the mounted Playdate disk so the hardware stays available.
 - `make vendor-sync TAG=vX.Y.Z` and `make vendor-check`: see "The core is vendored".
 - `make bench`: the physics benchmark on the desktop (`tools/bench.lua`; `--micro` adds
   `device/microbench`). The device side: `docs/notes/performance.md`.
