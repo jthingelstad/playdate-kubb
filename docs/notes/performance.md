@@ -518,6 +518,32 @@ outside the vendored core names a switch or imports an engine tune) and the `cor
 self-test in the game as built. A later core that switches one on by default fails both
 until the Playdate decides on it with a device measurement.
 
+### Engine 1.8 low-drive aim
+
+In the 32-bit Playdate Simulator, the drive floor asks for the same inverse
+carry repeatedly while finding the lowest legal release. `device/carrycache`
+keeps the last speed and flight time. The key is the exact range, loft, hand
+height above the target, drag, gravity and integration step. Other scene laws
+go straight to the engine. The input guard still solves once when movement
+stops, and the launch uses the same plan in that frame.
+
+The table uses the fixed `perfbench` drive case on SDK 3.1.2 (2026-11-29).
+Each cell is the median of five batch means. A batch solves 20 changing
+geometries in 4 mm increments. Stock and cached runs alternated order.
+
+| Simulator solve time (ms) | Engine | Last carry cached |
+|---|---:|---:|
+| 1.5 m, stance walking | 0.55 | 0.32 |
+| 1.5 m, circle moving | 0.55 | 0.32 |
+| 3 m, stance walking | 3.00 | 1.47 |
+| 3 m, circle moving | 3.00 | 1.47 |
+
+Every field matched across 400 timed comparisons and 144 additional launch
+geometries. The `drive-solves` Simulator regression compares the 80 fixed
+aims and checks which frames solve. Build 22 measured 156.91 ms walking and
+156.98 ms moving the circle at 3 m on hardware. Physical timing of the cache
+is pending.
+
 ## Drawing speed
 
 On the device a graphics call costs 20 to 50 us (a small `fillPolygon` 41 us,

@@ -26,6 +26,13 @@ import "core/cpu"
 
 local enginetune = {}
 
+-- Repeated low-drive carry requests cost a frame on the device. Keep one
+-- exact answer. The original function is also the reference for drive-solves.
+import "core/flight"
+import "device/carrycache"
+enginetune.engineSpeedForCarry = tw.flight.speedForCarry
+tw.flight.speedForCarry = tw.carrycache.wrap(tw.flight)
+
 -- 1. The Playdate at pro raises `apart`, as on engine 0.11, not `par` (cpu.raising,
 -- 0.12). Nothing is lost in strength: against 0.12's attacker `par` and `apart` are
 -- level at pro (kubb-engine docs/VERSIONING.md 0.12.0: 50.3% and 51.8%).
