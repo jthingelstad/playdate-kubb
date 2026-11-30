@@ -264,8 +264,17 @@ local function groundQuad(x0, y0, x1, y1)
 	return projectGround(4, PX, PY)
 end
 
--- camera.projectSegment written out, then drawLine.
-local function line(x1, y1, z1, x2, y2, z2)
+-- A segment wholly beyond one edge cannot touch the display. Allow for
+-- the actual pen and raster rounding. Keep the original endpoints of every
+-- visible segment so the SDK rasterizes the same pixels.
+local function offscreen(ax, ay, bx, by, pad)
+	return (ax < -pad and bx < -pad) or (ax > 400+pad and bx > 400+pad)
+		or (ay < -pad and by < -pad) or (ay > 240+pad and by > 240+pad)
+end
+
+-- camera.projectSegment written out, then drawLine. A stake sets its
+-- distance-dependent pen only if it reaches the display.
+local function line(x1, y1, z1, x2, y2, z2, pad, stakeWidth)
 	local dx, dy, dz = x1 - CPX, y1 - CPY, z1 - CPZ
 	local ax = dx * CRX + dy * CRY + dz * CRZ
 	local ay = dx * CUX + dy * CUY + dz * CUZ
@@ -284,7 +293,11 @@ local function line(x1, y1, z1, x2, y2, z2)
 		bx, by, bd = bx + (ax - bx) * t, by + (ay - by) * t, near
 	end
 	local f = CF
-	drawLine(CCX + f * ax / ad, CCY - f * ay / ad, CCX + f * bx / bd, CCY - f * by / bd)
+	ax, ay = CCX + f * ax / ad, CCY - f * ay / ad
+	bx, by = CCX + f * bx / bd, CCY - f * by / bd
+	if offscreen(ax, ay, bx, by, pad) then return end
+	if stakeWidth then setLineWidth(stakeWidth) end
+	drawLine(ax, ay, bx, by)
 end
 
 -- The rough (docs/design "Tones"): 2 x 1 dashes on an 8 px grid, outside the
@@ -312,12 +325,34 @@ local function makeRough()
 end
 
 -- A dashed ground line from (x0, y) to (x1, y): `on` m drawn, `off` m gap.
-local function dashes(x0, x1, y, on, off)
+local function dashes(x0, x1, y, on, off, pad)
+	local dx0, dx1, dy, dz = x0 - CPX, x1 - CPX, y - CPY, -CPZ
+	local fy, fz = dy * CFY, dz * CFZ
+	local d0, d1 = dx0 * CFX + fy + fz, dx1 * CFX + fy + fz
+	if d0 < NEAR and d1 < NEAR then return end
+	local ry, rz, uy, uz = dy * CRY, dz * CRZ, dy * CUY, dz * CUZ
+	if d0 >= NEAR and d1 >= NEAR then
+		local ax = CCX + CF * (dx0 * CRX + ry + rz) / d0
+		local ay = CCY - CF * (dx0 * CUX + uy + uz) / d0
+		local bx = CCX + CF * (dx1 * CRX + ry + rz) / d1
+		local by = CCY - CF * (dx1 * CUX + uy + uz) / d1
+		if offscreen(ax, ay, bx, by, pad) then return end
+	end
 	local x = x0
 	while x < x1 do
 		local x2 = x + on
 		if x2 > x1 then x2 = x1 end
-		line(x, y, 0, x2, y, 0)
+		local a, b = x - CPX, x2 - CPX
+		local da, db = a * CFX + fy + fz, b * CFX + fy + fz
+		if da >= NEAR and db >= NEAR then
+			local ax = CCX + CF * (a * CRX + ry + rz) / da
+			local ay = CCY - CF * (a * CUX + uy + uz) / da
+			local bx = CCX + CF * (b * CRX + ry + rz) / db
+			local by = CCY - CF * (b * CUX + uy + uz) / db
+			if not offscreen(ax, ay, bx, by, pad) then drawLine(ax, ay, bx, by) end
+		elseif da >= NEAR or db >= NEAR then
+			line(x, y, 0, x2, y, 0, pad)
+		end
 		x = x2 + off
 	end
 end
@@ -381,21 +416,22 @@ local function drawPitch()
 	end
 	lap("outside")
 	setColor(BLACK)
+	local pad = t.lineWidth/2 + 2
 	setLineWidth(t.lineWidth)
-	line(-2.5, 0, 0, -2.5, 8, 0)
-	line(2.5, 0, 0, 2.5, 8, 0)
-	line(-2.5, 0, 0, 2.5, 0, 0)
-	line(-2.5, 8, 0, 2.5, 8, 0)
+	line(-2.5, 0, 0, -2.5, 8, 0, pad)
+	line(2.5, 0, 0, 2.5, 8, 0, pad)
+	line(-2.5, 0, 0, 2.5, 0, 0, pad)
+	line(-2.5, 8, 0, 2.5, 8, 0, pad)
 	-- the centerline: 6 on 4 off
-	dashes(-2.5, 2.5, 4, t.dash, t.dashGap)
+	dashes(-2.5, 2.5, 4, t.dash, t.dashGap, pad)
 	-- the advantage line (the match, II.B.6): 2 on 2 off
 	local ay = world.advantageY
-	if ay then dashes(-2.5, 2.5, ay, t.advDash, t.advDash) end
+	if ay then dashes(-2.5, 2.5, ay, t.advDash, t.advDash, pad) end
 	-- the Kid line (a Kid match): every kubb and every baton at a kubb is thrown from it
 	local ky = world.kidY
 	if ky then
 		setLineWidth(t.kidLineWidth)
-		line(-2.5, ky, 0, 2.5, ky, 0)
+		line(-2.5, ky, 0, 2.5, ky, 0, t.kidLineWidth/2 + 2)
 		setLineWidth(t.lineWidth)
 	end
 	-- the stakes (Jamie, 2026-11-14: a real pitch's wooden stakes, 3/4 inch thick
@@ -410,8 +446,8 @@ local function drawPitch()
 			if d > NEAR then
 				local w = thick / d
 				if w < minPx then w = minPx end
-				setLineWidth(floor(w + 0.5))
-				line(sx, y, 0, sx, y, sh)
+				w = floor(w + 0.5)
+				line(sx, y, 0, sx, y, sh, w/2 + 2, w)
 			end
 		end
 	end

@@ -625,6 +625,13 @@ and copying a full-screen image about 0.7 ms. So:
   and the plan's clean throw onto b3: 55/128/140/21 (the clock and the plates are layers
   and images; the circle is two polygons and four lines a pass). Keep flight and impact
   within about 30 of those.
+- The dashed lines share one ground row. Reject a row or dash outside the display
+  before calling the SDK, with room for the pen and pixel rounding. A stake sets its
+  pen only when it can be seen. Against the previous renderer, 300 Simulator views
+  of the same pitch (both ends, varying zoom, horizon and pen width) matched at every
+  pixel. The world used 7,530 line calls instead of 14,182 and 4,704 pen changes
+  instead of 5,756. The normal `drawcalls` scenario measured 115 calls per flight
+  frame and 135 per impact frame. Hardware frame time still needs a device run.
 - A new part of the HUD that depends on something must put it in its layer's key, or the
   layer will show a stale image. `make selftest` frames compared pixel for pixel before
   and after (`cache = false` against `true`) catch this.
