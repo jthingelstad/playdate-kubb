@@ -26,6 +26,33 @@ local fmt = string.format
 local B = { "b" }
 local FX, KY, STANCE = 0.6, 5.5, 4.0
 
+-- Compare the two complete aim solutions, including the meter's level
+-- table. A zero must keep its sign on the 32-bit Simulator too.
+local function identical(a, b)
+	if type(a) ~= type(b) then return false end
+	if type(a) == "number" and a == 0 then return b == 0 and 1/a == 1/b end
+	if type(a) ~= "table" then return a == b end
+	for k, v in pairs(a) do if not identical(v, b[k]) then return false end end
+	for k in pairs(b) do if a[k] == nil then return false end end
+	return true
+end
+
+local function drivePlans(carry)
+	tw.flight.speedForCarry = carry
+	local plans = {}
+	for _, d in ipairs { 1.5, 3.0 } do
+		for _, moving in ipairs { "stance", "circle" } do
+			local q = { projectile = "baton", px = 0, py = 0, tx = 0, ty = d, release = 0,
+				meter = plan.meter(), surface = "grass", spin = 0, aimZ = plan.aimZFor("kubb") }
+			for i = 1, 20 do
+				if moving == "stance" then q.py = -i * 0.004 else q.ty = d + i * 0.004 end
+				plans[#plans + 1] = plan.solve(q, {})
+			end
+		end
+	end
+	return plans
+end
+
 local function steps()
 	local S = {
 		{ n = 5 },                                     -- 1-5
@@ -145,7 +172,12 @@ st.scenarios["drive-solves"] = {
 		end
 		if ctx.done then
 			plan.solve = ctx.solve
-			ctx.note = fmt("floor at 1.5 m %.2f, walked back %.2f; at most %d solve a frame; none while walking, moving the circle or cranking",
+			local cached = tw.flight.speedForCarry
+			local ok, reference = pcall(drivePlans, tw.enginetune.engineSpeedForCarry)
+			tw.flight.speedForCarry = cached
+			assert(ok, reference)
+			assert(identical(reference, drivePlans(cached)), "cached aim differs from the engine")
+			ctx.note = fmt("floor at 1.5 m %.2f, walked back %.2f; at most %d solve a frame; none while walking, moving the circle or cranking; 80 cached aims match the engine",
 				ctx.floor0, ctx.walkFloor, ctx.worst)
 			return true
 		end
