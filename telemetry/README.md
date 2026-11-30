@@ -109,6 +109,26 @@ live-frame mean was 56.9 ms. The drill's was 43.2 ms. Each fixed throw had one
 warm-up and five measured repetitions. The [full report](2026-11-29/bench/run1-engine-1.7.0-perfbench.txt)
 includes the ranges.
 
+On the same device, game 1.4.0 build 22 on Kubb Engine 1.8.0 ran the same
+five throw fixtures. Each entry below is the median of five live-frame means,
+in milliseconds, after one uncounted warm-up throw.
+
+| Throw | Build 21 | Build 22 |
+|---|---:|---:|
+| 5 m cluster | 56.9 | 57.6 |
+| 1 m cluster | 57.8 | 57.9 |
+| 1.5 m drive | 57.0 | 57.7 |
+| 8 m base | 52.2 | 51.6 |
+| Drill | 43.2 | 43.2 |
+
+The drill took 6.96 s from release to rest, up from 5.96 s, and ran 544
+physics steps, up from 421. New match, save and resume took 106, 74 and
+164 ms. Memory after a full collection rose from 1,780 to 1,867 KB.
+The [build 22 report](2026-11-29/bench/run2-engine-1.8.0-perfbench.txt)
+includes ranges and peak frame times. The fixture layouts and throws come
+from `source/perfbench.lua`. The workload takes no seed argument. Its
+computer-choice timing cases use the fixed RNG seed 1234.
+
 To repeat the workload, create the `perfbench` flag in the game's Data folder,
 eject the data disk and run `pdutil <port> run /Games/ThrowingWood.pdx`.
 Follow the [hardware performance check](../docs/notes/performance.md#the-performance-check)
