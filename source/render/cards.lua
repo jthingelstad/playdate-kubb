@@ -338,7 +338,7 @@ end
 
 local burst = nil
 
-function rcards.winner(c, how, saved)
+function rcards.winner(c, how, saved, saveError)
 	local t = rcards.tune
 	burst = burst or gfx.image.new("images/winner")
 	local img = gfx.image.new(400, 240, gfx.kColorBlack)
@@ -412,8 +412,12 @@ function rcards.winner(c, how, saved)
 	else
 		line { saved and "game saved" or "not saved" }
 	end
-	local w = ui.button("A", "rematch", t.left, t.buttonY, true)
-	ui.button("B", "title", t.left + w + t.buttonGap, t.buttonY, true)
+	if saveError then
+		ui.button("A", "retry save", t.left, t.buttonY, true)
+	else
+		local w = ui.button("A", "rematch", t.left, t.buttonY, true)
+		ui.button("B", "title", t.left + w + t.buttonGap, t.buttonY, true)
+	end
 	gfx.popContext()
 	return img
 end

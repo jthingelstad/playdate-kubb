@@ -73,6 +73,9 @@ Subsystem notes moved out of `AGENTS.md` (2026-11-17). The hard rules are also i
   computer (`soak.tune.kid`), the save read back after every throw; `soak.txt` must end with `soak done`, no error and no failed save check.
 - `resume`: a match driven to turn 3, saved by the scene, read back through the
   datastore and resumed (frames: the title's B RESUME line, the resumed hand-off card).
+- `match-finish` resolves a winning throw during the rest hold, then repeats with
+  failures at checkpoint replacement, archive write and close, a player's history
+  and checkpoint removal. Reloads check the winner's file and both players' totals.
 - `games`: the games list over three game files the test writes (frames: the list, the
   second game chosen, its score sheet, scrolled by the crank); B twice goes back to the
   title.

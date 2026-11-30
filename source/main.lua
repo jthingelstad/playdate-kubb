@@ -89,6 +89,7 @@ import "selftest/options"
 import "selftest/options-kid"
 import "selftest/set-save"
 import "selftest/resume"
+import "selftest/match-finish"
 import "selftest/soak"
 import "selftest/games"
 import "selftest/drills"
@@ -321,8 +322,11 @@ else
 	-- A match saved by a build before teams of several players (save
 	-- version 1) is not resumed: it is deleted at launch (Jamie, 2026-11-15,
 	-- docs/PLAYERS.md decision 9).
+	local interruptedFinish
 	pcall(function()
 		local d = playdate.datastore.read("match")
+		if type(d) == "table" and type(d.completion) == "table" and type(d.game) == "table"
+			and d.v == tw.save.version and d.game.phase == "over" then interruptedFinish = d end
 		if type(d) == "table" and d.v ~= tw.save.version then playdate.datastore.delete("match") end
 	end)
 
@@ -342,7 +346,11 @@ else
 		return nil
 	end
 
-	function open(which)
+	function open(which, saved)
+		if kind == "match" and current and not match.canLeave(current) then
+			current.exit = nil
+			return
+		end
 		kind = which
 		-- a scene left during the king burst's flash must not leave the
 		-- screen inverted (render/burst)
@@ -392,9 +400,9 @@ else
 			kind = "match"
 			current = match.new(device, lastMatch)
 			match.enter()
-		elseif which == "resume" and savedMatch() then
+		elseif which == "resume" and (saved or savedMatch()) then
 			-- the match saved in progress (core/save), on from where it was left
-			local d = playdate.datastore.read("match")
+			local d = saved or playdate.datastore.read("match")
 			local m, opts = tw.save.unpack(d)
 			-- (1.1.0) the Playdate's own fields beside the save: saved during the throw
 			-- to go (it is thrown again), and THROW TO GO off for a rematch
@@ -410,7 +418,7 @@ else
 			kind = "match"
 			current = match.new(device, { vs = opts.vs, names = opts.names, teams = opts.teams, autoSettle = opts.autoSettle,
 				set = opts.set, wind = opts.wind, autoRaise = opts.autoRaise, resume = m, togo = togoOn,
-				togoPending = d.togo == true })
+				togoPending = d.togo == true, completion = d.completion })
 			match.enter()
 		else
 			kind = "title"
@@ -426,7 +434,13 @@ else
 		sceneMenu()
 	end
 
-	open("title")
+	-- Damaged saves must still allow the title to open.
+	if not interruptedFinish or not pcall(open, "resume", interruptedFinish) then
+		current, kind = nil, nil
+		open("title")
+	end
+
+	interruptedFinish = nil
 
 	-- The system quits the game (the Home button, a crash report aside) or
 	-- puts the device to sleep: a match in progress is saved once more, so

@@ -89,8 +89,7 @@ import "core/names"
 import "core/save"
 import "scenes/sheet"
 import "core/wind"
-import "core/history"
-import "players"
+import "matchfinish"
 import "device/enginetune"
 
 local gfx <const> = playdate.graphics
@@ -198,24 +197,6 @@ local function now()
 	return { year = t.year, month = t.month, day = t.day, hour = t.hour, min = t.minute }
 end
 
--- Write the game file; returns its path in the Data folder, or nil and why.
-local function writeFile(s, finish)
-	local text, name = cmatch.file(s.m, finish, scene.version)
-	playdate.file.mkdir("games")
-	local path = "games/" .. name
-	-- two matches that start in the same minute share a name: keep both
-	local n = 1
-	while playdate.file.exists(path) do
-		n = n + 1
-		path = "games/" .. name:gsub("%.txt$", "") .. "-" .. n .. ".txt"
-	end
-	local f, err = playdate.file.open(path, playdate.file.kFileWrite)
-	if not f then return nil, err end
-	f:write(text)
-	f:close()
-	return path
-end
-
 -- The match in progress, saved for a resume (core/save, playdate.datastore)
 -- before every throw and after every raise and punishment kubb placed; a
 -- finished match deletes it. Self-test runs (tw.selftestRun) use their own
@@ -259,82 +240,67 @@ local function oldRaiseFile(s)
 	return type(d) == "table" and d.raise == "auto" and d.start == startText(s.m), true
 end
 
+local function writeSave(s, writer)
+	tw.save.write(s.m, { vs = s.opts.vs, names = s.opts.names, teams = s.opts.teams, autoSettle = s.opts.autoSettle,
+		set = s.opts.set, wind = s.opts.wind, autoRaise = s.autoRaise.on or nil },
+		function(d)
+			d.togo = s.tg and true or nil
+			d.togoOff = (s.opts.togo == false) or nil
+			d.completion = s.completion
+			writer(d)
+		end)
+end
+
+local function finishMatch(s)
+	if s.finalized then return true end
+	s.finish = s.finish or now()
+	local key = saveKeyOf(s)
+	local ok, err = pcall(function()
+		local f = tw.matchfinish
+		s.completion = s.completion or f.plan(s.m, s.finish, scene.version, s.opts.noFile)
+		if key and not s.opts.noFile and not s.checkpointed then
+			writeSave(s, function(d) f.checkpoint(key, d) end)
+			s.checkpointed = true
+		end
+		if not s.opts.noFile then assert(s.completion.path, "missing game file destination") end
+		f.commit(s.m, s.completion, key, key and not (s.opts.seed or s.opts.instant))
+	end)
+	s.fileError, s.card = err, nil
+	if ok then
+		s.file, s.finalized = s.completion.path, true
+		s.completion = nil
+	else
+		print("Could not save finished match: " .. tostring(err))
+	end
+	return ok
+end
+
+-- A menu exit during the winning throw's rest hold and a rematch both
+-- pass here before another scene can change a player or replace the save.
+function scene.canLeave(s)
+	return not cmatch.over(s.m) or finishMatch(s)
+end
+
 local function persist(s)
+	if cmatch.over(s.m) then return finishMatch(s) end
 	local key = saveKeyOf(s)
 	if not key then return end
-	if cmatch.over(s.m) then
-		playdate.datastore.delete(key)
-		if s.oldRaise then playdate.datastore.delete(scene.raiseKey(key)) end
-	else
-		tw.save.write(s.m, { vs = s.opts.vs, names = s.opts.names, teams = s.opts.teams, autoSettle = s.opts.autoSettle,
-			set = s.opts.set, wind = s.opts.wind, autoRaise = s.autoRaise.on or nil },
-			function(d)
-				-- (1.1.0, the Playdate's own fields beside core/save's, which unpack
-				-- leaves be) togo: saved during the throw to go, so a resume throws it
-				-- again; togoOff: THROW TO GO was OFF, for a rematch
-				d.togo = s.tg and true or nil
-				d.togoOff = (s.opts.togo == false) or nil
-				playdate.datastore.write(d, key)
-			end)
-		-- the old build's side file, once the save carries what it said
-		if s.oldRaise then
-			s.oldRaise = false
-			playdate.datastore.delete(scene.raiseKey(key))
-		end
+	writeSave(s, function(d) playdate.datastore.write(d, key) end)
+	if s.oldRaise then
+		s.oldRaise = false
+		playdate.datastore.delete(scene.raiseKey(key))
 	end
 end
 scene.persist = persist
 
--- The system is about to quit the game or put the device to sleep (main.lua's
--- playdate.gameWillTerminate, deviceWillSleep): write the save once more. A
--- finished match is left alone, so its save is never deleted before archive
--- has written its game file.
 function scene.saveNow(s)
-	if s and s.m and not cmatch.over(s.m) then persist(s) end
-end
-
--- The game file of a finished match, written once, before its resume save
--- is deleted: the match is never in neither place.
-local function archive(s)
-	if s.archived then return end
-	s.archived = true
-	s.finish = now()
-	-- opts.noFile (the device soak): no game file, games/ is left alone
-	if not s.opts.noFile then s.file, s.fileError = writeFile(s, s.finish) end
-end
-
--- A finished match goes into its saved players' histories (core/history:
--- totals, recent games, at the level each played). Not for scripted
--- matches; guests and the Playdate are not saved. A failure here must not
--- stop the winner card.
-local function foldHistory(s)
-	if s.opts.seed or s.opts.instant or s.folded then return end
-	s.folded = true
-	local m = s.m
-	local keys, levels, any = {}, {}, false
-	for _, side in ipairs { "A", "B" } do
-		for _, e in ipairs(m.lineup and m.lineup[side] or {}) do
-			if e.key then keys[e.id], levels[e.id], any = e.key, e.level, true end
-		end
-	end
-	if not any then return end
-	pcall(function()
-		local r = tw.players.load()
-		local hs = {}
-		for _, key in pairs(keys) do hs[key] = tw.players.history(key) end
-		local done = tw.history.foldGame(r, hs, m.game, { keys = keys, levels = levels, date = tw.players.now(),
-			file = s.file and s.file:match("[^/]+$") })
-		tw.players.save(r)
-		for _, key in ipairs(done) do tw.players.saveHistory(key, hs[key]) end
-	end)
+	if s and s.m then return persist(s) end
 end
 
 local function over(s)
 	-- (a resign from the System Menu may end the match under the change list)
 	s.changing = nil
-	archive(s)
-	foldHistory(s)
-	persist(s)
+	finishMatch(s)
 	s.phase = "over"
 	s.setup = nil
 	s.ts.readout = nil
@@ -691,6 +657,8 @@ function scene.new(provider, opts)
 	if s.opts.resume then
 		-- a saved match (core/save.unpack): on from where it was left
 		s.m = s.opts.resume
+		s.completion = s.opts.completion
+		if s.completion then s.finish, s.checkpointed = s.completion.time, true end
 		-- the computer's sides are not saved (core/match m.cpu): set them again
 		s.m.cpu = cpuSides(s.cpu)
 		s.m.raising = personRaising(s)
@@ -913,7 +881,10 @@ function scene.update(s)
 	end
 	if s.phase == "over" then
 		s.input:advance()
-		if s.input:pressed("a") then s.exit = "rematch" elseif s.input:pressed("b") then s.exit = "title" end
+		if s.fileError then
+			if s.input:pressed("a") then finishMatch(s) end
+		elseif s.input:pressed("a") then s.exit = "rematch"
+		elseif s.input:pressed("b") then s.exit = "title" end
 		return
 	end
 	if ts.mode == "aim" and s.cpu and s.setup.side == s.cpu then
@@ -947,8 +918,7 @@ function scene.update(s)
 		cmatch.resolve(s.m, ts.result, not ts.last.legal)
 		-- saved now, not at the next setup: leaving for the title during the
 		-- rest hold must not give the throw back on resume. A throw that ended
-		-- the match writes its game file first, then the save is deleted.
-		if cmatch.over(s.m) then archive(s) end
+		-- the match commits the game file and player records together here.
 		persist(s)
 		s.savedAtRest = true
 		s.resolved = true
@@ -977,7 +947,7 @@ function scene.draw(s)
 				s.card = rcards.change(s.changing.list, s.changing.i,
 					st.kind == "toss" and "the kubbs" or ("baton " .. st.n))
 			elseif s.phase == "over" then
-				s.card = rcards.winner(s.win, s.winHow, s.file ~= nil)
+				s.card = rcards.winner(s.win, s.winHow, s.file ~= nil, s.fileError)
 			elseif s.phase == "pass" then
 				s.card = rcards.pass(s.pass)
 			else

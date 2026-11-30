@@ -217,8 +217,13 @@ scene at a time and rebuilds the System Menu for it (the scene's own item; until
 - Saved games and resume (`core/save.lua`, pure and tested): as soon as each throw is
   ruled on (at rest, so leaving for the title during the rest hold cannot give the throw
   back), before every settle step and after every raise and punishment kubb placed by hand
-  the match scene saves the match in progress (`scene.persist` to `playdate.datastore` "match"); a finished match
-  deletes it; leaving for the title keeps it. Scripted matches (`seed`, `instant`,
+  the match scene saves the match in progress (`scene.persist` to `playdate.datastore` "match").
+  At the winning throw or resignation it checkpoints the final position, finish time, chosen
+  filename and notation before installing the game file, player histories and roster totals.
+  Only then does it clear the resume save. An interrupted finish opens on the winner card
+  at launch and retries. A storage error offers A RETRY SAVE. The history row's filename
+  and the roster's `lastGameFile` prevent a retry counting a game twice (self-test `match-finish`).
+  Leaving an unfinished match for the title keeps its save. Scripted matches (`seed`, `instant`,
   `noSave`) never save, and self-test runs (`tw.selftestRun`) save under their own key
   (`scene.saveKey()`, "selftest-match"), so they never touch a player's saved match.
   `save.write(m, opts, writer)` hands the writer the live engine game, sheet, debris and
