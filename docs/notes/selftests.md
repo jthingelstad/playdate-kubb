@@ -62,7 +62,9 @@ Subsystem notes moved out of `AGENTS.md` (2026-11-17). The hard rules are also i
   (drawn in display 16, its first stats line without the name) and six of the longest
   generated player names packed by width and cut to their woods (frame 1), and one that
   fits (frame 2); (1.5.0) frame 3 a king knocked over too soon by a team with a 16-letter
-  name: the line breaks in two (`rcards.howLines`), each clear of the burst.
+  name: the line breaks in two (`rcards.howLines`), each clear of the burst; frame 4 the
+  same over a six-player winner: every player still shown, the team's hit rate giving way
+  (`rcards.winnerRows`).
 - `names-fit`: every generated name (both kinds) measured in the label face, display 16
   and display 32 (the widest in its note), each fitting the rail, TEAMS (cut), PLAYERS and
   the Names screen in the label face; then the widest typed names (ten of the widest
