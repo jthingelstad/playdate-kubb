@@ -1,0 +1,42 @@
+perfbench 2026-12-02 07:17; version 1.5.0 (1.11.0); build 23; memory 2047 KB
+match start (ms, 5 each; median [min-max]):
+  new match 107 [106-198]; save 72 [68-80]; resume (read, unpack, scene) 165 [164-197]
+plan.solve (ms, 20 each):
+  1.0m 26.96, 1.5m 2.75, 3.0m 5.06, 8.0m 7.59, drill 6m 3.77
+computer: autothrow.choose (ms, 10 each; median [min-max]):
+  setups made in 141 ms: base baton, toss toss, field baton
+  kid: base (baton) 18.85 [17.60-19.49]; toss (toss) 17.09 [16.15-17.52]; field (baton) 17.27 [16.02-17.83]
+  beginner: base (baton) 18.93 [17.94-19.85]; toss (toss) 17.03 [16.22-17.62]; field (baton) 17.01 [16.01-18.21]
+  club: base (baton) 21.96 [20.46-23.69]; toss (toss) 17.22 [16.51-17.99]; field (baton) 19.48 [19.16-19.96]
+  pro: base (baton) 21.63 [21.06-22.18]; toss (toss) 16.82 [16.04-17.33]; field (baton) 21.34 [20.81-22.33]
+computer decisions (ms, 10 each; median [min-max]):
+  one raise, 8 lying (2 ends): apart 0.89 [0.88-0.98]; par 33.09 [32.51-34.47]; cpu kid 0.46 [0.44-0.46]; cpu beginner 0.45 [0.43-0.47]; cpu club 1.28 [1.26-1.57]; cpu pro 1.28 [1.25-1.36]
+  settle of the 8 (match.settle): Playdate kid 335.3 [295.3-373.2]; Playdate beginner 335.4 [296.0-337.3]; club 342.6 [340.0-347.4]; pro 343.3 [341.0-348.2]; a person (advice) 534.0 [521.2-537.4]
+  choose kid: 8 field (8) 57.89 [57.43-59.67] field.king; toss onto 4 20.38 [19.27-20.90] inkast.corner
+  choose beginner: 8 field (8) 58.20 [56.53-59.54] field.king; toss onto 4 20.21 [19.36-20.80] inkast.corner
+  choose club: 8 field (8) 61.38 [60.24-62.49] field.king; toss onto 4 22.30 [21.74-23.05] inkast.roll
+  choose pro: 8 field (8) 57.32 [56.48-58.10] field.roles; toss onto 4 21.83 [20.96-22.47] inkast.depth
+computer turn through the match scene (ms, 3 each; median [min-max]):
+  transition (scene made on the resume, its settle and setup): Playdate club raising 8 255 [223-370]; Playdate pro raising 8 226 [222-257]
+  transition with the person's 8 raised automatically (advice) 413 [405-423]
+  Playdate pro's first baton at 8 field kubbs: slowest frame 151.1 [149.7-175.4]; choose frame 93.9 [93.4-96.5]; flight frames 95 [95-97], mean 52.5 [51.9-54.3]
+kid match (ms; plan.solve 20 each, the rest 10 each, median [min-max]):
+  plan.solve on the Kid meter from the Kid line: 2.0m 4.84, 3.0m 5.21, 6.0m 2.02, drill 4m 3.61
+  choose kid in a Kid match: base (baton) 17.47 [16.92-18.21]; toss (toss) 15.63 [15.51-16.37]; field (toss) 15.59 [15.50-16.50]
+  raising.fairSpot, 8 lying in the half: 41.8 [41.6-42.0]
+aim with the circle moving (plan solved every frame):
+  kubb 1m  30 frames: update (replan) 29.84 ms (max 30.60), draw 11.8 ms (max 69.4)
+  kubb 6m  30 frames: update (replan) 6.38 ms (max 6.98), draw 13.2 ms (max 66.3)
+aim d-pad (scene update with the d-pad held; every other frame / every frame):
+  kubb 1m  every other: update 19.22 ms (max 35.34), draw 26.5 ms (max 30.8), 15 of 30 solved; every: update 34.83 ms (max 35.41), draw 25.2 ms (max 26.8), 30 of 30 solved
+  kubb 6m  every other: update 6.63 ms (max 10.03), draw 31.7 ms (max 36.8), 15 of 30 solved; every: update 9.66 ms (max 10.50), draw 29.8 ms (max 32.0), 30 of 30 solved
+drive (ms, 20 each; the aim parts through the scene's update):
+  1.5m solve at the floor (0.3) 4.05, arcFloor 3.04; 3m solve at the floor (7.7) 68.18, arcFloor 77.09
+  a kept drive raised to a new floor: 1.5m walking 19.47 (max 29.60), circle 19.47 (max 29.62); 3m walking 75.82 (max 84.39), circle 75.86 (max 84.18)
+  aim 1.5m nothing pressed      30 frames: update 3.05 ms (max 3.16), draw 11.8 ms (max 35.7), plan.solve calls 0 (floor 0), release 6.0
+  aim 1.5m B held               30 frames: update 5.85 ms (max 6.72), draw 25.9 ms (max 34.8), plan.solve calls 0 (floor 0), release 6.0
+  aim 1.5m B held, down and up  30 frames: update 7.86 ms (max 36.15), draw 12.7 ms (max 20.7), plan.solve calls 8 (floor 1), release 10.3
+throws: stopped after 300 s (the cap), still running
+memory after a full collection 1872 KB
+perfbench done
+
