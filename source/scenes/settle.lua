@@ -120,8 +120,30 @@ local function plaque(x, y, w, h)
 	gfx.setLineWidth(1)
 end
 
+-- The rail's title and where it starts: centred, or (1.5.0) just right of a long team
+-- name it would run into ("GIDDY GINKGOPLACE THE PUNISHMENT KUBB"); when that would run
+-- into the count on the right, the shorter title `short` (PUNISHMENT KUBB). Returns the
+-- title, its left x and its width.
+function settle.railTitle(name, title, right, short)
+	local f = ui.label()
+	local after = 17 + f:getTextWidth(string.upper(name or "")) + 10
+	local limit = 395 - (right and (f:getTextWidth(string.upper(right)) + 10) or 0)
+	local function place(t)
+		local tw = f:getTextWidth(string.upper(t))
+		local x = 200 - tw // 2
+		if x < after then x = after end
+		return x, tw
+	end
+	local x, tw = place(title)
+	if short and x + tw > limit then
+		title = short
+		x, tw = place(title)
+	end
+	return title, x, tw
+end
+
 -- the rail: the team on the left, a title in the middle, a count on the right
-local function rail(name, title, right)
+local function rail(name, title, right, short)
 	local f = ui.label()
 	gfx.setColor(BLACK)
 	gfx.fillRect(0, 0, 400, 14)
@@ -129,7 +151,10 @@ local function rail(name, title, right)
 	gfx.fillPolygon(4, 2, 12, 2, 9, 5, 12, 8, 6, 8, 6, 12, 4, 12)   -- the pennant
 	local ty = 2
 	ui.text(f, name, 17, ty, true)
-	if title then ui.text(f, title, 200, ty, true, "center") end
+	if title then
+		local t, x = settle.railTitle(name, title, right, short)
+		ui.text(f, t, x, ty, true)
+	end
 	if right then ui.text(f, right, 395, ty, true, "right") end
 end
 
@@ -576,7 +601,8 @@ local function punishView(s)
 			gfx.drawRect(cx - k // 2, cy - k // 2, k, k)
 		end
 	end
-	rail(s.name(side), "PLACE THE PUNISHMENT KUBB", (s.placed + 1) .. " OF " .. max(s.punishTotal, s.placed + 1))
+	rail(s.name(side), "PLACE THE PUNISHMENT KUBB", (s.placed + 1) .. " OF " .. max(s.punishTotal, s.placed + 1),
+		"PUNISHMENT KUBB")
 	local bx = 6
 	bx = bx + hint("plus", "MOVE", bx, 212) + 8
 	buttonPlaque("A", "PLACE", bx, 212)
