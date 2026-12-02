@@ -84,6 +84,11 @@ local function validThrows(t)
 	return out
 end
 
+-- Team B's column against the Playdate, one line each: every line fits the column from
+-- x0 + 8 to the screen's edge (THROWS FOR ITSELF on one line ran 12 px past it; the
+-- "teams" self-test measures them)
+scene.vsLines = { "THE PLAYDATE", "THROWS FOR", "ITSELF" }
+
 local WHY = { full = "SIX A SIDE", taken = "ALREADY ON A TEAM", vs = "THE PLAYDATE PLAYS ALONE" }
 
 local function benchRows(s)
@@ -356,8 +361,7 @@ local function render(s)
 			end
 		end
 		if col == "B" and s.L.vs then
-			ui.text(label, "THE PLAYDATE", x0 + 8, t.listY, false)
-			ui.text(label, "THROWS FOR ITSELF", x0 + 8, t.listY + 14, false)
+			for i, line in ipairs(scene.vsLines) do ui.text(label, line, x0 + 8, t.listY + (i - 1) * 14, false) end
 		end
 		if col ~= "M" and #s.L[col] == 0 and not (col == "B" and s.L.vs) then
 			ui.text(label, col == "A" and "< SEND PLAYERS" or "SEND PLAYERS >", x0 + 8, t.listY, false)

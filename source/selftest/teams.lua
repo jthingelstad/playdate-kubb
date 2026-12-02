@@ -6,7 +6,7 @@
 -- name); START. Since 1.1.0 an A tap on Brave Birch steps the throw level STANDARD ->
 -- HARD -> EASY -> STANDARD -> HARD, and the match's player carries "hard". Frames: 1
 -- the teams built, 2 Brave Birch on HARD, 3 the team's Names screen, 4 Team A in its new
--- order with its name. The check: the teams given are
+-- order with its name, 5 the VS PLAYDATE screen (Team B's lines). The check: the teams given are
 -- core/match's (3 and 2 players, in that order) and a match starts with
 -- them.
 import "core/tw"
@@ -30,14 +30,14 @@ local function manual()
 	return p
 end
 
-local s, inp, script
+local s, inp, script, r
 
 local function namesOf(list) local o = {} for i, e in ipairs(list) do o[i] = e.name end return table.concat(o, ",") end
 
 tw.selftest.scenarios.teams = {
 	step = function(ctx)
 		if not s then
-			local r = tw.roster.new()
+			r = tw.roster.new()
 			for _, n in ipairs { "Brave Birch", "Lucky Larch", "Agreeable Ginkgo", "Mighty Maple", "Jolly Juniper" } do
 				tw.roster.add(r, n, nil, "2026-11-15")
 			end
@@ -100,7 +100,15 @@ tw.selftest.scenarios.teams = {
 					-- (1.1.0) the throw level reaches the match's thrower
 					local e = tw.match.member(ms.m, "A", g.teams.A.players[1].id)
 					if not e or e.throw ~= "hard" then return "the match lost the throw level" end
+					-- (1.5.0) VS PLAYDATE: Team B's lines fit between the column's text and the screen's edge
+					local room = 400 - (2 * scene.tune.colW + 8)
+					for _, line in ipairs(scene.vsLines) do
+						local w = tw.render.ui.label():getTextWidth(line)
+						if w > room then return string.format("%s is %d px, room %d", line, w, room) end
+					end
+					s = scene.new(inp, "vs", { scripted = true, roster = r })
 				end,
+				"capture",
 			}
 		end
 		local a = table.remove(script, 1)

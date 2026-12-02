@@ -114,7 +114,9 @@ Subsystem notes moved out of `AGENTS.md` (2026-11-17). The hard rules are also i
 - `teams`: TEAMS for PASS + PLAY over five generated players, the order changed with hold
   A, A taps stepping a player's throw level STANDARD -> HARD -> EASY -> STANDARD -> HARD
   (1.1.0; frame 2 the row with HARD) without moving the order, Team A given a generated
-  team name on the Names screen, START; the match's player carries `throw = "hard"`.
+  team name on the Names screen, START; the match's player carries `throw = "hard"`. Then (1.5.0) the VS PLAYDATE screen
+  (frame 5): Team B's lines (`teams.vsLines`) must each fit between the column's text and the
+  screen's edge; THROWS FOR ITSELF on one line ran past it.
 - `match-teams`: three against two in pass and play, a baton handed over through the
   change list; a person's throw on the meter (no level) and no `[Throw Levels]` in the game
   file (engine 0.13.2).
