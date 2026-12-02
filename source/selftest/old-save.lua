@@ -7,7 +7,10 @@
 --      and an old build's side file (<key>-raise) goes with it;
 --   2. the same save tagged with this build's engine: "resume", left where it is;
 --   3. a save tagged 1.10.0: "aside";
---   4. an untagged finished match whose commit was cut short: "finish", handed back.
+--   4. an untagged finished match whose commit was cut short: "finish", handed back;
+--   5. (B RESUME, savedmatch.open) this engine's save opens in the match scene and stays;
+--      the same save damaged so core/save still unpacks it (a piece list gone, the turn
+--      a word) fails in the match scene, and is set aside instead of stopping the game.
 -- Frame 1: the title as it opens after 1, with no B RESUME line.
 -- Self-test keys only (selftest-match, selftest-match-old), deleted afterwards.
 import "core/tw"
@@ -17,6 +20,7 @@ import "core/names"
 import "scenes/title"
 import "savedmatch"
 import "input"
+import "scenes/match"
 
 local cmatch, save, savedmatch, savetag = tw.match, tw.save, tw.savedmatch, tw.savetag
 local KEY, OLD = "selftest-match", "selftest-match-old"
@@ -76,6 +80,28 @@ tw.selftest.scenarios["old-save"] = {
 		fin, what = savedmatch.atLaunch(KEY)
 		if what ~= "finish" or type(fin) ~= "table" or fin.game.phase ~= "over" then error("an interrupted finish: " .. tostring(what)) end
 		notes[#notes + 1] = "untagged finish kept"
+		-- 5: B RESUME through savedmatch.open, as main.lua opens it
+		local function resume()
+			local sd = playdate.datastore.read(KEY)
+			local m, opts = save.unpack(sd)
+			tw.scenes.match.new(tw.input.scripted({}), { names = opts.names, teams = opts.teams, resume = m, noSave = true })
+		end
+		write(tw.engine.version)
+		local opened, err = savedmatch.open(KEY, resume)
+		if not opened then error("this engine's save did not open: " .. tostring(err)) end
+		if playdate.datastore.read(KEY) == nil then error("an opened save was set aside") end
+		for _, damage in ipairs { "kubbs", "turn" } do
+			write(tw.engine.version)
+			local sd = playdate.datastore.read(KEY)
+			if damage == "kubbs" then sd.game.kubbs = nil else sd.game.turn = "seven" end
+			playdate.datastore.write(sd, KEY)
+			if not save.unpack(playdate.datastore.read(KEY)) then error("core/save refused the damaged save (" .. damage .. ")") end
+			opened = savedmatch.open(KEY, resume)
+			if opened then error("a save with its " .. damage .. " damaged opened") end
+			if playdate.datastore.read(KEY) ~= nil then error("the damaged save (" .. damage .. ") was not set aside") end
+			if type(playdate.datastore.read(OLD)) ~= "table" then error("the damaged save (" .. damage .. ") is not in " .. OLD) end
+		end
+		notes[#notes + 1] = "damaged saves aside"
 		playdate.datastore.delete(KEY)
 		playdate.datastore.delete(OLD)
 		ctx.note = table.concat(notes, ", ")
