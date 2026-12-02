@@ -77,7 +77,9 @@ Subsystem notes moved out of `AGENTS.md` (2026-11-17). The hard rules are also i
   on the self-test key sets aside a save as build 22 wrote it (no engine tag) and one
   tagged 1.10.0 as `selftest-match-old`, its side file with it, keeps one tagged with
   this engine, and hands back an untagged finished match cut short (frame: the title with
-  no B RESUME line).
+  no B RESUME line); then `savedmatch.open`, B RESUME's path: this engine's save opens in
+  the match scene and stays, and the same save with its kubbs gone or its turn a word fails
+  there and is set aside.
 - `match-finish` resolves a winning throw during the rest hold, then repeats with
   failures at checkpoint replacement, archive write and close, a player's history
   and checkpoint removal. Reloads check the winner's file and both players' totals.

@@ -1,5 +1,5 @@
--- The match saved in progress, as the game finds it at launch (main.lua; the
--- "old-save" self-test runs it on its own key). device/savetag decides; this does
+-- The match saved in progress, as the game finds it at launch and as B RESUME opens
+-- it (main.lua; the "old-save" self-test runs both on its own key). device/savetag decides; this does
 -- the files. Nothing here may stop the game launching: main.lua calls it in a pcall.
 import "core/tw"
 import "device/savetag"
@@ -33,6 +33,18 @@ function savedmatch.atLaunch(key)
 		savedmatch.setAside(key)
 	end
 	return (what == "finish") and d or nil, what
+end
+
+-- Opens the save at key with open(), and a save that fails to open (core/save hands
+-- back a table the match scene cannot play: a field of the wrong type, a missing
+-- piece list) is set aside like another engine's, so the title stops offering it and
+-- B RESUME cannot stop the game again on the next launch. Returns true when it opened,
+-- else false and the error.
+function savedmatch.open(key, open)
+	local ok, err = pcall(open)
+	if ok then return true end
+	pcall(savedmatch.setAside, key)
+	return false, err
 end
 
 tw.savedmatch = savedmatch

@@ -261,6 +261,11 @@ scene at a time and rebuilds the System Menu for it (the scene's own item; until
   crank, THROW TO GO and SPEED. `tests/lua/test_savetag.lua` reads a real save build 22
   wrote in the Simulator (`tests/fixtures/saves/match-engine-1.8.0-build-22.json`, VS
   PLAYDATE on sand, turn 4); self-test `old-save` runs the launch on its own key.
+  B RESUME opens the save through `savedmatch.open` (game 1.5.0): a save core/save still
+  unpacks but the match scene cannot open (a field of the wrong type, a piece list gone)
+  is set aside the same way and the title opens, where before the error stopped the game
+  and the title offered the same RESUME at every launch. The launch's own finish of a cut
+  short commit goes the same way.
   Until 1.5.0 a new engine did not refuse a saved match: the save holds the engine's state,
   not its throws, and the Playdate keeps no replay or hashes to check, so a match saved on
   an older engine resumed and played on under the new one (only a save `version` other
