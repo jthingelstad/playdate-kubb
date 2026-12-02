@@ -319,8 +319,8 @@ else
 	-- A match saved by a build before teams of several players (save
 	-- version 1) is not resumed: it is deleted at launch (Jamie, 2026-11-15,
 	-- docs/PLAYERS.md decision 9). One saved on another Kubb Engine major.minor
-	-- (since game 1.5.0; on 1.6.0, engine 1.12: every save from 1.5.0 build 23 and
-	-- before) is set aside as "match-old" and never resumed; a finished match whose commit
+	-- (since game 1.5.0; on 1.6.1, engine 1.13: every save from 1.5.0 build 23 and
+	-- before; 1.6.0 build 24's, on 1.12.0's identical core, resumes) is set aside as "match-old" and never resumed; a finished match whose commit
 	-- was cut short is finished whatever engine wrote it (device/savetag).
 	local interruptedFinish
 	pcall(function()

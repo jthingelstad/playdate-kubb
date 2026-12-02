@@ -1,8 +1,8 @@
 {
   "source": "jthingelstad/kubb-engine core/",
-  "tag": "v1.12.0",
-  "version": "1.12.0",
-  "commit": "6369071795e2bff1109c0a1ebbf34c3957489092",
+  "tag": "v1.13.0",
+  "version": "1.13.0",
+  "commit": "fd6bfe3c8c6fc586cd61c4b4db78991b9badc979",
   "files": {
     "core/autothrow.lua": "da3779519e88bfd0ab8877b44f20f3abdc4e67114ff34f077ed24bdf97ee125e",
     "core/bench.lua": "be07b63b07cc161b83f899b9e52dded28986ca93019570a76cfba75bdacf0d65",
@@ -51,6 +51,6 @@
     "core/vec.lua": "16ed8c29ccd68dcc7cff60892b5b2e767aaf01635e7fad30e593f09247326393",
     "core/wind.lua": "5be8fbc824ab65f875570249012fe334c5327b93f5036d37e2679e8bef93a876",
     "core/world.lua": "644c04b8da32ba15b03d02d14e8ff199551667da1aba3510b73dd19fae5f54bd",
-    "version.lua": "f089f00e0717ddf28ca0910720212c7200da794fe71fe3c5cfbc9d4a8f2cb30a"
+    "version.lua": "49b3515b14a7895da73de54ef31553948cf79bf65c0acc451ddfa73dfd2197fa"
   }
 }

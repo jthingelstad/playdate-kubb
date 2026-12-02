@@ -63,6 +63,10 @@ https://playdate.thingelstad.xyz/throwing-wood/ (that site's repository).
   1.4 m from it. A match saved by 1.5.0 (build 23) is not resumed: it is set aside and
   the game starts as new; players, histories, games, records and settings stay. The
   inkast's aim and the physics are as on 1.5.0.
+- 1.6.1 (build 25), not yet released, on Kubb Engine 1.13.0. Nothing a player sees
+  changes: 1.13 changed only the web's and the iPhone's default aim, and the Playdate's
+  part of the engine is the same file for file as 1.12.0's. A match saved by 1.6.0
+  (build 24) resumes; one saved by 1.5.0 or earlier is still set aside.
 
 The bundle id changed on 2026-11-17 from `com.thingelstad.throwingwood` to
 `com.throwingwood.playdate`, so every id is rooted at the game's own domain (the iPhone app

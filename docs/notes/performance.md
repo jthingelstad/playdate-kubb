@@ -637,6 +637,13 @@ alternated twice, best of five batches of 40 seeds (ms, 1.11 / 1.12): beginner 0
 0.048 on both, club 0.053 to 0.054 on both, pro 0.091 to 0.094 / 0.096 to 0.098. So
 expect the device as build 23 ("Engine 1.11", "On the device").
 
+### Engine 1.13
+
+Kubb Engine 1.12.0 to 1.13.0 (game 1.6.0 build 24 against 1.6.1 build 25, 2026-12-02).
+No file under `core/` changed (only `version.lua`; 1.13's change is in the session
+layer the Playdate does not vendor), so there is nothing to measure: expect the device
+as build 24.
+
 ## Drawing speed
 
 On the device a graphics call costs 20 to 50 us (a small `fillPolygon` 41 us,

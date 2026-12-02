@@ -1,4 +1,4 @@
--- device/savetag (since game 1.5.0; game 1.6.0 on Kubb Engine 1.12): what the game does
+-- device/savetag (since game 1.5.0; game 1.6.1 on Kubb Engine 1.13): what the game does
 -- at launch with the match saved in progress. Two real saves, each written in the
 -- Simulator by the match scene of its build:
 --   tests/fixtures/saves/match-engine-1.8.0-build-22.json: game 1.4.0 build 22 (core
@@ -7,6 +7,9 @@
 --   1.11.0, main at 618c693), a VS PLAYDATE match on grass at turn 3 (B's toss, a1 and
 --   a2 down), tagged "1.11.0" (scene.persist under its own key, 2026-12-02).
 -- Both must be set aside, never resumed; the same save tagged with this engine resumes.
+-- A save tagged with an engine in `savetag.sameCore` resumes too, and each entry is held
+-- to its proof here: that engine's own engine-core.json (tests/fixtures/engine-core/)
+-- lists the same core/ files with the same sha256 as this build's.
 -- The settings a player keeps beside it do not depend on the engine and read back.
 import "device/savetag"
 import "core/matchopts"
@@ -140,14 +143,60 @@ test("savetag: the same save on this engine resumes; another line does not", fun
 	savetag.tag(d)
 	expect.eq(d.engine, tw.engine.version)
 	expect.eq(savetag.launch(d), "resume")
-	-- this engine's patch releases share a match (1.12.x)
+	-- this engine's patch releases share a match (1.13.x)
 	local line = savetag.line(tw.engine.version)
 	d.engine = line .. ".9"
 	expect.eq(savetag.launch(d), "resume", "a later patch")
-	for _, v in ipairs { "1.11.0", "1.11.9", "1.10.0", "1.8.0", "0.18.0", "2.12.0", "", "1.12", 1.12 } do
+	-- 1.12.0 shares this build's core (savetag.sameCore), but only that exact version
+	for _, v in ipairs { "1.12.1", "1.12.9", "1.11.0", "1.11.9", "1.10.0", "1.8.0", "0.18.0", "2.13.0", "", "1.13", 1.13, "1.12", 1.12 } do
 		d.engine = v
 		expect.eq(savetag.launch(d), "aside", tostring(v))
 	end
+end)
+
+local function readJSON(path)
+	local f = assert(io.open(here .. "/" .. path), path)
+	local s = f:read("a")
+	f:close()
+	return decode(s)
+end
+
+test("savetag: every engine in sameCore has this build's core, file for file", function()
+	local mine = readJSON("engine-core.json")
+	expect.eq(mine.version, tw.engine.version, "engine-core.json names this build's engine")
+	expect.truthy(#savetag.sameCore > 0, "the list is checked")
+	for _, v in ipairs(savetag.sameCore) do
+		expect.truthy(savetag.line(v) ~= savetag.line(tw.engine.version), v .. " is another line")
+		local theirs = readJSON("tests/fixtures/engine-core/" .. v .. ".json")
+		expect.eq(theirs.version, v, v .. "'s manifest")
+		expect.eq(theirs.tag, "v" .. v, v .. "'s tag")
+		local n = 0
+		for file, sha in pairs(mine.files) do
+			if file:match("^core/") then
+				n = n + 1
+				expect.eq(theirs.files[file], sha, v .. " " .. file)
+			end
+		end
+		for file in pairs(theirs.files) do
+			if file:match("^core/") then
+				expect.truthy(mine.files[file] ~= nil, v .. " has " .. file .. ", this build does not")
+			end
+		end
+		expect.truthy(n > 40, "the core's files are listed (" .. n .. ")")
+	end
+end)
+
+test("savetag: build 24's save (core 1.12.0, the same core) resumes on this build", function()
+	-- build 24 wrote build 23's save shape (core/save is unchanged since 1.11) tagged
+	-- "1.12.0": build 23's real save with that tag
+	local d = fixture(BUILD23)
+	d.engine = "1.12.0"
+	expect.eq(savetag.fits(d), true, "fits")
+	expect.eq(savetag.launch(d), "resume")
+	expect.truthy(save.unpack(d), "core/save unpacks it")
+	-- a later 1.12 patch is not proven to share the core
+	d.engine = "1.12.1"
+	expect.eq(savetag.launch(d), "aside", "1.12.1")
 end)
 
 test("savetag: a finished match cut short is finished, whatever engine; other saves", function()
