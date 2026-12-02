@@ -61,7 +61,8 @@ Subsystem notes moved out of `AGENTS.md` (2026-11-17). The hard rules are also i
 - `cards-fit`: the winner card with a team name too wide for display 32 beside the burst
   (drawn in display 16, its first stats line without the name) and six of the longest
   generated player names packed by width and cut to their woods (frame 1), and one that
-  fits (frame 2).
+  fits (frame 2); (1.5.0) frame 3 a king knocked over too soon by a team with a 16-letter
+  name: the line breaks in two (`rcards.howLines`), each clear of the burst.
 - `names-fit`: every generated name (both kinds) measured in the label face, display 16
   and display 32 (the widest in its note), each fitting the rail, TEAMS (cut), PLAYERS and
   the Names screen in the label face; then the widest typed names (ten of the widest
@@ -85,7 +86,8 @@ Subsystem notes moved out of `AGENTS.md` (2026-11-17). The hard rules are also i
   and checkpoint removal. Reloads check the winner's file and both players' totals.
 - `games`: the games list over three game files the test writes (frames: the list, the
   second game chosen, its score sheet, scrolled by the crank); B twice goes back to the
-  title.
+  title. (1.5.0) A fourth game between two 16-letter names: its footer line keeps to the
+  room (`games.footParts` drops KING ON BATON, which ran past the screen's edge).
 - `options`: the match options driven by the d-pad (frames: the defaults, OPENING on SIX,
   the RAISING row); no SURFACE row (game 1.5.0: grass alone), a kept snow reads back as
   grass, and A must give grass, six from the start, automatic raising and THROW TO GO on
@@ -135,7 +137,9 @@ Subsystem notes moved out of `AGENTS.md` (2026-11-17). The hard rules are also i
   turn 3 (frames: the held raise view on the engine's end, after right and left on the
   d-pad (each picks the end on that side; since 1.1.0 the d-pad no longer turns or zooms
   the view), the placement view, a spot refused by the king); the check reads the engine
-  after A places it, and that the held camera did not move.
+  after A places it, and that the held camera did not move. (1.5.0) The rail's title is
+  placed clear of the longest names and the count (`settle.railTitle`; PUNISHMENT KUBB when
+  PLACE THE PUNISHMENT KUBB will not fit beside the name).
 - `auto-raise`: the System Menu's Auto raise (B REST OF GAME before 1.1.0;
   `match.setAutoRaise`), six a side (match.md "Auto raise"): B's raise at turn 3
   after the pass card (frames: the raise view by hand, the automatic view with

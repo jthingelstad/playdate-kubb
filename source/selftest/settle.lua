@@ -7,7 +7,7 @@
 -- the cursor moved onto the king's keep-out (refused, with the reason). Then the
 -- cursor goes back to the suggestion and A places it; the check: the held view
 -- did not move, a1 stands, a2 is a field kubb in B's half, and the engine is on
--- to A's batons.
+-- to A's batons. (1.5.0) The rail's title is placed clear of the longest names.
 import "core/tw"
 import "core/rules"
 import "scenes/settle"
@@ -23,6 +23,15 @@ local function land(x, y, a) return { rest = { x = x, y = y, standing = false, a
 tw.selftest.scenarios.settle = {
 	step = function(ctx)
 		if not s then
+			-- (1.5.0) the rail's title keeps clear of the longest names (16 letters, and a
+			-- typed name of the widest capitals) and of the count on the right
+			local label = tw.render.ui.label()
+			for _, name in ipairs { "ASH", "AGREEABLE GINKGO", "NORTHERN REDWOOD", "ZEALOUS TAMARACK", "MMMMMMMMMM" } do
+				local t, x, w = settle.railTitle(name, "PLACE THE PUNISHMENT KUBB", "3 OF 3", "PUNISHMENT KUBB")
+				if x < 17 + label:getTextWidth(name) + 4 then error("the rail's title runs into " .. name) end
+				if x + w > 395 - label:getTextWidth("3 OF 3") - 4 then error("the rail's title runs into the count after " .. name) end
+				if name == "ASH" and t ~= "PLACE THE PUNISHMENT KUBB" then error("a short name lost the full title") end
+			end
 			g = rules.new { teams = { A = { name = "Ash", players = { { name = "Ash" } } },
 				B = { name = "Birch", players = { { name = "Birch" } } } } }
 			g:throwBaton(MISS); g:throwBaton(MISS)

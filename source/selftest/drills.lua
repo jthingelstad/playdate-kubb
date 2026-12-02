@@ -3,7 +3,8 @@
 -- a straight baton at the king (throw.autoLaunch) shown at rest at once.
 -- Frame 2: the result card; B back to the menu (frame 3: its BEST and LAST
 -- TEN). The check: six throws were tallied, the record holds the run, and a
--- second run left part way (scene.quit) goes back to the menu unrecorded.
+-- second run left part way (scene.quit) goes back to the menu unrecorded, and (1.5.0)
+-- every item's lines under the map fit the room to the panel's rule.
 import "core/tw"
 import "core/autothrow"
 import "scenes/drills"
@@ -37,6 +38,14 @@ tw.selftest.scenarios.drills = {
 		scene.draw(s)
 		if f == 8 then
 			if s.items[s.choice].id ~= "king" then error("down three times chose " .. s.items[s.choice].id) end
+			-- (1.5.0) every item's lines fit under the map, from mapX to the rule at 394
+			local label, room = tw.render.ui.label(), 394 - scene.tune.mapX
+			for _, d in ipairs(s.items) do
+				for _, line in ipairs(d.lines) do
+					local w = label:getTextWidth(line)
+					if w > room then error(string.format("%s: %s is %d px, room %d", d.id, line, w, room)) end
+				end
+			end
 			ctx:capture()
 		end
 		if s.phase == "result" and not ctx.done1 then

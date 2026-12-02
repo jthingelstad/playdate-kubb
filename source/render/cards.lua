@@ -338,6 +338,26 @@ end
 
 local burst = nil
 
+-- The winner card's first lines, how it was won, beside the burst's lower points: a line
+-- wider than winHowRoom drops the winner's name when it leads ("TOPPLED THE KING", the
+-- name is just above it); one still too wide, led by the other team's name ("... HIT THE
+-- KING TOO SOON", which ran under the burst until 1.5.0), breaks at the last space that
+-- fits. Returns the lines.
+function rcards.howLines(how, winnerName)
+	local t, label = rcards.tune, ui.label()
+	local function fits(text) return label:getTextWidth(string.upper(text)) <= t.winHowRoom end
+	if not fits(how) then
+		local n = #winnerName
+		if how:sub(1, n):upper() == winnerName:upper() then how = how:sub(n + 2) end
+	end
+	if not fits(how) then
+		for i = #how, 1, -1 do
+			if how:sub(i, i) == " " and fits(how:sub(1, i - 1)) then return { how:sub(1, i - 1), how:sub(i + 1) } end
+		end
+	end
+	return { how }
+end
+
 function rcards.winner(c, how, saved, saveError)
 	local t = rcards.tune
 	burst = burst or gfx.image.new("images/winner")
@@ -363,13 +383,7 @@ function rcards.winner(c, how, saved, saveError)
 		y = y + t.statsStep
 	end
 	if how and how ~= "" then
-		-- the first line runs beside the burst's lower points: a long one drops
-		-- the winner's name, which is just above it ("TOPPLED THE KING")
-		if label:getTextWidth(string.upper(how)) > t.winHowRoom then
-			local n = #c.winnerName
-			if how:sub(1, n):upper() == c.winnerName:upper() then how = how:sub(n + 2) end
-		end
-		line { how }
+		for _, l in ipairs(rcards.howLines(how, c.winnerName)) do line { l } end
 	end
 	local first = { plural(c.turns, "turn", "turns") }
 	if c.minutes then first[2] = c.minutes < 1 and "under a min" or (c.minutes .. " min") end

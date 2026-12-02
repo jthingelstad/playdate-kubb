@@ -47,12 +47,14 @@ scene.tune = {
 }
 
 local OPEN <const> = { id = "open", name = "OPEN PITCH", lines = { "THROW AS YOU LIKE", "SYSTEM MENU, PITCH:", "RESET, DRILL, BATONS" } }
+-- (Every item's lines fit from mapX to the panel's rule at 394: THEN THE THROW, STEP BY
+-- STEP, on one line ran past the screen's edge; the "drills" self-test measures them.)
 -- HOW TO PLAY, last on the list: the rules on six cards (scenes/howtoplay),
 -- whose last card leads into HOW TO THROW (core/howto over the practice
 -- pitch). The menu starts on it until HOW TO THROW has been seen once
 -- (datastore "howto", seen = 2: the clock throw's; 0.2.0's walkthrough wrote
 -- seen = true)
-local HOWTO <const> = { id = "howto", name = "HOW TO PLAY", lines = { "THE RULES ON SIX CARDS,", "THEN THE THROW, STEP BY STEP,", "WITH THE REAL CRANK" } }
+local HOWTO <const> = { id = "howto", name = "HOW TO PLAY", lines = { "THE RULES ON SIX CARDS,", "THEN THE THROW,", "STEP BY STEP,", "WITH THE REAL CRANK" } }
 
 function scene.howtoSeen()
 	local d = playdate.datastore.read("howto")

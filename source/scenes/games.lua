@@ -28,6 +28,7 @@ scene.tune = {
 	rows = 5,           -- rows on screen
 	listTop = 14,       -- under the rail
 	footY = 190,        -- the black footer
+	footRoom = 380,     -- px of its line, from x 10 to 390 (scene.footParts)
 	crankRow = 30,      -- degrees of crank a row
 	nameX = 76,         -- px where the teams start (after the widest date)
 	statGap = 10,       -- px kept clear between the teams and the turns and minutes
@@ -156,21 +157,38 @@ local function renderList(s)
 	gfx.fillRect(0, t.footY, 400, 240 - t.footY)
 	local g = n > 0 and summary(s, s.sel)
 	if g then
-		local parts = {}
-		local ra, rb = gamefile.rate(g, "A"), gamefile.rate(g, "B")
-		if ra then parts[#parts + 1] = string.upper(g.a) .. " " .. ra .. "% HITS" end
-		if rb then parts[#parts + 1] = string.upper(g.b) .. " " .. rb .. "%" end
-		if g.kingBaton then parts[#parts + 1] = "KING ON BATON " .. g.kingBaton end
-		-- teams of several players (docs/PLAYERS.md)
-		if (g.players.A or 0) > 1 or (g.players.B or 0) > 1 then
-			parts[#parts + 1] = g.players.A .. " V " .. g.players.B .. " PLAYERS"
-		end
+		local parts = scene.footParts(g)
 		if #parts > 0 then ui.textDots(label, parts, 10, t.footY + 7, true) end
 		ui.button("A", "SCORESHEET", 10, t.footY + 24, true)
 	end
 	ui.button("B", "TITLE", 140, t.footY + 24, true)
 	if n > 1 then ui.text(label, "CRANK TO SCROLL", 390, t.footY + 27, true, "right") end
 end
+
+-- The footer's line for game g: the hit rates, the king's baton and, for teams of
+-- several, the players, with the last parts dropped while the line is wider than the
+-- room from x 10 to 390 (two 16-letter names and KING ON BATON 6 ran past the screen's
+-- edge). Returns the parts kept.
+local function dotsWidth(label, parts)
+	local w = 0
+	for i, p in ipairs(parts) do w = w + label:getTextWidth(string.upper(p)) + (i > 1 and 10 or 0) end
+	return w
+end
+function scene.footParts(g)
+	local parts = {}
+	local ra, rb = gamefile.rate(g, "A"), gamefile.rate(g, "B")
+	if ra then parts[#parts + 1] = string.upper(g.a) .. " " .. ra .. "% HITS" end
+	if rb then parts[#parts + 1] = string.upper(g.b) .. " " .. rb .. "%" end
+	if g.kingBaton then parts[#parts + 1] = "KING ON BATON " .. g.kingBaton end
+	-- teams of several players (docs/PLAYERS.md)
+	if (g.players.A or 0) > 1 or (g.players.B or 0) > 1 then
+		parts[#parts + 1] = g.players.A .. " V " .. g.players.B .. " PLAYERS"
+	end
+	local label = ui.label()
+	while #parts > 1 and dotsWidth(label, parts) > scene.tune.footRoom do parts[#parts] = nil end
+	return parts
+end
+scene.dotsWidth = dotsWidth
 
 local function moveTo(s, sel)
 	local n, rows = #s.files, scene.tune.rows
