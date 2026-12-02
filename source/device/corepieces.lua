@@ -23,8 +23,11 @@ corepieces.off = {
 	{ "body", "realWeights" }, { "body", "batonEnd" }, { "body", "rimExact" }, { "body", "bevel" },
 	{ "collide", "prismSweep" },
 	{ "world", "seatHold" }, { "world", "islands" }, { "world", "islandSub" }, { "world", "atTouch" },
-	{ "world", "ground" }, { "world", "grassStiffness" },
+	{ "world", "ground" },
 }
+-- (engine 1.10.0 removed world.tune.grassStiffness with the grass's lasting dents, so it is
+-- no longer checked; 1.11.0's pitch, world.tune.ground, is flat and stays off: the Playdate
+-- plays the plane with its surface's texture, as on 1.8.0)
 
 local function tunes()
 	return { body = tw.body.tune, collide = tw.collide.tune, world = tw.world.tune }

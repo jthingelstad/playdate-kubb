@@ -70,7 +70,7 @@ nothing else without asking.
 - `source/core/` is the Kubb Engine's `core/` (`jthingelstad/kubb-engine`) at the release
   tag in `engine-core.json`, byte for byte, and `source/engine/version.lua` is the engine's
   `version.lua` at the same tag (`tw.engine.version`, the version the title shows). Today:
-  v1.8.0. Never edit `source/core` or `source/engine`. Fix behaviour in
+  v1.11.0. Never edit `source/core` or `source/engine`. Fix behaviour in
   kubb-engine, release it there as a tag, then `make vendor-sync TAG=vX.Y.Z` here (it
   reads the tag from the checkout `../kubb-engine` or `$KUBB_ENGINE` through git, never
   its working tree, and refuses files that disagree with the tag's `engine.json`). Never
@@ -81,7 +81,7 @@ nothing else without asking.
 - The core's rules (pure Lua, no `playdate.*`, no tables per physics step, tolerances not
   bit-exact) and its notes, tests and tools are in kubb-engine's `AGENTS.md`.
 - Playdate-only pure modules live in `source/device/` (`version`, `crank`, `frametel`,
-  `microbench`, `namepick`, `enginetune`, `batonhand`, `corepieces`), tested on the desktop like the core and kept
+  `microbench`, `namepick`, `enginetune`, `batonhand`, `corepieces`, `savetag`), tested on the desktop like the core and kept
   free of `playdate.*`.
   Drawing, input and files live in `main.lua`, `input.lua`, `recorder.lua`, `scenes/`,
   `render/` and `selftest/`. In per-frame paths avoid making tables or closures.
@@ -129,7 +129,10 @@ notation, physics, throwing order and tunables are kubb-engine's (its `AGENTS.md
   and keeps the game files. Self-test runs put `selftest-` in front of the players files
   and save a match under `selftest-match`, the soak under `soak-match`, and matches with
   `noSave` never save: none of them may touch a player's saved data. A version 1 match save is
-  deleted at launch and never resumed.
+  deleted at launch and never resumed; one saved on another Kubb Engine major.minor, or with
+  no engine tag (every build to 1.4.0 build 22), is set aside as `match-old` and never
+  resumed (`device/savetag`, `savedmatch.lua`; docs/notes/match.md "Saves from another
+  engine").
 - **Self-tests**: a scenario is `source/selftest/<name>.lua` and must also be imported
   from `main.lua`; files starting with `_` are helpers. A Simulator that segfaults on quit
   after writing `DONE` is not a failure; a run with no marker is. The Simulator connects

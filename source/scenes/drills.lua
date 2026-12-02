@@ -46,7 +46,7 @@ scene.tune = {
 	recordsKey = "drills",
 }
 
-local OPEN <const> = { id = "open", name = "OPEN PITCH", lines = { "THROW AS YOU LIKE", "SYSTEM MENU, PITCH:", "RESET, SURFACE, KUBBS" } }
+local OPEN <const> = { id = "open", name = "OPEN PITCH", lines = { "THROW AS YOU LIKE", "SYSTEM MENU, PITCH:", "RESET, DRILL, BATONS" } }
 -- HOW TO PLAY, last on the list: the rules on six cards (scenes/howtoplay),
 -- whose last card leads into HOW TO THROW (core/howto over the practice
 -- pitch). The menu starts on it until HOW TO THROW has been seen once

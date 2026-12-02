@@ -91,6 +91,7 @@ import "scenes/sheet"
 import "core/wind"
 import "matchfinish"
 import "device/enginetune"
+import "device/savetag"
 
 local gfx <const> = playdate.graphics
 local cmatch, autothrow, togo = tw.match, tw.autothrow, tw.togo
@@ -247,6 +248,7 @@ local function writeSave(s, writer)
 			d.togo = s.tg and true or nil
 			d.togoOff = (s.opts.togo == false) or nil
 			d.completion = s.completion
+			tw.savetag.tag(d)   -- (1.5.0) the engine it was written on: device/savetag
 			writer(d)
 		end)
 end

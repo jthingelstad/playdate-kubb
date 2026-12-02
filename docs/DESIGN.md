@@ -372,7 +372,10 @@ Pure Lua, 3D rigid bodies, fixed 1/240 s step.
   box against box (corners of each inside the other, plus edge on edge: the closest points of
   two crossing edges, and the points where the edges of crossed faces cross; 2026-11-16).
 - **Ground:** the surface is a game option chosen per game (Jamie, 2026-11-13: "Kubb plays
-  very different based on the surface"), and each surface is one set of contact parameters:
+  very different based on the surface"). (Since game 1.5.0, Kubb Engine 1.10: the Playdate's
+  one scene, Black & White, plays grass alone, so the Playdate has no surface choice; the
+  owner, 2026-12-01: "The scene, pitch surface, set are a single unit". Sand and snow stay
+  the engine's, for the web and the iPhone.) Each surface is one set of contact parameters:
   friction, bounce, and a "dig" term that takes extra energy when a corner or edge arrives
   steeply. No surface is even: small patches vary in friction, bounce and dig, and each is
   tilted a few degrees, so a steep landing is turned a little one way or another (never

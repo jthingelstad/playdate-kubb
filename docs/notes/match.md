@@ -194,13 +194,18 @@ scene at a time and rebuilds the System Menu for it (the scene's own item; until
   (scripted, no keyboard: `names.type`, `ok`, `back`).
 - Match options (Jamie, 2026-11-14: "the game options for the match you are starting";
   `scenes/options.lua`, pure rows in `core/matchopts.lua`, tested): after TEAMS, before
-  every match (PASS + PLAY and VS PLAYDATE). Four rows: SURFACE (grass, sand, snow),
-  OPENING (2-4-6, or six from the start), RAISING (by hand, or automatic: the engine's
+  every match (PASS + PLAY and VS PLAYDATE). The rows: OPENING (2-4-6, or six from the
+  start), RAISING (by hand, or automatic: the engine's
   policies, `autoSettle`; against the Playdate "by hand" is the player's side only, as
   before), WIND (off, light, strong; "Wind"), since 1.1.0 THROW TO GO (on or off, below "Throw to
   go"; the Playdate's own row, last in PASS + PLAY, before COMPUTER against the Playdate;
   six rows are drawn 26 px apart) and, against the Playdate only, COMPUTER
-  (kid, beginner, club, pro; club by default; KID makes a Kid match, below): the Playdate's throw level, a match option since
+  (kid, beginner, club, pro; club by default; KID makes a Kid match, below). Until game
+  1.5.0 SURFACE (grass, sand, snow) came first: from Kubb Engine 1.10 Black & White, the
+  Playdate's scene, plays grass alone (the owner, 2026-12-01: "The scene, pitch surface,
+  set are a single unit"), core/matchopts keeps the row with Grass its one value, and
+  `scenes/options` shows no row with one value (`rowsFor`); a kept sand or snow reads back
+  as grass (`matchopts.valid`). COMPUTER is the Playdate's throw level, a match option since
   engine 0.9 (Jamie, 2026-11-20: "yes this should be a real per game setting"). The level
   goes on the Playdate's player in the lineup (`cpuLevel` in `scenes/match`), so its throws
   (`throw.levelFor`), its raising (engine 0.12), the game file's [Throw Levels] and a
@@ -240,10 +245,26 @@ scene at a time and rebuilds the System Menu for it (the scene's own item; until
   same place says `NEW? PRACTICE > HOW TO PLAY` (`title.new`'s hint) (a save that does not read back is ignored,
   never a crash at launch); `main.lua` opens `resume` from it (the match
   scene's `opts.resume`, its names and VS kept for a rematch). Self-test `resume`.
-  A new engine does not refuse a saved match: the save holds the engine's state, not its
-  throws, and the Playdate keeps no replay or hashes to check, so a match saved on an
-  older engine resumes and plays on under the new one (only a save `version` other than
-  2 is refused, `save.unpack`). Engine 0.9 to 0.13 (2026-11-21) changed nothing in
+  **Saves from another engine** (game 1.5.0, Kubb Engine 1.11). From 1.10 the engine
+  shares a match only with its own major.minor, and the owner suspended backward
+  compatibility (2026-12-01: "drop backward compatibility and playing saved games as a
+  requirement until we get further along"). The match scene writes the engine's version
+  into its save (`engine`, `device/savetag`, beside core/save's fields as `togo` and
+  `completion` are), and at launch `savedmatch.atLaunch` (main.lua, on "match") sets a
+  save with no tag (every build to 1.4.0 build 22) or another major.minor aside: it is
+  moved to "match-old" (replacing an older one; deleted if the move fails) with its
+  `match-raise` side file, and the title offers no resume (`savedLine` also asks
+  `savetag.fits`). The game always starts. A finished match whose commit was cut short is
+  still finished whatever engine wrote it: finishing replays no throw. What does not
+  depend on the engine stays: the roster, the players' histories, the game files, the
+  practice records, the kept match options (a kept sand or snow reads as grass), the
+  crank, THROW TO GO and SPEED. `tests/lua/test_savetag.lua` reads a real save build 22
+  wrote in the Simulator (`tests/fixtures/saves/match-engine-1.8.0-build-22.json`, VS
+  PLAYDATE on sand, turn 4); self-test `old-save` runs the launch on its own key.
+  Until 1.5.0 a new engine did not refuse a saved match: the save holds the engine's state,
+  not its throws, and the Playdate keeps no replay or hashes to check, so a match saved on
+  an older engine resumed and played on under the new one (only a save `version` other
+  than 2 was refused, `save.unpack`). Engine 0.9 to 0.13 (2026-11-21) changed nothing in
   `core/save` or `core/matchopts`: matches saved by 0.10.0 on 0.9 (VS PLAYDATE at pro,
   PASS + PLAY with RAISING: AUTOMATIC and with REST OF GAME on) and a save left by a build
   before 0.9 (with `set`, no computer level) resumed on 0.13 headless, played
