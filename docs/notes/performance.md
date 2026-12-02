@@ -654,6 +654,34 @@ What the model says, to be checked on the device:
   to rest when the physics is short of time. Only a cheaper draw ("Drawing speed",
   lever 2 below) gives both.
 
+The performance check in the Simulator (SDK 3.1.2, sandboxed as `make selftest`; main's
+code with this branch's `perfbench.lua` against this branch, five runs a throw each): every
+throw the same steps to the same state, all five runs alike, on both:
+
+| Throw | steps | state hash | toppled | turning frames at 40 / 60 ms (branch) |
+|---|---:|---|---:|---:|
+| cluster 5 m | 345 / 345 | 1c63b249 / 1c63b249 | 2 / 2 | 48 / 0 |
+| cluster 1 m | 308 / 308 | 05a6a88b / 05a6a88b | 1 / 1 | 54 / 0 |
+| drive 1.5 m | 230 / 230 | 0f36f24a / 0f36f24a | 2 / 2 | 41 / 0 |
+| 8 m base | 423 / 423 | 5e850a78 / 5e850a78 | 1 / 1 | 47 / 0 |
+| drill | 544 / 544 | 26a7418c / 26a7418c | 0 / 0 | (no half circle) |
+
+The Simulator's physics is the Mac's (0.05 to 0.2 ms a step), so it is always ahead and
+every turning frame takes the 40 ms branch: that exercises change 1's other path, and says
+nothing about the device's timing. Its frame times sit at the Simulator's own 21 to 22 ms
+on both builds. `make selftest` on the branch: 82 of 82 DONE, 566 frames, 560 byte for byte
+the same as main's; the other six (`bench-01`, `match-sheet-02`, `match-whole-03`, each at
+both sizes) differ in wall-clock text only (the bench's Mac timings, a game file's time
+stamp, a match length in real minutes), as they do between two runs of main.
+
+The aim's allocation (about 1.2 KB a frame in the QA pass's measure): a Simulator probe
+that wrapped every function of `camera`, `crank`, `swing`, `plan`, `flight`, `recorder`,
+`sound`, `render/hud` and `render/world` found none that makes a table or string per aim
+frame; the frame's growth was charged to `camera.lookAt`, which allocates nothing when
+called alone on the same camera. The likely cause is the Lua stack being grown again each
+frame after the collector shrinks it (not garbage the game makes), plus, in the QA
+measure, its own input driver; nothing simple to remove, so nothing changed.
+
 The draw of a flight frame (lever 2, no device run yet; nothing changed). In the half
 circle's frames the camera moves every frame, so the frame cache and the layer cannot
 help: the pitch, every piece and its shadow are projected and drawn again. The HUD is
