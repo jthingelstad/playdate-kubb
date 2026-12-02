@@ -700,8 +700,8 @@ Every number that is a guess lives in one table per module, with a comment:
   margin, bounce threshold and passes, wood-on-wood friction and bounce (`pairMu`, `pairE`:
   every pair of pieces), sleep and wake
   thresholds, topple angle, out margin, maximum throw time, stake height (0.15 m: a real stake, 6 inches out of the ground).
-  `tw.world.surfaces`: one parameter set per ground (grass, sand, snow and the Techno
-  scene's grid; no ice): friction, bounce, dig, rolling resistance, and the ground's `texture`
+  `tw.world.surfaces`: one parameter set per ground (grass, sand, snow, Techno's grid,
+  the Court's foam and Mars's regolith; no ice; the Playdate plays grass alone): friction, bounce, dig, rolling resistance, and the ground's `texture`
   (Physics, "The ground's texture"). `world.SURFACES` lists the playable ones in order.
 - `tw.collide.tune` (`source/core/collide.lua`): `batonRound`, how rounded a box's edges are
   to a baton ("Physics", "Baton hits"). `world.tune.batonTurnHold`: how the ground holds a

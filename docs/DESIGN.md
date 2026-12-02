@@ -338,8 +338,8 @@ which starts on it until HOW TO THROW has been seen; and it is the practice pitc
 Menu "Pitch: how to".
 
 "The hard way" (land out of bounds and cut back in), nudges and clacks are not special moves;
-they fall out of the physics. How much a kubb cuts depends on the surface (section 5): more on
-grass, less on sand. The Minnesota slide is the same throw on ice, built last.
+they fall out of the physics. How much a kubb cuts depends on the surface (section 5); the Playdate
+plays on grass alone. There is no ice surface.
 
 ## 5. Physics
 
@@ -371,11 +371,11 @@ Pure Lua, 3D rigid bodies, fixed 1/240 s step.
   along it, so it cannot pivot on one point and sink in; 2026-11-16),
   box against box (corners of each inside the other, plus edge on edge: the closest points of
   two crossing edges, and the points where the edges of crossed faces cross; 2026-11-16).
-- **Ground:** the surface is a game option chosen per game (Jamie, 2026-11-13: "Kubb plays
-  very different based on the surface"). (Since game 1.5.0, Kubb Engine 1.10: the Playdate's
-  one scene, Black & White, plays grass alone, so the Playdate has no surface choice; the
-  owner, 2026-12-01: "The scene, pitch surface, set are a single unit". Sand and snow stay
-  the engine's, for the web and the iPhone.) Each surface is one set of contact parameters:
+- **Ground:** the Playdate's one scene, Black & White, plays on grass alone, so the
+  Playdate has no surface choice (game 1.5.0 on Kubb Engine 1.11; the owner, 2026-12-01:
+  "The scene, pitch surface, set are a single unit"). The pitch is flat and never changes
+  during a match. The engine's other surfaces belong to the web's and the iPhone's scenes.
+  Each surface is one set of contact parameters:
   friction, bounce, and a "dig" term that takes extra energy when a corner or edge arrives
   steeply. No surface is even: small patches vary in friction, bounce and dig, and each is
   tilted a few degrees, so a steep landing is turned a little one way or another (never
@@ -384,13 +384,8 @@ Pure Lua, 3D rigid bodies, fixed 1/240 s step.
     steeply cuts in and is held for a moment. A drill runs on about a metre (2026-11-16; it
     used to die where it landed). Batons skid and can steamroll. The grass holds a piece by
     how hard it presses: a baton propped on a kubb with one end in the grass is held less.
-  - **Sand:** very high dig and almost no bounce or slide. Edges bite hard, so kubbs
-    stop soon after they land and placement is mostly in the air; batons stop where they hit, so there are no
-    skids into a second kubb.
-  - **Ice** (stage 7): very low friction, for the Minnesota slide.
-  The surface is written to the game file's `[Surface]` header, and practice bests and
-  computer hit rates are kept per surface. Grass and sand are both tuned on hardware in
-  stages 2 and 4.
+  The surface is written to the game file's `[Surface]` header (`"Grass"`; a game file
+  from a build before 1.5.0 may say `"Sand"` or `"Snow"`).
 - **Air:** a thrown baton or kubb feels the air's drag in flight (quadratic, against the air
   moving past it, so the wind is the same drag in moving air): a baton loses about 1.2
   m/s^2 at 10 m/s, a kubb about 1.9 (published drag coefficients for a tumbling cylinder

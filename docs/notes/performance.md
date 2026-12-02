@@ -309,7 +309,7 @@ auto-locks (`main.lua` reads it once at launch). Delete it when the testing is d
 
 An empty file named `debug` in the same Data folder shows the developer's items on the
 practice pitch's System Menu "Pitch": "readout" and "bench", and records the crank traces
-("Crank traces" below) (`tw.debug`, read once at launch). Without it a player sees only play, how to, crank, reset, drill, batons, the surfaces and
+("Crank traces" below) (`tw.debug`, read once at launch). Without it a player sees only play, how to, crank, reset, drill, batons and
 title (RC review, 2026-11-15: a stranger could start the bench, which cannot be stopped).
 
 ### Engine 1.0

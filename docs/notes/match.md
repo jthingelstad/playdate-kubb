@@ -238,7 +238,7 @@ scene at a time and rebuilds the System Menu for it (the scene's own item; until
   `save.pack` is the same as a checked plain copy for the tests (`save.plain` refuses
   shared tables, functions and mixed tables); `save.unpack` puts the `rules.Game` and
   `notation.Sheet` metatables back.
-  `tests/lua/test_save.lua` plays 40 seeded games saved and restored every 7th action
+  kubb-engine's `tests/lua/test_save.lua` plays 40 seeded games saved and restored every 7th action
   and needs the same game file as straight through. With a save, the title shows `B
   RESUME <A> V <B>, TURN n` beside A START (`RESUME TURN n` when the teams' names would
   run into it, `title.resumeText`); without one, while HOW TO THROW has not been seen, the
@@ -339,8 +339,8 @@ scene at a time and rebuilds the System Menu for it (the scene's own item; until
   is 1 to 3 px at the top; in the aim view a base kubb 8 m away is 12 px, under a pixel). The
   raised kubb itself is never drawn plumb: the crank's last step to standing raises it and
   the view moves on in the same update, so the next picture of it is the throw scene's,
-  already seated. Practice: a kubb keeps the seat it was stood up with when the pitch's
-  surface changes (System Menu "Pitch"), until RESET or a fall stands it again; the world
+  already seated. Practice: a kubb keeps the seat it was stood up with until RESET or a
+  fall stands it again; the world
   takes it as given, so nothing steps.
   A match saved on 0.14.0 (core 0.18) and resumed: the save holds the engine's poses (x,
   y, standing, angle) and the debris's exact rest poses, and on 0.18 an untouched kubb's

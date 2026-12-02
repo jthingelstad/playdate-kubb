@@ -95,6 +95,9 @@ merged).
 
 ## The ground's texture and surfaces (2026-11-14)
 
+Superseded: since game 1.5.0 the Playdate plays on grass alone, with no surface choice in
+practice or on the match options screen.
+
 Grass, sand and snow each have a texture: patches vary in friction, bounce and how far a
 landing digs in, steep landings are turned a little off line, pieces stop instead of
 creeping, nothing slides along on an end, and snow ploughs (docs/notes/physics.md "Physics", "The
