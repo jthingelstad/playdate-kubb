@@ -56,6 +56,13 @@ https://playdate.thingelstad.xyz/throwing-wood/ (that site's repository).
   build is not resumed: it is set aside and the game starts as new; players, histories,
   games, records and settings stay. Throws on the Playdate's plane play as on 1.8.0
   (the same physics steps to rest in every fixture of the performance check).
+- 1.6.0 (build 24), not yet released, on Kubb Engine 1.12.0. The Playdate's baton to go
+  is thrown with the same hand as its other batons: a beginner computer's was a
+  helicopter about a third of the time (35.9% of 1,000) and is now under 1% (0.8%), and
+  it aims 1.8 m short of the king (was 1.25), so it rarely fells the king and rests about
+  1.4 m from it. A match saved by 1.5.0 (build 23) is not resumed: it is set aside and
+  the game starts as new; players, histories, games, records and settings stay. The
+  inkast's aim and the physics are as on 1.5.0.
 
 The bundle id changed on 2026-11-17 from `com.thingelstad.throwingwood` to
 `com.throwingwood.playdate`, so every id is rooted at the game's own domain (the iPhone app

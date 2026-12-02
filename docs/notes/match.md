@@ -245,22 +245,26 @@ scene at a time and rebuilds the System Menu for it (the scene's own item; until
   same place says `NEW? PRACTICE > HOW TO PLAY` (`title.new`'s hint) (a save that does not read back is ignored,
   never a crash at launch); `main.lua` opens `resume` from it (the match
   scene's `opts.resume`, its names and VS kept for a rematch). Self-test `resume`.
-  **Saves from another engine** (game 1.5.0, Kubb Engine 1.11). From 1.10 the engine
+  **Saves from another engine** (since game 1.5.0; game 1.6.0 on Kubb Engine 1.12). From 1.10 the engine
   shares a match only with its own major.minor, and the owner suspended backward
   compatibility (2026-12-01: "drop backward compatibility and playing saved games as a
   requirement until we get further along"). The match scene writes the engine's version
   into its save (`engine`, `device/savetag`, beside core/save's fields as `togo` and
   `completion` are), and at launch `savedmatch.atLaunch` (main.lua, on "match") sets a
-  save with no tag (every build to 1.4.0 build 22) or another major.minor aside: it is
+  save with no tag (every build to 1.4.0 build 22) or another major.minor (1.5.0 build 23
+  wrote "1.11.0"; game 1.6.0 plays 1.12) aside: it is
   moved to "match-old" (replacing an older one; deleted if the move fails) with its
   `match-raise` side file, and the title offers no resume (`savedLine` also asks
   `savetag.fits`). The game always starts. A finished match whose commit was cut short is
   still finished whatever engine wrote it: finishing replays no throw. What does not
   depend on the engine stays: the roster, the players' histories, the game files, the
   practice records, the kept match options (a kept sand or snow reads as grass), the
-  crank, THROW TO GO and SPEED. `tests/lua/test_savetag.lua` reads a real save build 22
-  wrote in the Simulator (`tests/fixtures/saves/match-engine-1.8.0-build-22.json`, VS
-  PLAYDATE on sand, turn 4); self-test `old-save` runs the launch on its own key.
+  crank, THROW TO GO and SPEED. `tests/lua/test_savetag.lua` reads two real saves written
+  in the Simulator: build 22's (`tests/fixtures/saves/match-engine-1.8.0-build-22.json`,
+  VS PLAYDATE on sand, turn 4, untagged) and build 23's
+  (`match-engine-1.11.0-build-23.json`, VS PLAYDATE on grass, turn 3, tagged "1.11.0");
+  self-test `old-save` runs the launch on its own key (an untagged save and a "1.11.0" one
+  set aside, this engine's kept).
   B RESUME opens the save through `savedmatch.open` (game 1.5.0): a save core/save still
   unpacks but the match scene cannot open (a field of the wrong type, a piece list gone)
   is set aside the same way and the title opens, where before the error stopped the game
@@ -305,7 +309,9 @@ scene at a time and rebuilds the System Menu for it (the scene's own item; until
   The steps are CLIENTS.md's five: each side's set-up from `match.togoSetup(m, side)`
   thrown with the usual throw scene (a person's circle starts at
   `king.y - togo.tune.markerShort`, the arc at `togo.arc()`, no wind: `throw.setTogo`), the
-  Playdate's baton from `togo.cpuThrow(setup, rng, level)`, each on its own world,
+  Playdate's baton from `togo.cpuThrow(setup, rng, level)` (since Kubb Engine 1.12.0 with
+  the level's own hand, as its other batons, so a beginner's is rarely a helicopter; its
+  aim `togo.tune.short`, beginner 1.8 m short of the king), each on its own world,
   measured with `togo.gap(res, setup.batonId)`, the verdict from `togo.decide`, then
   `match.setFirst(m, first, togo.text(...))`, which the game file writes as
   `[Engine:first]` (the notation gate passes it). Order: the person first, then the

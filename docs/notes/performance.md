@@ -624,6 +624,19 @@ either way, and less than 1.8 with the cache), but a drilled kubb's plan still a
 same carry again and the cache halves it, so the switch stays (`device/enginetune`). The
 `drive-solves` self-test still compares its 80 aims with the engine's.
 
+### Engine 1.12
+
+Kubb Engine 1.11.0 to 1.12.0 (game 1.5.0 build 23 against 1.6.0 build 24, 2026-12-02).
+Not measured on the device. The physics is unchanged (kubb-engine `tools/physdump.lua`
+bit-identical), and the core's drill aim tables (the Playdate's) are as they were: 1.12's
+signed tables are the web's and the iPhone's. The Playdate's path changes in two places,
+neither per frame: `togo.cpuThrow` (once a baton to go) takes `autothrow.batonHand`, and
+`field.line`'s lane estimate (pro) reads the same hand, one small table copy a lane.
+`autothrow.choose` with eight field kubbs in a group, desktop Lua 5.4, core 1.11 and 1.12
+alternated twice, best of five batches of 40 seeds (ms, 1.11 / 1.12): beginner 0.047 to
+0.048 on both, club 0.053 to 0.054 on both, pro 0.091 to 0.094 / 0.096 to 0.098. So
+expect the device as build 23 ("Engine 1.11", "On the device").
+
 ## Drawing speed
 
 On the device a graphics call costs 20 to 50 us (a small `fillPolygon` 41 us,

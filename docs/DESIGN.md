@@ -372,7 +372,7 @@ Pure Lua, 3D rigid bodies, fixed 1/240 s step.
   box against box (corners of each inside the other, plus edge on edge: the closest points of
   two crossing edges, and the points where the edges of crossed faces cross; 2026-11-16).
 - **Ground:** the Playdate's one scene, Black & White, plays on grass alone, so the
-  Playdate has no surface choice (game 1.5.0 on Kubb Engine 1.11; the owner, 2026-12-01:
+  Playdate has no surface choice (since game 1.5.0 on Kubb Engine 1.11; the owner, 2026-12-01:
   "The scene, pitch surface, set are a single unit"). The pitch is flat and never changes
   during a match. The engine's other surfaces belong to the web's and the iPhone's scenes.
   Each surface is one set of contact parameters:

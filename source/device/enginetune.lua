@@ -26,10 +26,14 @@ import "core/cpu"
 
 local enginetune = {}
 
--- Reviewed for Kubb Engine 1.11.0 (game 1.5.0, 2026-12-02): 1.9 to 1.11 renamed or
--- removed none of the tune values below, and the code each one stands in front of
--- (core/cpu, core/raising, core/names, core/namegen, core/autothrow, core/flight) is
--- byte for byte 1.8.0's, so each measurement still holds. None was dropped.
+-- Reviewed for Kubb Engine 1.12.0 (game 1.6.0, 2026-12-02): 1.9 to 1.12 renamed or
+-- removed none of the tune values below. 1.12 touched core/cpu (field.line's lane
+-- estimate reads autothrow.batonHand) and core/autothrow (batonHand, for core/togo's
+-- baton to go), not the code each switch stands in front of (cpu.raising, field.king's
+-- step, raising.fairSpot, names.max, flight.speedForCarry), so each measurement still
+-- holds. autothrow.choose with eight field kubbs in a group costs the same on 1.11 and
+-- 1.12 in desktop Lua (beginner 0.047 to 0.048 ms, club 0.053 to 0.054, pro 0.091 to
+-- 0.098; docs/notes/performance.md "Engine 1.12"). None was dropped.
 
 -- Repeated low-drive carry requests cost a frame on the device. Keep one
 -- exact answer. The original function is also the reference for drive-solves.
