@@ -1,9 +1,13 @@
--- device/savetag (game 1.5.0, Kubb Engine 1.11): what the game does at launch with the
--- match saved in progress. The fixture tests/fixtures/saves/match-engine-1.8.0-build-22.json
--- is a real save: game 1.4.0 build 22 (core 1.8.0) wrote it in the Simulator, a VS
--- PLAYDATE match on sand with light wind, saved by the match scene at turn 4. It must be
--- set aside, never resumed; the same save tagged with this engine resumes. The settings
--- a player keeps beside it do not depend on the engine and read back.
+-- device/savetag (since game 1.5.0; game 1.6.0 on Kubb Engine 1.12): what the game does
+-- at launch with the match saved in progress. Two real saves, each written in the
+-- Simulator by the match scene of its build:
+--   tests/fixtures/saves/match-engine-1.8.0-build-22.json: game 1.4.0 build 22 (core
+--   1.8.0), a VS PLAYDATE match on sand with light wind at turn 4, with no engine tag;
+--   tests/fixtures/saves/match-engine-1.11.0-build-23.json: game 1.5.0 build 23 (core
+--   1.11.0, main at 618c693), a VS PLAYDATE match on grass at turn 3 (B's toss, a1 and
+--   a2 down), tagged "1.11.0" (scene.persist under its own key, 2026-12-02).
+-- Both must be set aside, never resumed; the same save tagged with this engine resumes.
+-- The settings a player keeps beside it do not depend on the engine and read back.
 import "device/savetag"
 import "core/matchopts"
 import "device/crank"
@@ -79,8 +83,8 @@ local function decode(s)
 	return v
 end
 
-local function fixture()
-	local f = assert(io.open(here .. "/tests/fixtures/saves/match-engine-1.8.0-build-22.json"))
+local function fixture(name)
+	local f = assert(io.open(here .. "/tests/fixtures/saves/" .. (name or "match-engine-1.8.0-build-22.json")))
 	local s = f:read("a")
 	f:close()
 	return decode(s)
@@ -102,16 +106,45 @@ test("savetag: build 22's save is set aside, never resumed", function()
 	expect.eq(savetag.launch(d), "aside")
 end)
 
+local BUILD23 = "match-engine-1.11.0-build-23.json"
+
+test("savetag: the second fixture is build 23's tagged save of a match in progress", function()
+	local d = fixture(BUILD23)
+	expect.eq(d.v, save.version, "save version")
+	expect.eq(d.engine, "1.11.0", "build 23's engine tag")
+	expect.eq(d.game.surface, "Grass")
+	expect.eq(d.game.turn, 3)
+	expect.eq(d.game.phase, "toss")
+	expect.eq(d.opts.vs, "B")
+	expect.truthy(d.completion == nil, "no finish cut short")
+	expect.truthy(save.unpack(d), "core/save still unpacks it")
+end)
+
+test("savetag: build 23's save (core 1.11) is set aside on this engine, never resumed", function()
+	expect.truthy(savetag.line(tw.engine.version) ~= "1.11", "this build is past the 1.11 line")
+	local d = fixture(BUILD23)
+	expect.eq(savetag.fits(d), false, "fits")
+	expect.eq(savetag.launch(d), "aside")
+	-- re-tagged with this engine, the same bytes resume
+	savetag.tag(d)
+	expect.eq(savetag.launch(d), "resume", "the same save on this engine")
+	-- and finished with its commit cut short, it is still finished
+	local e = fixture(BUILD23)
+	e.game.phase = "over"
+	e.completion = { time = { year = 2026, month = 12, day = 2, hour = 7, min = 38 } }
+	expect.eq(savetag.launch(e), "finish", "a 1.11 finish cut short")
+end)
+
 test("savetag: the same save on this engine resumes; another line does not", function()
 	local d = fixture()
 	savetag.tag(d)
 	expect.eq(d.engine, tw.engine.version)
 	expect.eq(savetag.launch(d), "resume")
-	-- this engine's patch releases share a match (1.11.x)
+	-- this engine's patch releases share a match (1.12.x)
 	local line = savetag.line(tw.engine.version)
 	d.engine = line .. ".9"
 	expect.eq(savetag.launch(d), "resume", "a later patch")
-	for _, v in ipairs { "1.10.0", "1.8.0", "0.18.0", "2.11.0", "", "1.11", 1.11 } do
+	for _, v in ipairs { "1.11.0", "1.11.9", "1.10.0", "1.8.0", "0.18.0", "2.12.0", "", "1.12", 1.12 } do
 		d.engine = v
 		expect.eq(savetag.launch(d), "aside", tostring(v))
 	end
@@ -128,7 +161,7 @@ test("savetag: a finished match cut short is finished, whatever engine; other sa
 	expect.eq(savetag.launch({ v = save.version }), "drop", "no game")
 end)
 
-test("savetag: what a player keeps beside the save reads back on engine 1.11", function()
+test("savetag: what a player keeps beside the save reads back on this engine", function()
 	-- the match options build 22 kept with SAND (2) and snow (3): grass, the rest kept
 	for _, surf in ipairs { 2, 3 } do
 		local c = matchopts.valid { surface = surf, opening = 2, raising = 2, wind = 3, computer = 3 }

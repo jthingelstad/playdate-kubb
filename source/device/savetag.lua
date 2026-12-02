@@ -1,10 +1,11 @@
--- The Kubb Engine a resume save was written on (game 1.5.0, Kubb Engine 1.11.0), and
--- what the game does with the save it finds at launch. Pure: no playdate.*;
--- tests/lua/test_savetag.lua holds it, with a real save from game 1.4.0 build 22
--- (core 1.8.0) in tests/fixtures/saves/.
+-- The Kubb Engine a resume save was written on (since game 1.5.0), and what the game
+-- does with the save it finds at launch. Pure: no playdate.*; tests/lua/test_savetag.lua
+-- holds it, with real saves from game 1.4.0 build 22 (core 1.8.0, untagged) and game
+-- 1.5.0 build 23 (core 1.11.0, tagged "1.11.0") in tests/fixtures/saves/. Game 1.6.0
+-- (core 1.12.0) sets both aside.
 --
 -- From 1.10.0 the engine shares a match only with its own major.minor (kubb-engine
--- CHANGELOG 1.10.0 and 1.11.0: "neither loads, migrates nor replays" an older one),
+-- CHANGELOG 1.10.0 to 1.12.0: "neither loads, migrates nor replays" an older one),
 -- and the owner suspended backward compatibility (2026-12-01: "drop backward
 -- compatibility and playing saved games as a requirement until we get further along").
 -- So the match scene writes the engine's version into its save (`engine`), and a save
@@ -22,7 +23,7 @@ import "engine/version"
 
 local savetag = {}
 
--- "1.11" for "1.11.0", nil for anything else
+-- "1.12" for "1.12.0", nil for anything else
 function savetag.line(v)
 	if type(v) ~= "string" then return nil end
 	return v:match("^(%d+%.%d+)%.%d+")

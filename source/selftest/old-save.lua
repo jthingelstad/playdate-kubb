@@ -1,4 +1,4 @@
--- Scenario "old-save" (game 1.5.0, Kubb Engine 1.11): a match saved in progress by
+-- Scenario "old-save" (since game 1.5.0; Kubb Engine 1.12): a match saved in progress by
 -- an older build is set aside at launch, never resumed, and the game starts.
 -- savedmatch.atLaunch (what main.lua runs on "match") is run on the self-test key:
 --   1. a save as game 1.4.0 build 22 wrote it (core/save, which is unchanged, with
@@ -6,7 +6,7 @@
 --      "aside": the key reads back as nothing and selftest-match-old holds its bytes,
 --      and an old build's side file (<key>-raise) goes with it;
 --   2. the same save tagged with this build's engine: "resume", left where it is;
---   3. a save tagged 1.10.0: "aside";
+--   3. a save tagged 1.11.0 (game 1.5.0 build 23's engine): "aside";
 --   4. an untagged finished match whose commit was cut short: "finish", handed back;
 --   5. (B RESUME, savedmatch.open) this engine's save opens in the match scene and stays;
 --      the same save damaged so core/save still unpacks it (a piece list gone, the turn
@@ -68,13 +68,13 @@ tw.selftest.scenarios["old-save"] = {
 		if what ~= "resume" or fin ~= nil then error("this engine's save: " .. tostring(what)) end
 		local d = playdate.datastore.read(KEY)
 		if not (savetag.fits(d) and save.unpack(d)) then error("this engine's save did not stay") end
-		notes[#notes + 1] = "1.11 kept"
-		-- 3: the engine before (a second set-aside replaces the first)
-		write("1.10.0")
+		notes[#notes + 1] = tw.savetag.line(tw.engine.version) .. " kept"
+		-- 3: the engine before, build 23's (a second set-aside replaces the first)
+		write("1.11.0")
 		fin, what = savedmatch.atLaunch(KEY)
-		if what ~= "aside" or playdate.datastore.read(KEY) ~= nil then error("a 1.10 save: " .. tostring(what)) end
-		if (playdate.datastore.read(OLD) or {}).engine ~= "1.10.0" then error("the second set-aside did not replace the first") end
-		notes[#notes + 1] = "1.10 aside"
+		if what ~= "aside" or playdate.datastore.read(KEY) ~= nil then error("a 1.11 save: " .. tostring(what)) end
+		if (playdate.datastore.read(OLD) or {}).engine ~= "1.11.0" then error("the second set-aside did not replace the first") end
+		notes[#notes + 1] = "1.11 aside"
 		-- 4: a finished match from build 22 whose commit was cut short
 		write(nil, true)
 		fin, what = savedmatch.atLaunch(KEY)
