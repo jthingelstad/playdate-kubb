@@ -133,3 +133,18 @@ To repeat the workload, create the `perfbench` flag in the game's Data folder,
 eject the data disk and run `pdutil <port> run /Games/ThrowingWood.pdx`.
 Follow the [hardware performance check](../docs/notes/performance.md#the-performance-check)
 for the workload and data-handling procedure.
+
+## 2026-12-02
+
+Game 1.5.0 build 23 (main, Kubb Engine 1.11.0) and the same build with pull request
+#189's flight pacing, the performance check on one device. Median live-frame mean in the
+5 m cluster 57.4 ms on build 23 and 54.3 on #189's build, the drill 43.4 and 42.0; the
+drill's release to rest 6.98 and 9.75 s, 544 steps on both. Every turning frame on #189's
+build took 60 ms (`turning at 40 ms 0`). Detail: `docs/notes/performance.md`, "Engine 1.11",
+"On the device, 2026-12-02".
+
+| Bench file | Build |
+| --- | --- |
+| `run1-build-23-engine-1.11.0-perfbench.txt` | build 23 (main): `perfbench done` |
+| `run2-pr189-flight-pacing-perfbench.txt` | #189's build: the throws section stopped at the 300 s section cap, no throw lines |
+| `run3-pr189-flight-pacing-cap900-perfbench.txt` | #189's build with only `perf.tune.sectionCapS` raised to 900: `perfbench done` |

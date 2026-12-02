@@ -541,13 +541,13 @@ geometries in 4 mm increments. Stock and cached runs alternated order.
 Every field matched across 400 timed comparisons and 144 additional launch
 geometries. The `drive-solves` Simulator regression compares the 80 fixed
 aims and checks which frames solve. Build 22 measured 156.91 ms walking and
-156.98 ms moving the circle at 3 m on hardware. Physical timing of the cache
-is pending.
+156.98 ms moving the circle at 3 m on hardware. Build 23 (core 1.11, with the
+cache) measured 69.61 ms for both on hardware ("Engine 1.11", "On the device").
 
 ### Engine 1.11
 
 Kubb Engine 1.8.0 to 1.11.0 (game 1.4.0 build 22 against 1.5.0 build 23, 2026-12-02).
-Not yet measured on the device. 1.9 to 1.11 took the changing ground (1.10) and the
+Measured on the device the same day ("On the device" below). 1.9 to 1.11 took the changing ground (1.10) and the
 height field (1.11) out of the engine, but the Playdate never ran them: it keeps
 `world.tune.ground` 0, the plane with its surface's texture (`device/corepieces`), and the
 engine's own check says the plane is unchanged (kubb-engine `tools/physdump.lua`
@@ -575,6 +575,39 @@ device as build 22 (`telemetry/README.md`, 2026-11-29): a flight frame near 57.6
 the 5 m cluster and 43.2 in the drill, against the 40 ms budget, and the drill's 544 steps
 to rest. Core 1.11 brings the Playdate no speed in flight; its savings in the CHANGELOG
 are the pitch's (the web and the iPhone).
+
+**On the device, 2026-12-02.** The performance check on one Playdate: game 1.5.0 build 23
+(main), then the same build with pull request #189's flight pacing (`device/flightpace`,
+not merged). The #189 build's first run stopped its throws section at the 300 s section
+cap with no throw lines; its second run is the same build with only
+`perf.tune.sectionCapS` raised to 900. Each throw one uncounted, then five: median. Build
+22 is the 2026-11-29 run. Files: `telemetry/2026-12-02/bench/`.
+
+| Throw | frame ms mean, 22 / 23 / #189 | frame ms max, 22 / 23 / #189 | release to rest s, 22 / 23 / #189 | live frames, 22 / 23 / #189 | steps, 22 / 23 / #189 |
+|---|---:|---:|---:|---:|---:|
+| cluster 5 m | 57.6 / 57.4 / 54.3 | 72.7 / 71.8 / 71.0 | 8.65 / 8.55 / 9.68 | 138 / 138 / 164 | 345 / 345 / 345 |
+| cluster 1 m | 57.9 / 57.8 / 56.8 | 71.8 / 71.8 / 65.0 | 11.35 / 11.01 / 11.84 | 179 / 173 / 189 | 308 / 308 / 308 |
+| drive 1.5 m | 57.7 / 57.9 / 55.0 | 74.0 / 73.8 / 74.8 | 7.83 / 7.52 / 8.75 | 117 / 111 / 138 | 230 / 230 / 230 |
+| 8 m base | 51.6 / 51.7 / 49.1 | 69.0 / 68.0 / 65.8 | 3.21 / 3.15 / 3.46 | 57 / 56 / 64 | 423 / 423 / 423 |
+| drill | 43.2 / 43.4 / 42.0 | 65.0 / 65.0 / 65.9 | 6.96 / 6.98 / 9.75 | 151 / 151 / 222 | 544 / 544 / 544 |
+
+Toppled the same on all three (2, 1, 2, 1, 0). Starved frames, 23 / #189: 14 / 28, 38 /
+47, 11 / 35, 0 / 0, 1 / 1. The #189 build's own lines (build 23 does not print them):
+
+| Throw | turning frames | turning at 40 / 60 ms | draw ms mean, turning / other live frames | state at rest (all five runs) |
+|---|---:|---:|---:|---|
+| cluster 5 m | 127 | 0 / 127 | 29.2 / 26.5 | 1c63b249 |
+| cluster 1 m | 159 | 0 / 159 | 28.7 / 27.2 | 05a6a88b |
+| drive 1.5 m | 109 | 0 / 109 | 29.2 / 27.1 | 0f36f24a |
+| 8 m base | 28 | 0 / 28 | 20.6 / 17.8 | 2be3e7c8 |
+| drill | 0 | 0 / 0 | (none) / 27.2 | 79187c0e |
+
+The Simulator check in #189 printed the same state hashes for the two clusters and the
+drive, and 5e850a78 (8 m base) and 26a7418c (drill). Outside the throws, build 23 against
+build 22: new match, save and resume 107, 73 and 165 ms (106, 74, 164); a kept drive
+raised to a new floor at 3 m 69.61 ms walking and moving the circle (156.91, 156.98), at
+1.5 m 18.52 and 18.55 (34.69, 34.72); `plan.solve` at 6 m for a drilled kubb 3.84 ms
+(5.84); memory after a full collection 1843 KB (1867).
 
 The carry cache (`device/carrycache`, "Engine 1.8 low-drive aim") on 1.11, the Simulator,
 median of five batch means of 20 solves, engine and cache alternated (ms a solve):

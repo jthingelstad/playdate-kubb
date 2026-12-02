@@ -1,0 +1,52 @@
+perfbench 2026-12-02 07:04; version 1.5.0 (1.11.0); build 23; memory 2052 KB
+match start (ms, 5 each; median [min-max]):
+  new match 107 [105-199]; save 73 [70-79]; resume (read, unpack, scene) 165 [164-196]
+plan.solve (ms, 20 each):
+  1.0m 25.16, 1.5m 2.82, 3.0m 5.02, 8.0m 7.36, drill 6m 3.84
+computer: autothrow.choose (ms, 10 each; median [min-max]):
+  setups made in 129 ms: base baton, toss toss, field baton
+  kid: base (baton) 18.68 [17.37-19.27]; toss (toss) 17.04 [16.38-17.57]; field (baton) 16.97 [15.93-17.65]
+  beginner: base (baton) 18.54 [17.60-19.57]; toss (toss) 17.15 [16.02-17.61]; field (baton) 16.67 [15.90-17.80]
+  club: base (baton) 21.37 [19.77-22.82]; toss (toss) 17.32 [16.62-17.74]; field (baton) 19.21 [18.87-19.71]
+  pro: base (baton) 21.14 [20.60-21.70]; toss (toss) 16.80 [16.14-17.34]; field (baton) 21.03 [20.44-21.81]
+computer decisions (ms, 10 each; median [min-max]):
+  one raise, 8 lying (2 ends): apart 0.87 [0.85-1.16]; par 33.74 [33.54-34.17]; cpu kid 0.47 [0.44-0.68]; cpu beginner 0.47 [0.46-0.54]; cpu club 1.24 [1.21-1.45]; cpu pro 1.22 [1.19-1.45]
+  settle of the 8 (match.settle): Playdate kid 339.7 [297.6-373.9]; Playdate beginner 338.9 [335.3-341.1]; club 345.2 [343.7-347.4]; pro 345.6 [342.8-349.1]; a person (advice) 538.4 [533.2-541.6]
+  choose kid: 8 field (8) 56.37 [56.10-58.65] field.king; toss onto 4 19.78 [18.84-20.16] inkast.corner
+  choose beginner: 8 field (8) 56.50 [55.67-57.64] field.king; toss onto 4 19.77 [18.83-20.02] inkast.corner
+  choose club: 8 field (8) 59.59 [58.41-60.60] field.king; toss onto 4 21.70 [21.09-22.53] inkast.roll
+  choose pro: 8 field (8) 55.07 [54.33-56.22] field.roles; toss onto 4 21.43 [20.42-21.98] inkast.depth
+computer turn through the match scene (ms, 3 each; median [min-max]):
+  transition (scene made on the resume, its settle and setup): Playdate club raising 8 257 [222-371]; Playdate pro raising 8 256 [256-258]
+  transition with the person's 8 raised automatically (advice) 406 [368-423]
+  Playdate pro's first baton at 8 field kubbs: slowest frame 152.0 [151.1-174.4]; choose frame 93.0 [92.6-93.7]; flight frames 85 [82-87], mean 55.2 [54.9-57.0]
+kid match (ms; plan.solve 20 each, the rest 10 each, median [min-max]):
+  plan.solve on the Kid meter from the Kid line: 2.0m 4.92, 3.0m 5.32, 6.0m 2.01, drill 4m 3.70
+  choose kid in a Kid match: base (baton) 17.11 [16.71-17.56]; toss (toss) 15.48 [15.38-16.09]; field (toss) 15.51 [15.31-16.25]
+  raising.fairSpot, 8 lying in the half: 40.7 [40.4-41.2]
+aim with the circle moving (plan solved every frame):
+  kubb 1m  30 frames: update (replan) 30.28 ms (max 30.89), draw 11.6 ms (max 70.9)
+  kubb 6m  30 frames: update (replan) 6.36 ms (max 6.84), draw 12.7 ms (max 66.7)
+aim d-pad (scene update with the d-pad held; every other frame / every frame):
+  kubb 1m  every other: update 18.85 ms (max 34.16), draw 27.8 ms (max 31.5), 15 of 30 solved; every: update 33.79 ms (max 34.39), draw 26.3 ms (max 28.2), 30 of 30 solved
+  kubb 6m  every other: update 6.75 ms (max 10.09), draw 32.3 ms (max 37.7), 15 of 30 solved; every: update 9.92 ms (max 10.66), draw 30.8 ms (max 33.1), 30 of 30 solved
+drive (ms, 20 each; the aim parts through the scene's update):
+  1.5m solve at the floor (0.3) 4.10, arcFloor 3.12; 3m solve at the floor (7.7) 64.40, arcFloor 64.21
+  a kept drive raised to a new floor: 1.5m walking 18.52 (max 27.68), circle 18.55 (max 27.96); 3m walking 69.61 (max 77.47), circle 69.61 (max 77.39)
+  aim 1.5m nothing pressed      30 frames: update 2.93 ms (max 3.20), draw 11.5 ms (max 35.2), plan.solve calls 0 (floor 0), release 6.0
+  aim 1.5m B held               30 frames: update 5.55 ms (max 7.01), draw 25.3 ms (max 34.1), plan.solve calls 0 (floor 0), release 6.0
+  aim 1.5m B held, down and up  30 frames: update 7.63 ms (max 35.77), draw 12.4 ms (max 20.6), plan.solve calls 8 (floor 1), release 10.3
+throws (5 each after one not counted; median [min-max]):
+  cluster 5m toppled 2 [2-2]; rest 8.55 [8.28-8.74] s; live flight frames 138 [132-140] (calm tail 9 [8-9]); frame ms mean 57.4 [57.4-58.1] sd 7.3 [7.2-8.0] max 71.8 [71.8-72.0]
+             update ms mean 27.7 [27.5-28.5] max 41.9 [41.3-43.3]; draw ms mean 28.2 [27.9-28.3] max 31.2 [30.9-31.4]; starved 14 [10-17]; steps 345 [345-345] at 10.85 [10.73-11.04] ms; memory KB 1866 [1865-1867], max 1996 [1995-1997]
+  cluster 1m toppled 1 [1-1]; rest 11.01 [10.85-11.10] s; live flight frames 173 [172-175] (calm tail 12 [11-12]); frame ms mean 57.8 [57.7-58.0] sd 6.7 [6.5-6.8] max 71.8 [71.1-73.0]
+             update ms mean 28.3 [28.3-28.6] max 43.4 [42.9-44.2]; draw ms mean 27.8 [27.7-28.0] max 30.9 [30.8-31.1]; starved 38 [37-38]; steps 308 [308-308] at 16.18 [16.10-16.33] ms; memory KB 1864 [1861-1865], max 1992 [1989-1993]
+  drive 1.5m toppled 2 [2-2]; rest 7.52 [7.50-7.73] s; live flight frames 111 [110-116] (calm tail 13 [13-13]); frame ms mean 57.9 [57.4-58.2] sd 7.7 [7.5-8.0] max 73.8 [72.9-75.2]
+             update ms mean 28.4 [28.0-28.8] max 43.6 [42.8-44.1]; draw ms mean 27.8 [27.7-28.0] max 30.7 [30.6-30.8]; starved 11 [10-16]; steps 230 [230-230] at 15.73 [15.59-16.03] ms; memory KB 1869 [1868-1871], max 1997 [1996-1998]
+  8m base    toppled 1 [1-1]; rest 3.15 [3.13-3.25] s; live flight frames 56 [54-56] (calm tail 4 [4-5]); frame ms mean 51.7 [51.3-52.1] sd 10.6 [10.4-10.9] max 68.0 [67.9-73.7]
+             update ms mean 31.3 [31.2-31.7] max 48.2 [47.1-54.2]; draw ms mean 18.8 [18.5-19.1] max 23.3 [23.0-23.7]; starved 0 [0-0]; steps 423 [423-423] at 4.21 [4.18-4.28] ms; memory KB 1867 [1866-1868], max 1972 [1971-1973]
+  drill      toppled 0 [0-0]; rest 6.98 [6.79-7.34] s; live flight frames 151 [146-159] (calm tail 6 [6-6]); frame ms mean 43.4 [43.3-43.6] sd 5.4 [5.4-5.6] max 65.0 [64.8-65.8]
+             update ms mean 16.0 [15.6-16.5] max 32.7 [31.6-34.5]; draw ms mean 25.8 [25.4-26.1] max 42.8 [42.1-43.1]; starved 1 [1-1]; steps 544 [544-544] at 3.90 [3.85-3.92] ms; memory KB 1882 [1881-1883], max 2021 [2020-2023]
+memory after a full collection 1843 KB
+perfbench done
+
