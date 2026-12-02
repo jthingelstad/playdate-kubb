@@ -678,9 +678,10 @@ The aim's allocation (about 1.2 KB a frame in the QA pass's measure): a Simulato
 that wrapped every function of `camera`, `crank`, `swing`, `plan`, `flight`, `recorder`,
 `sound`, `render/hud` and `render/world` found none that makes a table or string per aim
 frame; the frame's growth was charged to `camera.lookAt`, which allocates nothing when
-called alone on the same camera. The likely cause is the Lua stack being grown again each
-frame after the collector shrinks it (not garbage the game makes), plus, in the QA
-measure, its own input driver; nothing simple to remove, so nothing changed.
+called alone on the same camera. So the source is not found. One possibility, unproven,
+is the Lua stack being grown again each frame after the collector shrinks it (no garbage
+the game makes); the QA measure also ran its own input driver inside the update. Nothing
+simple to remove, so nothing changed.
 
 The draw of a flight frame (lever 2, no device run yet; nothing changed). In the half
 circle's frames the camera moves every frame, so the frame cache and the layer cannot
