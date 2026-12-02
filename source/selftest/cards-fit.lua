@@ -5,7 +5,8 @@
 -- player names (packed by width, two lines), 2 a name that still fits display 32
 -- ("THE KINGS"), 3 (1.5.0) a king knocked over too soon by a team with a 16-letter
 -- name: "AGREEABLE GINKGO HIT THE KING TOO SOON" breaks in two (rcards.howLines), each
--- line clear of the burst.
+-- line clear of the burst; 4 the same over a six-player winner: every player still shown,
+-- the team's hit rate giving way (rcards.winnerRows).
 import "core/tw"
 import "render/cards"
 import "render/ui"
@@ -47,6 +48,19 @@ tw.selftest.scenarios["cards-fit"] = {
 			end
 			if lines[1] .. " " .. lines[2] ~= how then error("the break lost words") end
 			rcards.winner(card("Nifty Hazel"), how, true):draw(0, 0)
+			ctx:capture()
+		elseif ctx.frame == 4 then
+			-- the same line broken in two over a six-player winner: every player still shown
+			-- (the team's hit rate gives way), and the full card (frame 1) keeps its rate
+			local how = "Agreeable Ginkgo hit the king too soon"
+			local rows, left = rcards.winnerRows(card("Redwood Hammocks", SIX), how, true)
+			if left then error("a six-player winner lost players under a two-line result") end
+			for _, parts in ipairs(rows) do
+				if parts[1]:find("^baton hits") then error("the team's rate stayed and a player went") end
+			end
+			local _, left1 = rcards.winnerRows(card("Redwood Hammocks", SIX), "Redwood Hammocks toppled the king", true)
+			if left1 then error("frame 1's card lost players") end
+			rcards.winner(card("Redwood Hammocks", SIX), how, true):draw(0, 0)
 			ctx:capture()
 			return true
 		end

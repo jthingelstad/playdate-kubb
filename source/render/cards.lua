@@ -358,28 +358,17 @@ function rcards.howLines(how, winnerName)
 	return { how }
 end
 
-function rcards.winner(c, how, saved, saveError)
-	local t = rcards.tune
-	burst = burst or gfx.image.new("images/winner")
-	local img = gfx.image.new(400, 240, gfx.kColorBlack)
-	local label, d32 = ui.label(), ui.display(32)
-	gfx.pushContext(img)
-	burst:draw(0, 0)
-	-- a long name would run into the burst: smaller faces until it fits
-	local name = string.upper(c.winnerName)
-	if d32:getTextWidth(name) <= t.winNameRoom then
-		ui.text(d32, name, t.left - 1, t.winNameTop - 1, true)
-	elseif ui.display(16):getTextWidth(name) <= t.winNameRoom then
-		ui.text(ui.display(16), name, t.left - 1, t.winNameTop + 11, true)
-	else
-		ui.text(label, name, t.left, t.winNameTop + 14, true)
-	end
-	ui.text(d32, "wins", t.left - 1, t.winsTop - 1, true)
-	white()
-	gfx.fillRect(t.left, t.winRuleY, t.winRuleW, 3)
+-- The winner card's lines under the rule, each a list of parts (ui.textDots): how it was
+-- won (rcards.howLines), turns and minutes, the baton hit rate, then "saved" or each
+-- player's hits. Returns the rows and whether players were left out. (1.5.0) When a
+-- how broken in two would leave a team of several without the room for all its players,
+-- the team's hit rate goes (each player's is shown) rather than a player.
+function rcards.winnerRows(c, how, saved, noRate)
+	local t, label = rcards.tune, ui.label()
+	local rows = {}
 	local y = t.statsY
 	local function line(parts)
-		ui.textDots(label, parts, t.left, y, true)
+		rows[#rows + 1] = parts
 		y = y + t.statsStep
 	end
 	if how and how ~= "" then
@@ -390,9 +379,11 @@ function rcards.winner(c, how, saved, saveError)
 	-- a team of several needs the room for its players: "saved" joins this line
 	if c.players then first[#first + 1] = saved and "game saved" or "not saved" end
 	line(first)
-	if c.thrown and c.thrown > 0 then
+	local rated = c.thrown and c.thrown > 0 and not noRate
+	if rated then
 		line { string.format("baton hits %d%%", math.floor(100 * c.hits / c.thrown + 0.5)) }
 	end
+	local left = false
 	if c.players then
 		-- each player's hits over batons, as many to a line as fit between the
 		-- margins; when that takes more lines than there is room for above the
@@ -422,9 +413,40 @@ function rcards.winner(c, how, saved, saveError)
 		end
 		local lines = pack(false)
 		if #lines > room then lines = pack(true) end
+		if #lines > room then
+			if rated then return rcards.winnerRows(c, how, saved, true) end
+			left = true
+		end
 		for i = 1, math.min(#lines, room) do line(lines[i]) end
 	else
 		line { saved and "game saved" or "not saved" }
+	end
+	return rows, left
+end
+
+function rcards.winner(c, how, saved, saveError)
+	local t = rcards.tune
+	burst = burst or gfx.image.new("images/winner")
+	local img = gfx.image.new(400, 240, gfx.kColorBlack)
+	local label, d32 = ui.label(), ui.display(32)
+	gfx.pushContext(img)
+	burst:draw(0, 0)
+	-- a long name would run into the burst: smaller faces until it fits
+	local name = string.upper(c.winnerName)
+	if d32:getTextWidth(name) <= t.winNameRoom then
+		ui.text(d32, name, t.left - 1, t.winNameTop - 1, true)
+	elseif ui.display(16):getTextWidth(name) <= t.winNameRoom then
+		ui.text(ui.display(16), name, t.left - 1, t.winNameTop + 11, true)
+	else
+		ui.text(label, name, t.left, t.winNameTop + 14, true)
+	end
+	ui.text(d32, "wins", t.left - 1, t.winsTop - 1, true)
+	white()
+	gfx.fillRect(t.left, t.winRuleY, t.winRuleW, 3)
+	local y = t.statsY
+	for _, parts in ipairs((rcards.winnerRows(c, how, saved))) do
+		ui.textDots(label, parts, t.left, y, true)
+		y = y + t.statsStep
 	end
 	if saveError then
 		ui.button("A", "retry save", t.left, t.buttonY, true)
