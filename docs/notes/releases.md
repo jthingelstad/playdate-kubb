@@ -50,6 +50,12 @@ https://playdate.thingelstad.xyz/throwing-wood/ (that site's repository).
   the player's whole inkast release. Practice and match throws both pass its
   nose angle, roll, spin and wobble to the engine. The Playdate keeps the
   existing ground and piece geometry.
+- 1.5.0 (build 23), not yet released, on Kubb Engine 1.11.0. One scene, one surface:
+  the Playdate plays on grass, so the SURFACE row and the practice pitch's sand and snow
+  are gone (a kept sand or snow choice reads as grass). A match saved by an earlier
+  build is not resumed: it is set aside and the game starts as new; players, histories,
+  games, records and settings stay. Throws on the Playdate's plane play as on 1.8.0
+  (the same physics steps to rest in every fixture of the performance check).
 
 The bundle id changed on 2026-11-17 from `com.thingelstad.throwingwood` to
 `com.throwingwood.playdate`, so every id is rooted at the game's own domain (the iPhone app

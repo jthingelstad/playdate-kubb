@@ -5,11 +5,12 @@
 --         close look from the side at Team A's most leaning base kubb, square to its
 --         lean (a dotted plumb line from each kubb's foot, drawn by this test only, so
 --         the lean can be seen; the note gives the lean in px at its top)
---   3, 4  sand: the same
---   5     a raise by the crank (as "settle-crank"), the last frame before it stands
---   6, 7  the next throw's first frame, then a close look at the raised kubb in it
--- The check, at each throw: every standing kubb item is off plumb (seated: grass 2,
--- sand 3 degrees at most), and a world built from the scene's items (as throw.launch
+--   3     a raise by the crank (as "settle-crank"), the last frame before it stands
+--   4, 5  the next throw's first frame, then a close look at the raised kubb in it
+-- (Until game 1.5.0 frames 3 and 4 were the same on sand; since Kubb Engine 1.10 the
+-- Playdate's scene plays grass alone.)
+-- The check, at each throw: every standing kubb item is off plumb (seated: grass 2
+-- degrees at most), and a world built from the scene's items (as throw.launch
 -- builds it) has every body at its item's orientation, to 1e-4 (the device's floats).
 import "core/tw"
 import "core/match"
@@ -114,14 +115,14 @@ local stage, s, m, g, st, rshot, notes = 1, nil, nil, nil, nil, false, {}
 
 tw.selftest.scenarios.seat = {
 	step = function(ctx)
-		if stage == 1 or stage == 3 then
-			local surface = stage == 1 and "Grass" or "Sand"
+		if stage == 1 then
+			local surface = "Grass"
 			m = newMatch(surface)
 			s = sceneFor(m)
 			throw.update(s)
 			throw.draw(s)
 			ctx:capture()
-			local n, worst = check(s, stage == 1 and 2 or 3)
+			local n, worst = check(s, 2)
 			notes[#notes + 1] = string.format("%s=%d<=%.2f", string.lower(surface), n, worst)
 			-- the most leaning of Team A's base kubbs, from the side
 			local best, bl = nil, -1
@@ -135,7 +136,7 @@ tw.selftest.scenarios.seat = {
 			local px = closeLook(s, best, 0.9, 600)
 			notes[#notes + 1] = string.format("%s=%.1fpx", best.id, px)
 			ctx:capture()
-			stage = stage + 2
+			stage = 5
 			return false
 		end
 		if stage == 5 then

@@ -26,8 +26,19 @@ import "core/cpu"
 
 local enginetune = {}
 
+-- Reviewed for Kubb Engine 1.11.0 (game 1.5.0, 2026-12-02): 1.9 to 1.11 renamed or
+-- removed none of the tune values below, and the code each one stands in front of
+-- (core/cpu, core/raising, core/names, core/namegen, core/autothrow, core/flight) is
+-- byte for byte 1.8.0's, so each measurement still holds. None was dropped.
+
 -- Repeated low-drive carry requests cost a frame on the device. Keep one
 -- exact answer. The original function is also the reference for drive-solves.
+-- (Core 1.11 stops the drive floor's search at adjacent floats, kubb-engine edef72d, so
+-- the drive's repeats are gone: in the Simulator the drive solves cost the same with the
+-- cache and without it, 1.5 m 0.50 ms and 3 m 1.35, where core 1.8 took 1.19 and 3.58
+-- without it. It stays for the plans that still ask the same carry again: a drilled
+-- kubb's plan 0.054 ms with it against 0.104 without, a baton at 1.5 m 0.039 against
+-- 0.049; at 1, 3 and 8 m the same. docs/notes/performance.md "Engine 1.11".)
 import "core/flight"
 import "device/carrycache"
 enginetune.engineSpeedForCarry = tw.flight.speedForCarry

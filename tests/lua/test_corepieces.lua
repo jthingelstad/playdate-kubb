@@ -12,7 +12,9 @@ local here = (arg and arg[0] and arg[0]:match("^(.*)/tests/lua/[^/]*$")) or "."
 
 test("core pieces: every faithful switch is off and the computer's hand is the core's", function()
 	expect.eq(corepieces.check(), nil)
-	expect.eq(#corepieces.off, 11, "the switches checked")
+	expect.eq(#corepieces.off, 10, "the switches checked")
+	-- (engine 1.10.0) the grass keeps no dents: the switch is gone from the core
+	expect.eq(tw.world.tune.grassStiffness, nil, "world.tune.grassStiffness")
 end)
 
 test("core pieces: the Playdate's own tune is as it was", function()

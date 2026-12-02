@@ -1,0 +1,38 @@
+-- The match saved in progress, as the game finds it at launch (main.lua; the
+-- "old-save" self-test runs it on its own key). device/savetag decides; this does
+-- the files. Nothing here may stop the game launching: main.lua calls it in a pcall.
+import "core/tw"
+import "device/savetag"
+
+local savedmatch = {}
+
+-- The save at key moved out of the way, to <key>-old (replacing an older one), so it
+-- is never resumed and its bytes are still there to read off the Data folder. The
+-- old builds' side file (<key>-raise, scenes/match) goes with it. If the move fails
+-- the save is deleted: either way the title offers no resume.
+function savedmatch.setAside(key)
+	local file = playdate.file
+	local from, to = key .. ".json", key .. "-old.json"
+	if file.exists(from) then
+		if file.exists(to) then file.delete(to) end
+		if not file.rename(from, to) then playdate.datastore.delete(key) end
+	end
+	if file.exists(key .. "-raise.json") then file.delete(key .. "-raise.json") end
+end
+
+-- Reads the save at key and does what device/savetag says: a save of another save
+-- version is deleted, one from another engine (or untagged, game 1.4.0 and before)
+-- set aside. Returns the save when it is a finished match whose commit was cut short
+-- (to finish now), else nil; and savetag.launch's word.
+function savedmatch.atLaunch(key)
+	local d = playdate.datastore.read(key)
+	local what = tw.savetag.launch(d)
+	if what == "drop" then
+		playdate.datastore.delete(key)
+	elseif what == "aside" then
+		savedmatch.setAside(key)
+	end
+	return (what == "finish") and d or nil, what
+end
+
+tw.savedmatch = savedmatch

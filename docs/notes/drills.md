@@ -80,8 +80,9 @@ player's history: docs/notes/saved-players.md).
 
 ## Throw scene practice
 
-The practice pitch's surface is the System Menu "Pitch" item's grass, sand or snow
-(`throw.setSurface`). A match's surface is the engine's (`g.surface`, written to the game
+The practice pitch is grass (`throw.tune.surface`). Until game 1.5.0 the System Menu
+"Pitch" item also offered sand and snow (`throw.setSurface`); from Kubb Engine 1.10 the
+Playdate's scene, Black & White, plays grass alone. A match's surface is the engine's (`g.surface`, written to the game
 file's `[Surface]` header): `match.setup` passes it on as `setup.surface` (core/world's
 name, `match.surfaceName`) and `throw.prepare` takes it, so the physics and the look follow
 the match. The games list's rail shows the chosen game's surface.

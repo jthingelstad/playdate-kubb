@@ -1,10 +1,15 @@
 -- The match options (Jamie, 2026-11-14): after the names, before every match
--- (PASS + PLAY and VS PLAYDATE): the surface, the opening, who stands the
--- thrown-in kubbs up and the wind; against the Playdate also COMPUTER, its
+-- (PASS + PLAY and VS PLAYDATE): the opening, who stands the thrown-in kubbs
+-- up and the wind; against the Playdate also COMPUTER, its
 -- throw level (a match option since core 0.9; KID first since engine 0.15, which
 -- makes the match a Kid match: docs/DESIGN.md "Kid matches"). Rows from core/matchopts, which has no kubb set since 0.9
 -- (sets are a look for the web and the iPhone only). A kept choice from an
 -- older build that still holds a set loads all the same (matchopts.valid).
+-- No SURFACE row since 1.5.0 (Kubb Engine 1.10: Black & White, the Playdate's
+-- scene, plays grass alone; the owner, 2026-12-01: "The scene, pitch surface, set
+-- are a single unit"): core/matchopts keeps its Surface row with Grass as its one
+-- value, and a row with one value is not shown (rowsFor). A kept choice of sand or
+-- snow reads back as grass (matchopts.valid).
 -- Since 1.1.0 also THROW TO GO (ON by default; the Playdate's own row, before
 -- COMPUTER as on the web: core/matchopts has no such row, and its valid() drops
 -- keys it does not know, so the choice is kept in its own datastore file "togo").
@@ -39,7 +44,6 @@ scene.tune = {
 
 -- what each row is for, under the rows
 scene.notes = {
-	surface = "THE GROUND: GRASS HOLDS, SAND STOPS, SNOW SLIDES",
 	opening = "2-4-6: TEAM A OPENS WITH 2, B WITH 4, THEN 6",
 	raising = "WHO STANDS UP THE KUBBS THROWN IN",
 	wind = "WIND PUSHES BATONS AND KUBBS IN THE AIR",
@@ -54,13 +58,14 @@ scene.openingSix = "SIX: SIX BATONS A TURN FROM THE START"
 -- KID: the Kid rules for both teams and the wide meter (kubb-engine docs/notes/kid-mode.md)
 scene.computerKid = "KID RULES: A CLOSER LINE, 3 BASE KUBBS"
 
--- the rows shown in each mode: core/matchopts' rows, COMPUTER only against
--- the Playdate
+-- the rows shown in each mode: core/matchopts' rows that offer a choice (more
+-- than one value: not SURFACE, grass alone since engine 1.10), COMPUTER only
+-- against the Playdate
 function scene.rowsFor(mode)
 	local rows = {}
 	for _, row in ipairs(matchopts.list) do
 		if row.key == "computer" then rows[#rows + 1] = scene.togoRow end
-		if row.key ~= "computer" or mode == "vs" then rows[#rows + 1] = row end
+		if #row.values > 1 and (row.key ~= "computer" or mode == "vs") then rows[#rows + 1] = row end
 	end
 	local has = false
 	for _, row in ipairs(rows) do if row == scene.togoRow then has = true end end

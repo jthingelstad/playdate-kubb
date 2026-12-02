@@ -544,6 +544,53 @@ aims and checks which frames solve. Build 22 measured 156.91 ms walking and
 156.98 ms moving the circle at 3 m on hardware. Physical timing of the cache
 is pending.
 
+### Engine 1.11
+
+Kubb Engine 1.8.0 to 1.11.0 (game 1.4.0 build 22 against 1.5.0 build 23, 2026-12-02).
+Not yet measured on the device. 1.9 to 1.11 took the changing ground (1.10) and the
+height field (1.11) out of the engine, but the Playdate never ran them: it keeps
+`world.tune.ground` 0, the plane with its surface's texture (`device/corepieces`), and the
+engine's own check says the plane is unchanged (kubb-engine `tools/physdump.lua`
+bit-identical). The one change in the Playdate's path is the drive floor's search
+stopping at adjacent floats (core/throwplan `driveFloor`, kubb-engine edef72d).
+
+The performance check in the Simulator (SDK 3.1.2, the sandboxed launch `make selftest`
+uses, each build once; the Simulator's Lua is the device's, its clock is the Mac's), the
+throws, median of five:
+
+| Throw | steps to rest, 1.8 / 1.11 | kubbs toppled | ms a step in the Simulator, 1.8 / 1.11 |
+|---|---:|---:|---:|
+| cluster 5 m | 345 / 345 | 2 / 2 | 0.13 / 0.20 |
+| cluster 1 m | 308 / 308 | 1 / 1 | 0.19 / 0.26 |
+| drive 1.5 m | 230 / 230 | 2 / 2 | 0.18 / 0.25 |
+| 8 m base | 423 / 423 | 1 / 1 | 0.05 / 0.04 |
+| drill | 544 / 544 | 0 / 0 | 0.05 / 0.04 |
+
+Every throw takes the same steps to the same rest. The Simulator's ms are the Mac's and
+moved between the two runs on rows no code changed (`plan.solve` at 1 m 0.46 then 0.81),
+so they are not a comparison. Desktop Lua 5.4, `tools/bench.lua 5` three times on each
+core, alternated: 0.031 to 0.032 ms a step on both, with debris 0.034 to 0.035, the match
+physics 0.008 / 0.006 ms a step (lone flight off / on) on both, 1137 steps. So expect the
+device as build 22 (`telemetry/README.md`, 2026-11-29): a flight frame near 57.6 ms in
+the 5 m cluster and 43.2 in the drill, against the 40 ms budget, and the drill's 544 steps
+to rest. Core 1.11 brings the Playdate no speed in flight; its savings in the CHANGELOG
+are the pitch's (the web and the iPhone).
+
+The carry cache (`device/carrycache`, "Engine 1.8 low-drive aim") on 1.11, the Simulator,
+median of five batch means of 20 solves, engine and cache alternated (ms a solve):
+
+| | core 1.8: engine / cache | core 1.11: engine / cache |
+|---|---:|---:|
+| a kept drive raised to a new floor, 1.5 m walking / circle | 1.19 / 0.60, 2.32 / 1.16 | 0.51 / 0.50, 1.01 / 1.01 |
+| the same, 3 m walking / circle | 3.58 / 1.55, 3.68 / 1.61 | 1.35 / 1.35, 1.41 / 1.40 |
+| `plan.solve` 1 / 1.5 / 3 / 8 m | | 0.459 / 0.468, 0.049 / 0.039, 0.098 / 0.099, 0.147 / 0.147 |
+| `plan.solve`, a drilled kubb at 6 m | | 0.104 / 0.054 |
+
+1.11's floor search no longer asks the repeats the cache caught (the drive costs the same
+either way, and less than 1.8 with the cache), but a drilled kubb's plan still asks the
+same carry again and the cache halves it, so the switch stays (`device/enginetune`). The
+`drive-solves` self-test still compares its 80 aims with the engine's.
+
 ## Drawing speed
 
 On the device a graphics call costs 20 to 50 us (a small `fillPolygon` 41 us,
@@ -609,10 +656,9 @@ and copying a full-screen image about 0.7 ms. So:
   that stay on the screen: everything below the projected far edge (`roughFar`), then the
   pitch's footprint white. The far edge is `roughFar` out along the camera's own heading,
   so the two fills hold whichever way it looks (the half circle looks back down the
-  pitch). Each surface has its own rough (`roughBySurface`: grass short dashes, sand a
-  denser stipple, snow a sparse sprinkle on white); `render.world.setSurface(name)` swaps
-  it and drops the caches only when it changes (the throw scene calls it at prepare and
-  launch). The three ground quads 120 m wide it replaced cost 2.8 ms a
+  pitch). The rough is the grass's short dashes; until game 1.5.0 each surface had its
+  own (`roughBySurface`: sand a denser stipple, snow a sparse sprinkle on white, swapped by
+  `render.world.setSurface`), gone with the sand and snow (Kubb Engine 1.10). The three ground quads 120 m wide it replaced cost 2.8 ms a
   flight frame on the device, the two fills about 1.3. All of it is inside the frame cache
   and the layer. There are no grass tufts (about 2 ms a flight frame) and no speed lines
   (both dropped 2026-11-13, speed over niceties).

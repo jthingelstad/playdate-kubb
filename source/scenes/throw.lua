@@ -772,9 +772,9 @@ end
 -- behind it (a drill's circle: where the team left it).
 function throw.prepare(s, setup)
 	burst.reset(s.burst)
-	-- the match's surface (core/match setup.surface: grass, sand, snow)
+	-- the match's surface (core/match setup.surface: grass alone since game 1.5.0,
+	-- Kubb Engine 1.10; the rough is the grass's, render/world)
 	if setup.surface then s.surface = setup.surface end
-	render.setSurface(s.surface)
 	throw.setPieces(s, setup.pieces, setup.debris)
 	s.lineY, s.forwardY, s.advY = setup.lineY, setup.forwardY or setup.lineY, setup.advY
 	s.kid, s.kidY = setup.kid, setup.kidY
@@ -1191,7 +1191,6 @@ local function fire(s, L, how, sol)
 		pieces[i] = { id = it.id, kind = it.kind, x = it.x, y = it.y, z = it.z,
 			qw = it.qw, qx = it.qx, qy = it.qy, qz = it.qz, toppled = it.toppled }
 	end
-	render.setSurface(s.surface)
 	local w = phys.new { surface = s.surface, pieces = pieces, windX = s.windX, windY = s.windY }
 	for i = 1, s.nitems do s.bodyIndex[i] = w.byId[s.items[i].id].index end
 	local b
@@ -1701,13 +1700,6 @@ end
 -- words. Made once, not per frame.
 function throw.setMenuName(s, name)
 	s.nudgeText = name and ("CRANK BACKWARD? MENU, " .. name .. ": CRANK FLIPS IT") or "CRANK BACKWARD? MENU: CRANK FLIPS IT"
-end
-
--- The practice pitch's surface (System Menu "Pitch"): the next throw is on
--- it, and the ground looks it at once.
-function throw.setSurface(s, name)
-	s.surface, s.planDirty = name, true   -- a drill runs on by the ground (drill.slideFor)
-	render.setSurface(name)
 end
 
 -- The Playdate's throws (core/autothrow; self-tests; the autobench): `a` is

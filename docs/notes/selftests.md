@@ -73,22 +73,29 @@ Subsystem notes moved out of `AGENTS.md` (2026-11-17). The hard rules are also i
   computer (`soak.tune.kid`), the save read back after every throw; `soak.txt` must end with `soak done`, no error and no failed save check.
 - `resume`: a match driven to turn 3, saved by the scene, read back through the
   datastore and resumed (frames: the title's B RESUME line, the resumed hand-off card).
+- `old-save` (game 1.5.0, match.md "Saves from another engine"): `savedmatch.atLaunch`
+  on the self-test key sets aside a save as build 22 wrote it (no engine tag) and one
+  tagged 1.10.0 as `selftest-match-old`, its side file with it, keeps one tagged with
+  this engine, and hands back an untagged finished match cut short (frame: the title with
+  no B RESUME line).
 - `match-finish` resolves a winning throw during the rest hold, then repeats with
   failures at checkpoint replacement, archive write and close, a player's history
   and checkpoint removal. Reloads check the winner's file and both players' totals.
 - `games`: the games list over three game files the test writes (frames: the list, the
   second game chosen, its score sheet, scrolled by the crank); B twice goes back to the
   title.
-- `options`: the match options driven by the d-pad (frames: the defaults, SNOW, the
-  RAISING row); A must give snow, six from the start, automatic raising and THROW TO GO on
+- `options`: the match options driven by the d-pad (frames: the defaults, OPENING on SIX,
+  the RAISING row); no SURFACE row (game 1.5.0: grass alone), a kept snow reads back as
+  grass, and A must give grass, six from the start, automatic raising and THROW TO GO on
   (the default, 1.1.0).
 - `options-kid`: VS PLAYDATE's COMPUTER stepped left from CLUB to BEGINNER then KID
   (frame: KID with its line); A must give a Kid match (`computer` and `rules` kid, scene
   `bw`) and no throw to go.
 - `set-save`: saved data from a build with the kubb set (match.md "Kubb sets"): a kept
-  options choice with SET on USA shows five rows in PASS + PLAY (four and THROW TO GO since 1.1.0) (frame 1), keeps its other
+  options choice with SET on USA shows four rows in PASS + PLAY (three and THROW TO GO since 1.1.0; no SURFACE
+  since 1.5.0, its kept sand read as grass) (frame 1), keeps its other
   choices and gives the match no set and no computer level; VS PLAYDATE shows COMPUTER as
-  the sixth row (club by default, pro after a tap); a match saved with `set = "usa"` resumes (frame 2, its hand-off
+  the fifth row (club by default, pro after a tap); a match saved with `set = "usa"` resumes (frame 2, its hand-off
   card), plays (frame 3), saves again with the set untouched, and its game file, written
   when the team on turn resigns, is gated.
 - `names`: the Names screen through the input provider (frames: the crank stepping a
@@ -159,17 +166,17 @@ Subsystem notes moved out of `AGENTS.md` (2026-11-17). The hard rules are also i
 - `settle-crank`: the same raise with the crank turned forward (frame: half way up on the
   right-hand end); all the way up must stand it on that end's footprint.
 - `seat` (core 1.0, `docs/notes/match.md` "The seat"): a new match's first throw on grass
-  and on sand (frames 1 and 3, the aim view; 2 and 4 a low look along Team A's baseline,
-  with a dotted plumb line from each kubb's foot that only this test draws), then B's
-  raise of a1 by the crank (frame 5, the last frame before it stands) and the next throw
-  (frame 6 its first frame, 7 a low look at a1). The check at each throw: every standing
-  kubb is drawn off plumb and within its surface's seat (grass 2, sand 3 degrees), and a
+  (frame 1, the aim view; 2 a low look along Team A's baseline, with a dotted plumb line
+  from each kubb's foot that only this test draws; the same on sand until game 1.5.0),
+  then B's raise of a1 by the crank (frame 3, the last frame before it stands) and the
+  next throw (frame 4 its first frame, 5 a low look at a1). The check at each throw: every
+  standing kubb is drawn off plumb and within the grass's seat (2 degrees), and a
   world built from the scene's items has every body at its item's orientation (to 1e-4).
   The match scenarios' `pitchMatchesEngine` (`_match.lua`) also fails a standing kubb drawn
   plumb where the world would seat it.
 - Physics scenarios: `hit` (b3 knocked over, stays down, reset), `miss`, `field` (a
-  group of field kubbs), `skid`, `skid-sand` and `skid-snow` (the kick after landing on
-  each surface), `king`, `low-hard` (the arc planned down to half past 5: a low throw
+  group of field kubbs), `skid` (the kick after landing on grass; `skid-sand` and
+  `skid-snow` went in game 1.5.0), `king`, `low-hard` (the arc planned down to half past 5: a low throw
   takes a field kubb 6.5 m out), `short-throw` and `short-over` (a field kubb 1 m ahead
   of the stance, engine 0.8's short throw: the plan's clean crank throw leaves the plan's
   low hand and topples it; wound three power bands long it heaves up and leaves it

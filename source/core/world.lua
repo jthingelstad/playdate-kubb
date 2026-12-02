@@ -40,7 +40,6 @@ import "core/flight"
 import "core/pitch"
 import "core/drill"
 import "core/ground"
-import "core/terrainsupport"
 
 local quat, body, collide = tw.quat, tw.body, tw.collide
 local sqrt, abs, min, max, sin, cos, rad, exp = math.sqrt, math.abs, math.min, math.max, math.sin, math.cos, math.rad, math.exp
@@ -150,14 +149,13 @@ world.tune = {
 	                       -- the turf, up to its surface's `seat` (world.seat). 0: kubbs stand
 	                       -- plumb, as before 1.0. The owner, 2026-11-22: "yes turn on the kubbs
 	                       -- too stable"
-	grassStiffness = 0,     -- pressure per metre of indentation (Pa/m), zero for rigid ground
 	ground = 0,            -- 1 (1.8.0, built switched off; tune/faithful.lua): the pitch is a place (core/ground):
-	                       -- a height field the pieces stand on and meet along its own normal, and
-	                       -- patches of harder and softer ground (and thicker and thinner turf) that
-	                       -- set each contact's friction, bounce and yield, one pitch a match from its
-	                       -- seed (world.new's opts.ground; else the surface's default pitch, seed 0).
-	                       -- In place of the texture's hashed cells, its bump tilt and the seat's hashed
-	                       -- lean (docs/notes/physics.md "The pitch"). 0: the plane z = 0, as before
+	                       -- flat (the plane z = 0, since 1.11.0), with patches of harder and softer
+	                       -- ground (and thicker and thinner turf) that set each contact's friction,
+	                       -- bounce and yield, one pitch a match from its seed (world.new's
+	                       -- opts.ground; else the surface's default pitch, seed 0). In place of the
+	                       -- texture's hashed cells, its bump tilt and the seat's hashed lean
+	                       -- (docs/notes/physics.md "The pitch"). 0: the plane with the texture, as before
 	stakeHeight = 0.15,    -- m above the ground (6 inches, Jamie 2026-11-14); stakes are fixed posts of radius pitch.stakeRadius
 	-- the air's drag on a thrown piece per kind (world.airDrag) is
 	-- tw.flight.tune.dragK, the figure the aim solves with
@@ -179,6 +177,9 @@ world.tune = {
 --   digLever    m; rolling resistance lever (per unit dig) a dug-in body gets
 --   digTime     s; how fast that lever fades
 --   roll        m; rolling resistance lever for the round baton at all times
+--   boxRoll     (optional; foam) m: rolling resistance lever for a box (a kubb, the king)
+--               on a soft surface, its edge sunk into it, under the ground's push as the
+--               baton's roll is; absent, a box has only the dig's fading lever
 --   texture     (optional) what a flat plane leaves out (Jamie, 2026-11-14:
 --               "in a real game there is always random stuff because of the
 --               surface"). The ground is cut into `cell`-sized patches, each
@@ -243,7 +244,7 @@ world.surfaces = {
 		seatMu = 0.6,     -- (tune.seatHold) loose sand round a pressed base (an estimate; sand's own mu is 0.9)
 		texture = { cell = 0.2, muVar = 0.25, eVar = 0.4, digVar = 0.7, bump = 0.18, bumpSpeed = 0.6,
 			drag = 6, grip = 20, gripSpeed = 0.6 },
-		field = { muVar = 0.1, eVar = 0.3, digVar = 0.5, dragVar = 0.3 },   -- packed and loose sand
+		field = { muVar = 0, eVar = 0, digVar = 0, dragVar = 0 },   -- loose sand, the same everywhere (1.10.0)
 	},
 	-- snow (Jamie, 2026-11-14): packed snow is slick to a fast piece, but soft:
 	-- a steep landing plugs, almost nothing bounces, and a sliding piece ploughs
@@ -281,12 +282,17 @@ world.surfaces = {
 			drag = 0.6, grip = 60, gripSpeed = 0.7, hold = 6 },
 		field = { muVar = 0, eVar = 0, digVar = 0, dragVar = 0 },   -- a built floor: the same everywhere
 	},
-	-- Silica-textured acrylic on a rigid slab. Wood contact estimates, documented
-	-- in docs/notes/scenes.md: Coulomb friction, restitution and rolling resistance.
-	acrylic = {
-		name = "acrylic", mu = 0.65, e = 0.45, roll = 0.001,
-		dig = 0, digSpeed = 0, digRamp = 1, digLever = 0, digTime = 1,
-		rigid = true,
+	-- Foam (1.10.0; the owner, 2026-12-01: "assume a 1" foam pad is on the floor"): a soft,
+	-- low-rebound 25 mm EVA mat, the kind laid to protect the pieces and the floor, on a rigid
+	-- slab: flat, the same everywhere and elastic (it keeps no mark). A landing first spends
+	-- dustWork J/kg in the mat's hysteresis (the regolith's layer mechanism, dustRestitution)
+	-- and what is left comes back with restitution e; a baton's and a box's edge sink into it,
+	-- so both roll against a lever of several millimetres. The figures, how they were derived
+	-- and which are estimates: docs/notes/scenes.md "Court".
+	foam = {
+		name = "foam", mu = 0.9, e = 0.2, dustWork = 6.5, roll = 0.004, boxRoll = 0.004,
+		dig = 0, digSpeed = 0.3, digRamp = 1, digLever = 0, digTime = 0.1,
+		seat = 0, seatMu = 0,
 		texture = { cell = 1, muVar = 0, eVar = 0, digVar = 0, bump = 0, bumpSpeed = 1e9,
 			drag = 0, grip = 0, gripSpeed = 0 },
 		field = { muVar = 0, eVar = 0, digVar = 0, dragVar = 0 },
@@ -373,22 +379,21 @@ function world.new(opts)
 		-- first contact (airDrag); none, and it meets still air
 		windX = windX, windY = windY,
 		windOn = windX ~= 0 or windY ~= 0,
-		gv = false, gTop = 0,
+		pitch = false, patches = false,
 	}
 	-- (tune.ground) the pitch: opts.ground (core/ground's, the match's), seen from opts.side's
-	-- frame; with none, the surface's default pitch (seed 0). A flat pitch of one material
-	-- is the plane. opts.ground = false or opts.texture = false: the plane
+	-- frame; with none, the surface's default pitch (seed 0). It is the plane z = 0 (1.11.0)
+	-- without the texture's hashed cells and bumps (w.pitch), and w.patches is the view its
+	-- material is read through, or false where the pitch has the same material everywhere.
+	-- opts.ground = false or opts.texture = false: the plane with the surface's texture
 	local G = opts.ground
 	if world.tune.ground > 0 and G ~= false and opts.texture ~= false then
 		G = G or tw.ground.get(0, opts.scene, surf.name)
-		if surf.name == "grass" and world.tune.grassStiffness > 0 and not G.wear then G = tw.ground.owned(G) end
-		if not (G.flat and (G.shape.patch or 0) == 0) then
-			w.gv = tw.ground.view(G, opts.side)
-			w.gTop = w.gv.top
-		end
+		w.pitch = true
+		if G.patched then w.patches = tw.ground.view(G, opts.side) end
 	end
 	if opts.stakes ~= false then world.addStakes(w) end
-	-- Fixtures belong to the pitch even where the height field is a plane.
+	-- Fixtures belong to the pitch.
 	local fixtures = G and G.obstacles
 	if G == nil then fixtures = tw.scenes.groundOf(nil, surf.name).obstacles end
 	if fixtures and opts.fixtures ~= false then
@@ -414,12 +419,7 @@ function world.addStakes(w)
 		b.r = r
 		b.hl = h / 2 - r
 		b.radius = h / 2
-		-- (tune.ground) on the pitch a stake stands its height above the ground where it is
-		-- driven (the same physical stake in either side's view: the stakes map onto
-		-- themselves under the half turn)
-		local z = h / 2
-		if w.gv then z = z + tw.ground.at(w.gv, s.x, s.y) end
-		body.setPose(b, s.x, s.y, z, 1, 0, 0, 0)
+		body.setPose(b, s.x, s.y, h / 2, 1, 0, 0, 0)
 		b.awake = false
 	end
 end
@@ -441,28 +441,16 @@ end
 -- edge it leans to; struck, it is the ordinary physics' (a nudge rocks it back plumb: the
 -- turf gave), and once it has moved it keeps the pose it came to rest in. The king, a
 -- baton and a kubb that is not plumb are as given. surface: a world.surfaces entry or
--- its name. Returns the pose and whether it was seated. The session's pieces (what a
--- client draws while nothing plays) use the same, so a kubb does not jump when a throw's
--- world is built.
+-- its name. pitch (tune.ground; world.new's w.pitch): on the pitch a kubb or the king set
+-- down plumb stands plumb on the flat ground, seated, with no lean drawn from a hash.
+-- Returns the pose and whether it was seated. The session's pieces (what a client draws
+-- while nothing plays) use the same, so a kubb does not jump when a throw's world is built.
 local COS_SEAT <const> = 0.866   -- cos 30 degrees: a kubb standing within this of upright is seated (tune.seatHold)
 
-function world.seat(surface, kind, x, y, qw, qx, qy, qz, gv)
+function world.seat(surface, kind, x, y, qw, qx, qy, qz, pitch)
 	if type(surface) == "string" then surface = world.surfaces[surface] end
-	if gv then
-		-- (tune.ground) on the pitch a kubb set down plumb stands with its base on the ground
-		-- under it: turned from upright to the ground's normal there (its fall and its bumps
-		-- under a 7 cm foot), no lean drawn from a hash. Its height is the placement's
-		-- (world.addPiece, world.restZ). The king too: its base is as square as a kubb's
-		if (kind ~= "kubb" and kind ~= "king") or qx ~= 0 or qy ~= 0 then return qw, qx, qy, qz, false end
-		local _, gx, gy = tw.ground.at(gv, x, y)
-		local l = sqrt(gx * gx + gy * gy)
-		if l < 1e-9 then return qw, qx, qy, qz, true end
-		-- the turn taking +z to n = (-gx, -gy, 1) / |..|: about (gy, -gx, 0) / l, by the angle
-		-- whose cosine is 1 / |..| (its half angle's cosine and sine by sqrt alone)
-		local c = 1 / sqrt(1 + l * l)
-		local hc, hs = sqrt((1 + c) / 2), sqrt((1 - c) / 2) / l
-		qw, qx, qy, qz = quat.mul(hc, gy * hs, -gx * hs, 0, qw, qx, qy, qz)
-		return qw, qx, qy, qz, true
+	if pitch then
+		return qw, qx, qy, qz, (kind == "kubb" or kind == "king") and qx == 0 and qy == 0
 	end
 	local deg = surface and surface.seat or 0
 	if kind ~= "kubb" or qx ~= 0 or qy ~= 0 or world.tune.seatOn <= 0 or deg <= 0 then
@@ -498,12 +486,10 @@ function world.addPiece(w, p)
 		end
 	end
 	local seated
-	qw, qx, qy, qz, seated = world.seat(w.surface, p.kind, p.x or 0, p.y or 0, qw, qx, qy, qz, w.gv or nil)
+	qw, qx, qy, qz, seated = world.seat(w.surface, p.kind, p.x or 0, p.y or 0, qw, qx, qy, qz, w.pitch)
 	body.setPose(b, p.x or 0, p.y or 0, 0, qw, qx, qy, qz)
 	if p.z and not seated then
 		b.z = p.z
-	elseif w.gv then
-		b.z = world.restZ(b, w.gv)
 	else
 		b.z = -body.lowestZ(b)
 	end
@@ -525,40 +511,6 @@ function world.addPiece(w, p)
 		b.seatX, b.seatY, b.seatZ = b.x - s * b.hz * b.r13, b.y - s * b.hz * b.r23, b.z - s * b.hz * b.r33
 	end
 	return b
-end
-
--- (tune.ground) The height at which body b, as it is turned, rests on the pitch V: its
--- lowest point on the ground under it, found with the contacts the step makes (collide's
--- groundField), three times, so a box over a bump settles on the corner that meets it first.
-function world.restZ(b, V)
-	if V.G.support and b.shape == 1 then
-		-- Translation along z changes every vertical gap by that same amount.
-		-- Start at a vertex-touching altitude, then clear every geometric support.
-		b.z = b.z + tw.ground.at(V, b.x, b.y) - body.lowestZ(b)
-		local C = collide.C
-		C.n = 0
-		collide.groundField(b, 1, V)
-		local lift = -math.huge
-		for i = 1, C.n do lift = max(lift, -C.sep[i] / C.nz[i]) end
-		C.n = 0
-		b.z = b.z + lift
-		return b.z
-	end
-	local C = collide.C
-	local h = tw.ground.at(V, b.x, b.y)
-	b.z = b.z + h - body.lowestZ(b)
-	for _ = 1, 3 do
-		C.n = 0
-		collide.groundField(b, 1, V)
-		local low, nz = 1e9, 1
-		for i = 1, C.n do
-			if C.sep[i] < low then low, nz = C.sep[i], C.nz[i] end
-		end
-		if C.n == 0 then break end
-		b.z = b.z - low / nz
-	end
-	C.n = 0
-	return b.z
 end
 
 local function wake(b)
@@ -792,7 +744,6 @@ local K_GF <const> = 78      -- the step in which the bounce passes take the man
 local K_PS <const> = 79      -- the contact's gap (B's own surface is sep along -n from the point)
 local K_LW <const>, K_LW1 <const>, K_LW2 <const> = 80, 81, 82   -- (tune.islands) a pair contact's impulses
                                                                 -- before the bounce passes: its warm start
-local K_MARK <const> = 83   -- the original vertical depression at this step's contact point
 local MF_MAX <const> = 8     -- the most records a manifold takes (body.tune.rimPoints)
 
 local REC = {}   -- the records of this step's active contacts, 1 .. nRec (reused)
@@ -1485,20 +1436,20 @@ local function flatOn(b, tol, a1, a2, a3)
 	return hx2 * a1 <= tol and hz2 * a3 <= tol
 end
 local function boxFlat(b, tol) return flatOn(b, tol, b.r31, b.r32, b.r33) end
--- (tune.ground) Is box b held up by the pitch V: at least three of its points within tol of
--- the ground (core/collide's groundField, appended past the step's contacts and dropped
--- again) with its centre over a triangle of them? Scratch arrays, no tables a call.
+-- (tune.ground) On the pitch a box sleeps only when what holds it up carries it: three or
+-- more of its ground contacts within the solver's positional resolution or carrying a
+-- load, its centre of mass over a triangle of them. A face's tolerance (boxFlat) would let
+-- a kubb balanced on the edge beside a chamfer sleep there (1.8.0 to 1.10.0 used this on
+-- the height field; since 1.11.0 the pitch is the plane and keeps it).
 local SUPX, SUPY = {}, {}
-local function supported(b, tol, V)
-	local C = collide.C
-	local n0 = C.n
-	collide.groundField(b, tol, V)
+local function supported(b, nPair, slop)
 	local k = 0
-	for i = n0 + 1, C.n do
-		k = k + 1
-		SUPX[k], SUPY[k] = C.px[i], C.py[i]
+	for i = nPair + 1, C.n do
+		if cA[i] == b and (b.gN[cSlot[i]] > 0 or cSep[i] <= slop) then
+			k = k + 1
+			SUPX[k], SUPY[k] = cPx[i], cPy[i]
+		end
 	end
-	C.n = n0
 	if k < 3 then return false end
 	local x, y = b.x, b.y
 	for i = 1, k - 2 do
@@ -1546,7 +1497,8 @@ end
 -- The step
 
 local boxBox, capsuleBox, capsuleCapsule = collide.boxBox, collide.capsuleBox, collide.capsuleCapsule
-local groundBox, groundCapsule, groundField = collide.groundBox, collide.groundCapsule, collide.groundField
+local groundBox, groundCapsule = collide.groundBox, collide.groundCapsule
+local groundStuff = tw.ground.stuff
 
 -- The moment of touch (tune.atTouch, 1.5.0, built switched off; from the branch at-touch
 -- of 0.18; docs/notes/physics.md "A glance at a top corner"). A fast baton's contacts
@@ -1724,7 +1676,7 @@ local function loneStep(w, b, t, P)
 	-- the spin and changes its size by far less than half
 	local avz = vz < 0 and -vz or vz
 	local spin = sqrt(wx * wx + wy * wy + wz * wz) * 1.5 * r
-	local low = b.z - r - t.margin - LONE_SLACK - w.gTop   -- (tune.ground: above the pitch's highest point)
+	local low = b.z - r - t.margin - LONE_SLACK
 	-- the ground: every point is above the ground contact margin
 	if low <= (avz + g * dt + spin) * dt then return false end
 	-- the pairs: higher than every other body's bounding sphere by the reach
@@ -1809,37 +1761,11 @@ end
 
 -- One run of the step's stages over the bodies SEL takes, for dt, stamped `stamp`
 -- (world.step: the whole step, or with tune.islands a substep of the island or the rest).
--- Resolve the short grass compression/unloading cycle in the existing impact
--- impulse. A point that actually pushed while closing receives a share of the
--- compression work: J * approach / (2*(1+e)) for a Newton normal impact.
--- The retained part of the peak depth changes future height and slope.
-local function compactGrass(V, r, x, y, stiffness)
-	local approach, impulse = -r[K_V0], r[K_LN]
-	if approach <= 0 or impulse <= 0 then return end
-	local a = r[K_A]
-	local area
-	if a.shape == 1 then
-		area = (4 * a.hx * a.hy - 2 * a.bevel^2) / (a.bevel > 0 and 8 or 4)
-	else
-		area = math.pi * a.r * a.r / max(1, a.rimN)
-	end
-	local depth2 = impulse * approach / ((1 + r[K_E]) * stiffness * area)
-	-- Reloading a depression p takes less travel to its old maximum: with
-	-- virgin slope k and unloading slope k/(1-f), the work to a deeper
-	-- compression d is k/2 * (d^2 - p^2/f), where f=5/7 is retained.
-	local nz = r[K_NZ]
-	local mark = r[K_MARK] * nz
-	local f = tw.ground.retained
-	if depth2 <= (1 - f) * (mark / f)^2 then return end
-	local peak = sqrt(depth2 + mark * mark / f) / nz
-	if peak >= 0.0014 then tw.ground.press(V, x, y, peak) end
-end
-
 local function run(w, t, dt, stamp, P)
 	local invDt = 1 / dt
 	local surf = w.surface
 	local biteFade = 1 - dt / (surf.biteTime or 1)
-	local GV = w.gv   -- (tune.ground) the pitch, or false: the plane
+	local PITCH, PATCHES = w.pitch, w.patches   -- (tune.ground) the pitch, and the view of its material or false
 	local bodies, nb = w.bodies, w.n
 	local pc, pt
 	if P then pc = P.clock; pt = pc() end
@@ -1889,7 +1815,7 @@ local function run(w, t, dt, stamp, P)
 			pj.dead = nil
 		end
 	end
-	if inAir and t.deadLanding > 0 and not surf.rigid and not surf.dustWork then
+	if inAir and t.deadLanding > 0 and not surf.dustWork then
 		-- the drilled kubb's spin about its long axis as it flies, for the catch (tune.deadLanding)
 		local pj = w.projectile
 		if pj and pj.aeroK then
@@ -2159,8 +2085,7 @@ local function run(w, t, dt, stamp, P)
 			if nvz < 0 then nvz = 0 end
 			local wx, wy, wz = b.wx, b.wy, b.wz
 			local margin = tmargin + nvz * dt + sqrt(wx * wx + wy * wy + wz * wz) * b.radius * dt
-			if GV then groundField(b, margin, GV)
-			elseif b.shape == 1 then groundBox(b, margin) else groundCapsule(b, margin) end
+			if b.shape == 1 then groundBox(b, margin) else groundCapsule(b, margin) end
 		end
 	end
 	if P then local now = pc(); P.ground = P.ground + now - pt; pt = now end
@@ -2199,10 +2124,6 @@ local function run(w, t, dt, stamp, P)
 			local i11, i12, i13, i22, i23, i33 = a.i11, a.i12, a.i13, a.i22, a.i23, a.i33
 			local avx, avy, avz, awx, awy, awz = a.vx, a.vy, a.vz, a.wx, a.wy, a.wz
 			local sep = cSep[i]
-			if i > nPair and GV and GV.G.wear and t.grassStiffness > 0 then
-				-- All contacts in this solve load the same starting surface.
-				r[K_MARK] = GV.G.wearLast > 0 and tw.ground.residual(GV, px, py) or 0
-			end
 			local bias, relax
 			if sep > 0 then
 				bias, relax = -sep * invDt, -sep * invDt
@@ -2216,106 +2137,7 @@ local function run(w, t, dt, stamp, P)
 			r[K_BIAS], r[K_RELAX] = bias, relax
 			r[K_LT1], r[K_LT2] = 0, 0
 			r[K_LNMAX] = 0
-			if i > nPair and GV then
-				-- (tune.ground) the pitch: the ground's own normal at the point (core/collide's
-				-- groundField), solved as a contact with a static body (kind 4) and stored as the
-				-- ground's; its friction, bounce and yield are the material's there
-				r[K_KIND] = 4
-				r[K_NX], r[K_NY], r[K_NZ] = nx, ny, nz
-				-- tangents (n is near +z: t1 = (0, nz, -ny) / |..|, t2 = n x t1)
-				local l = 1 / sqrt(nz * nz + ny * ny)
-				local t1x, t1y, t1z = 0, nz * l, -ny * l
-				local t2x, t2y, t2z = ny * t1z - nz * t1y, nz * t1x - nx * t1z, nx * t1y - ny * t1x
-				r[K_T1X], r[K_T1Y], r[K_T1Z], r[K_T2X], r[K_T2Y], r[K_T2Z] = t1x, t1y, t1z, t2x, t2y, t2z
-				local jx, jy, jz = ray * nz - raz * ny, raz * nx - rax * nz, rax * ny - ray * nx
-				local wx = i11 * jx + i12 * jy + i13 * jz
-				local wy = i12 * jx + i22 * jy + i23 * jz
-				local wz = i13 * jx + i23 * jy + i33 * jz
-				r[K_ANX], r[K_ANY], r[K_ANZ], r[K_WANX], r[K_WANY], r[K_WANZ] = jx, jy, jz, wx, wy, wz
-				local kn = ima + (jx * wx + jy * wy + jz * wz)
-				jx, jy, jz = ray * t1z - raz * t1y, raz * t1x - rax * t1z, rax * t1y - ray * t1x
-				wx = i11 * jx + i12 * jy + i13 * jz
-				wy = i12 * jx + i22 * jy + i23 * jz
-				wz = i13 * jx + i23 * jy + i33 * jz
-				r[K_A1X], r[K_A1Y], r[K_A1Z], r[K_WA1X], r[K_WA1Y], r[K_WA1Z] = jx, jy, jz, wx, wy, wz
-				local k1 = ima + (jx * wx + jy * wy + jz * wz)
-				jx, jy, jz = ray * t2z - raz * t2y, raz * t2x - rax * t2z, rax * t2y - ray * t2x
-				wx = i11 * jx + i12 * jy + i13 * jz
-				wy = i12 * jx + i22 * jy + i23 * jz
-				wz = i13 * jx + i23 * jy + i33 * jz
-				r[K_A2X], r[K_A2Y], r[K_A2Z], r[K_WA2X], r[K_WA2Y], r[K_WA2Z] = jx, jy, jz, wx, wy, wz
-				local k2 = ima + (jx * wx + jy * wy + jz * wz)
-				r[K_MN], r[K_MT1], r[K_MT2] = 1 / kn, 1 / k1, 1 / k2
-				-- the point's velocity, and its approach along n
-				local vpx, vpy, vpz = avx + awy * raz - awz * ray, avy + awz * rax - awx * raz, avz + awx * ray - awy * rax
-				local v0 = vpx * nx + vpy * ny + vpz * nz
-				r[K_V0] = v0
-				if v0 < -t.restitutionSpeed then a.impact = stamp end
-				local k = cSlot[i]
-				local seatFeature = false
-				if a.shape == 1 and k > 16 then
-					if a.seated then
-						local wood = (k-17)%64
-						seatFeature = (a.seatS > 0 and (wood <= 8 or wood == 25))
-							or (a.seatS < 0 and ((wood >= 9 and wood <= 16) or wood == 26))
-					end
-					k = tw.terrainSupport.slot(a, k, ISL and a.runPrev or stamp-1, stamp)
-					cSlot[i] = k
-				end
-				local dig, bite
-				local ln, l1, l2 = 0, 0, 0
-				if (not ISL and a.gStamp[k] == stamp - 1) or (ISL and a.gStamp[k] == a.runPrev) then
-					dig = a.gDig[k]
-					if a.gN[k] > 0 then bite = a.gBite[k] * biteFade end
-					local wf = warmF
-					if ISL then wf = warmF * dt / a.dtPrev end
-					ln = a.gN[k] * wf
-					-- its friction, kept as the ground's x and y (the store), put back on this
-					-- step's tangents (its part along z: perpendicular to this step's n)
-					local fx, fy = a.gT1[k] * wf, a.gT2[k] * wf
-					local fz = -(nx * fx + ny * fy) / nz
-					l1 = fx * t1x + fy * t1y + fz * t1z
-					l2 = fx * t2x + fy * t2y + fz * t2z
-				else
-					-- a new contact: the material where it touched (core/ground), and how
-					-- steeply and how fast it arrived (the yield: the dig, as on the plane)
-					dig = 0
-					local fd = surf.field
-					local hd, th = tw.ground.stuff(GV, px, py)
-					if fd then
-						a.gMf[k], a.gEf[k], a.gYf[k] = 1 + fd.muVar * th, 1 + fd.eVar * hd, 1 - fd.digVar * hd
-					else
-						a.gMf[k], a.gEf[k], a.gYf[k] = 1, 1, 1
-					end
-					if v0 < -surf.digSpeed and surf.dig > 0 then
-						local steep = -v0 / sqrt(vpx * vpx + vpy * vpy + vpz * vpz)
-						local ramp = (-v0 - surf.digSpeed) / surf.digRamp
-						if ramp > 1 then ramp = 1 end
-						dig = surf.dig * steep * ramp * pointed(a) * a.gYf[k]
-						local lever = surf.digLever * min(1, dig)
-						if lever > a.dig then a.dig = lever end
-					end
-				end
-				if not bite then
-					-- the turf's bite (as on the plane), by the ground's yield there
-					bite = 0
-					if surf.bite and v0 < -surf.digSpeed then
-						local steep = -v0 / sqrt(vpx * vpx + vpy * vpy + vpz * vpz)
-						local ramp = (-v0 - surf.digSpeed) / surf.digRamp
-						if ramp > 1 then ramp = 1 end
-						bite = surf.bite * ramp * pointed(a) * steep * a.gYf[k]
-					end
-				end
-				a.gDig[k], a.gBite[k] = dig, bite
-				r[K_MU] = surf.mu * (1 + dig) * a.gMf[k] + bite
-				if seatFeature or (a.seated and k >= a.seatLo and k <= a.seatHi) then r[K_MU] = r[K_MU] + surf.seatMu end
-				local ef = 1 - dig
-				if ef < 0 then ef = 0 end
-				r[K_E] = surf.e * ef * a.gEf[k]
-				if surf.dustWork then r[K_E] = dustRestitution(r[K_E], v0, surf.dustWork) end
-				r[K_LN], r[K_LT1], r[K_LT2] = ln, l1, l2
-				if ln > 0 or l1 ~= 0 or l2 ~= 0 then warm = true end
-			elseif i > nPair then
+			if i > nPair then
 				-- the ground: n = +z, t1 = +x, t2 = +y. (ra x d) and I^-1 (ra x d)
 				-- with the zero terms left out.
 				r[K_KIND] = 1
@@ -2366,7 +2188,17 @@ local function run(w, t, dt, stamp, P)
 					-- patch and the throw's seed; five numbers in -1..1)
 					local tex = surf.texture
 					local u1, u2, u3, u4, u5 = 0, 0, 0, 0, 0
-					if tex then
+					if PITCH then
+						-- (tune.ground) the pitch: no hashed cells and no bumps; the material of
+						-- its patches where it touched (core/ground), else the surface's own
+						if PATCHES then
+							local fd = surf.field
+							local hd, th = groundStuff(PATCHES, px, py)
+							a.gMf[k], a.gEf[k], a.gYf[k] = 1 + fd.muVar * th, 1 + fd.eVar * hd, 1 - fd.digVar * hd
+						else
+							a.gMf[k], a.gEf[k], a.gYf[k] = 1, 1, 1
+						end
+					elseif tex then
 						-- (math.floor: a true integer; // leaves a float, which the
 						-- device's 32-bit Lua will not take into & and >>)
 						local cx, cy = floor(px / tex.cell), floor(py / tex.cell)
@@ -2402,7 +2234,8 @@ local function run(w, t, dt, stamp, P)
 						local ramp = (-v0 - surf.digSpeed) / surf.digRamp
 						if ramp > 1 then ramp = 1 end
 						dig = surf.dig * steep * ramp * pointed(a)
-						if tex then dig = dig * (1 + tex.digVar * u3) end
+						if PITCH then dig = dig * a.gYf[k]   -- (tune.ground) the ground's yield there
+						elseif tex then dig = dig * (1 + tex.digVar * u3) end
 						local lever = surf.digLever * min(1, dig)
 						if lever > a.dig then a.dig = lever end
 					end
@@ -2424,7 +2257,8 @@ local function run(w, t, dt, stamp, P)
 						local ramp = (-v0 - surf.digSpeed) / surf.digRamp
 						if ramp > 1 then ramp = 1 end
 						bite = surf.bite * ramp * pointed(a) * steep
-						if surf.texture then bite = bite * (1 + surf.texture.digVar * biteVar) end
+						if PITCH then bite = bite * a.gYf[k]   -- (tune.ground) by the ground's yield there
+						elseif surf.texture then bite = bite * (1 + surf.texture.digVar * biteVar) end
 					end
 				end
 				a.gDig[k], a.gBite[k] = dig, bite
@@ -2936,7 +2770,6 @@ local function run(w, t, dt, stamp, P)
 			end
 			a.gStamp[k], a.gN[k], a.gT1[k], a.gT2[k] = stamp, ln, l1, l2
 			a.groundImpulse = a.groundImpulse + ln
-			if GV and GV.G.wear and t.grassStiffness > 0 then compactGrass(GV, r, cPx[idx], cPy[idx], t.grassStiffness) end
 			if w.onContact and a == proj and r[K_LNMAX] > 0 then
 				w.onContact(w.time, a, nil, r[K_LNMAX], ln)
 			end
@@ -3123,6 +2956,10 @@ local function run(w, t, dt, stamp, P)
 				else
 					rollResist(b, b.dig, gi)
 				end
+				-- (foam) a box's edge sunk into a soft surface: a lever under the push as the
+				-- turf feels it (`load`), as the baton's roll above
+				local boxRoll = surf.boxRoll
+				if boxRoll and b.shape ~= 2 then rollResist(b, boxRoll, load) end
 				local tex = surf.texture
 				if tex then
 					local r33 = b.r33
@@ -3183,9 +3020,9 @@ local function run(w, t, dt, stamp, P)
 							-- kubb with one end in the grass less; a harder push, a
 							-- landing or a pivot, is the corners' friction's, not more)
 							local f = tex.drag
-							if GV and surf.field then
+							if PATCHES then
 								-- (tune.ground) thicker turf holds harder, thinner less
-								local _, th = tw.ground.stuff(GV, b.x, b.y)
+								local _, th = groundStuff(PATCHES, b.x, b.y)
 								f = f * (1 + surf.field.dragVar * th)
 							end
 							if v2 < tex.gripSpeed * tex.gripSpeed then f = f + tex.grip end
@@ -3238,25 +3075,8 @@ local function run(w, t, dt, stamp, P)
 				held = not p.awake or p.groundImpulse > 0 or p.restStep == stamp
 			end
 			local slow = vx * vx + vy * vy + vz * vz < sleepLin2 and wx * wx + wy * wy + wz * wz < sleepAng2
-			if slow and held and b.shape == 1 and b.restStep ~= stamp and b.propStep ~= stamp then
-				-- a box held by the ground alone rests only on a face: its support
-				-- is the corners on the ground, and on flat ground the centre is
-				-- over them only when a whole face is down. On an edge or a corner
-				-- the plumb line can at best meet a line or a point, a balance
-				-- nothing holds, so it may not sleep there (a play-test match: a
-				-- drilled kubb came to rest free on a long edge). A box propped on
-				-- another piece is the leaner rule's (below)
-				if GV then
-					-- (tune.ground) on the pitch a face does not lie level, nor even along the
-					-- ground under its centre (a bump's curve turns the ground by more than
-					-- flatTol across a lying kubb), so the test is what holds a box up: its points
-					-- within flatTol of the ground under them, and its centre of mass over their
-					-- support (inside a triangle of them). On an edge or a corner, no
-					slow = supported(b, t.flatTol, GV)
-				else
-					slow = boxFlat(b, t.flatTol)
-				end
-			end
+			local groundBox = b.shape == 1 and b.restStep ~= stamp and b.propStep ~= stamp
+			if slow and held and groundBox and not PITCH then slow = boxFlat(b, t.flatTol) end
 			if slow and held then
 				local st = b.sleepTime + dt
 				b.sleepTime = st
@@ -3266,6 +3086,9 @@ local function run(w, t, dt, stamp, P)
 				-- started push from the ground, which kicked it and woke the
 				-- sleeper again (a leaner woke 20 times, 1:14364)
 				local ready = st >= sleepTime
+				-- (tune.ground) on the pitch: held up by what carries it (supported), checked every
+				-- step once slow long enough
+				if ready and PITCH and groundBox then ready = supported(b, nPair, slop) end
 				if ready and b.mateStep == stamp and b.mateMin > 0
 					and b.mateMin + dt < sleepTime then ready = false end
 				if ready then
@@ -3398,27 +3221,38 @@ function world.step(w)
 end
 
 
--- Everything asleep (or the throw ran past tune.maxTime).
-function world.isAtRest(w)
-	if w.time >= world.tune.maxTime then return true end
+local function hasAwakeBody(w)
 	-- the body found awake last time is the likely one (the projectile is
 	-- added last, so the plain scan would walk past every sleeper first)
 	local bodies = w.bodies
 	local h = w.awakeHint
-	if h and bodies[h] and bodies[h].awake then return false end
+	if h and bodies[h] and bodies[h].awake then return true end
 	for i = 1, w.n do
 		if bodies[i].awake then
 			w.awakeHint = i
-			return false
+			return true
 		end
 	end
-	return true
+	return false
+end
+
+-- The same tolerance at a partial-run boundary and at the simulation deadline
+-- accounts for the accumulated rounding of the fixed time step.
+local timeEpsilon = 1e-9
+function world.completion(w)
+	if not hasAwakeBody(w) then return "rest" end
+	if w.time >= world.tune.maxTime - timeEpsilon then return "deadline" end
+end
+
+-- Existing callers stop at either terminal condition.
+function world.isAtRest(w)
+	return world.completion(w) ~= nil
 end
 
 -- Step until at rest or for at most `seconds` more.
 function world.run(w, seconds)
 	local stop = w.time + (seconds or world.tune.maxTime)
-	while not world.isAtRest(w) and w.time < stop - 1e-9 do world.step(w) end
+	while not world.isAtRest(w) and w.time < stop - timeEpsilon do world.step(w) end
 	return w
 end
 
@@ -3429,6 +3263,7 @@ function world.outside(x, y)
 end
 
 -- The outcome of the throw:
+--   completion            "rest" or "deadline" when finished, nil during flight
 --   time, steps           simulated time and steps
 --   touched               ids of bodies something touched (the projectile included)
 --   stakesTouched         ids of stakes something touched (stake1 .. stake6, core/pitch order)
@@ -3439,7 +3274,7 @@ end
 --   firstContact, firstHit  the projectile's first contact (any) and first body hit
 function world.result(w)
 	local r = {
-		time = w.time, steps = w.steps,
+		time = w.time, steps = w.steps, completion = world.completion(w),
 		touched = {}, toppled = {}, outNotToppled = {}, kingToppled = false,
 		stakesTouched = {},
 		bodies = {},

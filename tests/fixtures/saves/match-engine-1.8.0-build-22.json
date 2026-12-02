@@ -1,0 +1,572 @@
+{
+	"currentIndex":4,
+	"debris": {
+		"exact": {
+			"a3": {
+				"ex":0,
+				"ey":0,
+				"qw":-0.99981433153152,
+				"qx":-0.016823742538691,
+				"qy":0.0093946466222405,
+				"qz":-0,
+				"standing":true,
+				"x":0,
+				"y":0,
+				"z":0.076779253780842
+			},
+			"a4": {
+				"ex":1,
+				"ey":0,
+				"qw":-0.99981433153152,
+				"qx":0.018404696136713,
+				"qy":0.0057065612636507,
+				"qz":-0,
+				"standing":true,
+				"x":1,
+				"y":0,
+				"z":0.076631784439087
+			},
+			"a5": {
+				"ex":2,
+				"ey":0,
+				"qw":-0.99981433153152,
+				"qx":-0.017264451831579,
+				"qy":0.0085578253492713,
+				"qz":-0,
+				"standing":true,
+				"x":2,
+				"y":0,
+				"z":0.076751530170441
+			},
+			"b2": {
+				"ex":-1,
+				"ey":8,
+				"qw":-0.99981433153152,
+				"qx":-0.018404697999358,
+				"qy":-0.0057065552100539,
+				"qz":-0,
+				"standing":true,
+				"x":-1,
+				"y":8,
+				"z":0.076631784439087
+			},
+			"b3": {
+				"ex":0,
+				"ey":8,
+				"qw":-0.99981433153152,
+				"qx":0.016823742538691,
+				"qy":-0.009394645690918,
+				"qz":-0,
+				"standing":true,
+				"x":0,
+				"y":8,
+				"z":0.076779253780842
+			},
+			"b4": {
+				"ex":1,
+				"ey":8,
+				"qw":-0.99981433153152,
+				"qx":-0.01866253465414,
+				"qy":-0.0047966120764613,
+				"qz":-0,
+				"standing":true,
+				"x":1,
+				"y":8,
+				"z":0.07658614218235
+			},
+			"b5": {
+				"ex":2,
+				"ey":8,
+				"qw":-0.99981433153152,
+				"qx":0.010208828374743,
+				"qy":0.016342505812645,
+				"qz":-0,
+				"standing":true,
+				"x":2,
+				"y":8,
+				"z":0.076802559196949
+			},
+			"king": {
+				"ex":0,
+				"ey":4,
+				"qw":-1,
+				"qx":-0,
+				"qy":-0,
+				"qz":-0,
+				"standing":true,
+				"x":0,
+				"y":4,
+				"z":0.15000000596046
+			}
+		},
+		"kind":"baton",
+		"list": [
+		],
+		"settle":true,
+		"turn":4
+	},
+	"game": {
+		"attacker":"B",
+		"batonIndex":0,
+		"batonsLeft":6,
+		"batonsTotal":6,
+		"current":"a1",
+		"defender":"A",
+		"first":"A",
+		"firstQueue": [
+			"a1",
+			"a2",
+			"b1"
+		],
+		"firstThrows":0,
+		"hand": {
+			"A": [
+			],
+			"B": [
+			]
+		},
+		"ids": [
+			"a1",
+			"a2",
+			"a3",
+			"a4",
+			"a5",
+			"b1",
+			"b2",
+			"b3",
+			"b4",
+			"b5"
+		],
+		"king": {
+			"id":"king",
+			"pose": {
+				"angle":0,
+				"standing":true,
+				"x":0,
+				"y":4
+			}
+		},
+		"kubbs": {
+			"a1": {
+				"established":false,
+				"half":"B",
+				"id":"a1",
+				"inkBy":"ash",
+				"kind":"field",
+				"pose": {
+					"angle":1.8164018392563,
+					"standing":true,
+					"x":-1.799653172493,
+					"y":4.787211894989
+				},
+				"thrown":0,
+				"tossSeq":1,
+				"where":"hand"
+			},
+			"a2": {
+				"established":false,
+				"half":"B",
+				"id":"a2",
+				"inkBy":"ash",
+				"kind":"field",
+				"pose": {
+					"angle":1.6714043617249,
+					"standing":true,
+					"x":-1.5745259523392,
+					"y":4.8140439987183
+				},
+				"thrown":0,
+				"tossSeq":2,
+				"where":"hand"
+			},
+			"a3": {
+				"established":false,
+				"half":"A",
+				"id":"a3",
+				"kind":"base",
+				"pose": {
+					"angle":-0.00031616201158613,
+					"standing":true,
+					"x":0,
+					"y":0
+				},
+				"thrown":0,
+				"where":"pitch"
+			},
+			"a4": {
+				"established":false,
+				"half":"A",
+				"id":"a4",
+				"kind":"base",
+				"pose": {
+					"angle":0.00021006872702856,
+					"standing":true,
+					"x":1,
+					"y":0
+				},
+				"thrown":0,
+				"where":"pitch"
+			},
+			"a5": {
+				"established":false,
+				"half":"A",
+				"id":"a5",
+				"kind":"base",
+				"pose": {
+					"angle":-0.00029553560307249,
+					"standing":true,
+					"x":2,
+					"y":0
+				},
+				"thrown":0,
+				"where":"pitch"
+			},
+			"b1": {
+				"established":false,
+				"half":"B",
+				"id":"b1",
+				"inkBy":"ash",
+				"kind":"field",
+				"pose": {
+					"angle":2.3399887084961,
+					"standing":true,
+					"x":-1.3705916404724,
+					"y":4.5525221824646
+				},
+				"thrown":0,
+				"tossSeq":3,
+				"where":"hand"
+			},
+			"b2": {
+				"established":false,
+				"half":"B",
+				"id":"b2",
+				"kind":"base",
+				"pose": {
+					"angle":0.00021006852330174,
+					"standing":true,
+					"x":-1,
+					"y":8
+				},
+				"thrown":0,
+				"where":"pitch"
+			},
+			"b3": {
+				"established":false,
+				"half":"B",
+				"id":"b3",
+				"kind":"base",
+				"pose": {
+					"angle":-0.0003161619824823,
+					"standing":true,
+					"x":0,
+					"y":8
+				},
+				"thrown":0,
+				"where":"pitch"
+			},
+			"b4": {
+				"established":false,
+				"half":"B",
+				"id":"b4",
+				"kind":"base",
+				"pose": {
+					"angle":0.00017904210835695,
+					"standing":true,
+					"x":1,
+					"y":8
+				},
+				"thrown":0,
+				"where":"pitch"
+			},
+			"b5": {
+				"established":false,
+				"half":"B",
+				"id":"b5",
+				"kind":"base",
+				"pose": {
+					"angle":0.00033385399729013,
+					"standing":true,
+					"x":2,
+					"y":8
+				},
+				"thrown":0,
+				"where":"pitch"
+			}
+		},
+		"opening":"2-4-6",
+		"phase":"toss",
+		"punishQueue": [
+		],
+		"raisePolicy":"apart",
+		"rethrowQueue": [
+		],
+		"roundThrows":0,
+		"sheet": {
+			"turns": [
+				 {
+					"batons": [
+						 {
+							"at": [
+								 {
+									"x":-2,
+									"y":8
+								}
+							],
+							"player":"ash",
+							"token":"B"
+						},
+						 {
+							"player":"ash",
+							"token":"-"
+						}
+					],
+					"inkast": [
+					],
+					"inkastOrder": [
+					],
+					"n":1,
+					"notes": [
+					],
+					"side":"A"
+				},
+				 {
+					"batons": [
+						 {
+							"at": [
+								 {
+									"x":-1.8070312738419,
+									"y":3.9272892475128
+								}
+							],
+							"player":"playdate",
+							"token":"F"
+						},
+						 {
+							"player":"playdate",
+							"token":"-"
+						},
+						 {
+							"at": [
+								 {
+									"x":-2,
+									"y":0
+								}
+							],
+							"player":"playdate",
+							"token":"B"
+						},
+						 {
+							"at": [
+								 {
+									"x":-1,
+									"y":0
+								}
+							],
+							"player":"playdate",
+							"token":"B"
+						}
+					],
+					"inkast": {
+						"playdate": {
+							"E":false,
+							"I":1,
+							"N":0,
+							"P":0,
+							"Q":0,
+							"R":0
+						}
+					},
+					"inkastAt": {
+						"playdate": [
+							 {
+								"x":-1.8070312738419,
+								"y":3.9272892475128
+							}
+						]
+					},
+					"inkastOrder": [
+						"playdate"
+					],
+					"n":2,
+					"notes": [
+					],
+					"side":"B"
+				},
+				 {
+					"batons": [
+						 {
+							"at": [
+								 {
+									"x":-1.3705916404724,
+									"y":4.5525221824646
+								}
+							],
+							"player":"ash",
+							"token":"F"
+						},
+						 {
+							"player":"ash",
+							"token":"-"
+						},
+						 {
+							"player":"ash",
+							"token":"-"
+						},
+						 {
+							"at": [
+								 {
+									"x":-1.799653172493,
+									"y":4.787211894989
+								}
+							],
+							"player":"ash",
+							"token":"F"
+						},
+						 {
+							"at": [
+								 {
+									"x":-1.5745259523392,
+									"y":4.8140439987183
+								}
+							],
+							"player":"ash",
+							"token":"F"
+						},
+						 {
+							"player":"ash",
+							"token":"-"
+						}
+					],
+					"inkast": {
+						"ash": {
+							"E":false,
+							"I":3,
+							"N":0,
+							"P":0,
+							"Q":0,
+							"R":0
+						}
+					},
+					"inkastAt": {
+						"ash": [
+							 {
+								"x":-1.8083808422089,
+								"y":4.7387757301331
+							},
+							 {
+								"x":-1.5704592466354,
+								"y":4.8148612976074
+							},
+							 {
+								"x":-1.3705916404724,
+								"y":4.5525221824646
+							}
+						]
+					},
+					"inkastOrder": [
+						"ash"
+					],
+					"n":3,
+					"notes": [
+					],
+					"side":"A"
+				},
+				 {
+					"batons": [
+					],
+					"inkast": [
+					],
+					"inkastOrder": [
+					],
+					"n":4,
+					"notes": [
+					],
+					"side":"B"
+				}
+			]
+		},
+		"surface":"Sand",
+		"teams": {
+			"A": {
+				"name":"Ash",
+				"players": [
+					 {
+						"id":"ash",
+						"name":"Ash"
+					}
+				]
+			},
+			"B": {
+				"name":"Playdate",
+				"players": [
+					 {
+						"id":"playdate",
+						"name":"Playdate"
+					}
+				]
+			}
+		},
+		"tossSeq":0,
+		"turn":4
+	},
+	"lineup": {
+		"A": [
+			 {
+				"id":"ash"
+			}
+		],
+		"B": [
+			 {
+				"id":"playdate",
+				"level":"club"
+			}
+		]
+	},
+	"mode":"Vs Playdate",
+	"opts": {
+		"names": {
+			"A":"Ash",
+			"B":"Playdate"
+		},
+		"vs":"B",
+		"wind":"light"
+	},
+	"order": {
+		"A": {
+			"ids": [
+				"ash"
+			],
+			"start":1
+		},
+		"B": {
+			"ids": [
+				"playdate"
+			],
+			"start":1
+		},
+		"batons":6,
+		"deal": [
+			"ash",
+			"ash",
+			"ash",
+			"ash",
+			"ash",
+			"ash"
+		],
+		"inkaster":"ash",
+		"side":"A",
+		"turn":3
+	},
+	"start": {
+		"day":2,
+		"hour":6,
+		"min":55,
+		"month":12,
+		"year":2026
+	},
+	"text":"missed",
+	"tossed":0,
+	"turn":4,
+	"v":2
+}

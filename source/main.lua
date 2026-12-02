@@ -24,7 +24,7 @@
 --              up and clear the drilled kubbs) / readout (the debug line after
 --              each throw, on or off: back, stop, flick, shake) / drill (drill
 --              kubbs at the far half; they stay where they end) / batons
---              (back to throwing batons) / grass, sand, snow (the surface) / bench (the physics benchmark of core/bench plus the
+--              (back to throwing batons) / bench (the physics benchmark of core/bench plus the
 --              scene's draw time; shows the figures and appends a line to
 --              bench.txt) / title (back to the title)
 --   "Match"    match only: play (nothing) / crank / sheet (the score sheet so far,
@@ -60,6 +60,7 @@ import "scenes/match"
 import "scenes/names"
 import "scenes/options"
 import "core/save"
+import "savedmatch"
 import "device/crank"
 import "device/enginetune"  -- the engine plays switched off on the device (before any match)
 import "scenes/games"
@@ -90,6 +91,7 @@ import "selftest/options-kid"
 import "selftest/set-save"
 import "selftest/resume"
 import "selftest/match-finish"
+import "selftest/old-save"
 import "selftest/soak"
 import "selftest/games"
 import "selftest/drills"
@@ -115,8 +117,6 @@ import "selftest/short-throw"
 import "selftest/short-over"
 import "selftest/king"
 import "selftest/skid"
-import "selftest/skid-sand"
-import "selftest/skid-snow"
 import "selftest/autoreset"
 import "selftest/bench"
 import "selftest/match-opening"
@@ -251,10 +251,9 @@ else
 		raiseItem = nil
 		local item
 		if kind == "practice" then
-			-- the surfaces are the Black & White scene's (core/scenes, the Playdate's scene)
-			local pitchItems = { "play", "how to", "crank", "reset", "drill", "batons" }
-			for _, k in ipairs(tw.scenes.get(tw.matchopts.scene).surfaces) do pitchItems[#pitchItems + 1] = k end
-			pitchItems[#pitchItems + 1] = "title"
+			-- no surface items since 1.5.0: the Black & White scene (core/scenes, the
+			-- Playdate's scene) plays grass alone from Kubb Engine 1.10
+			local pitchItems = { "play", "how to", "crank", "reset", "drill", "batons", "title" }
 			if tw.debug then
 				table.insert(pitchItems, 4, "readout")
 				table.insert(pitchItems, #pitchItems, "bench")
@@ -268,8 +267,6 @@ else
 					-- debug only: the line under the rail after each throw
 					showReadout = not showReadout
 					current.showReadout = showReadout
-				elseif tw.world.surfaces[v] then
-					throw.setSurface(current, v)
 				elseif v == "reset" then
 					throw.reset(current)
 				elseif v == "drill" or v == "batons" then
@@ -321,13 +318,13 @@ else
 
 	-- A match saved by a build before teams of several players (save
 	-- version 1) is not resumed: it is deleted at launch (Jamie, 2026-11-15,
-	-- docs/PLAYERS.md decision 9).
+	-- docs/PLAYERS.md decision 9). One saved on another Kubb Engine (game
+	-- 1.5.0, engine 1.11: every save from 1.4.0 build 22 and before) is set
+	-- aside as "match-old" and never resumed; a finished match whose commit
+	-- was cut short is finished whatever engine wrote it (device/savetag).
 	local interruptedFinish
 	pcall(function()
-		local d = playdate.datastore.read("match")
-		if type(d) == "table" and type(d.completion) == "table" and type(d.game) == "table"
-			and d.v == tw.save.version and d.game.phase == "over" then interruptedFinish = d end
-		if type(d) == "table" and d.v ~= tw.save.version then playdate.datastore.delete("match") end
+		interruptedFinish = tw.savedmatch.atLaunch("match")
 	end)
 
 	-- A line about the match saved in progress ("ASH V BIRCH, TURN 7"), or
@@ -336,7 +333,7 @@ else
 	-- save: nothing here may stop the game launching.
 	local function savedLine()
 		local d = playdate.datastore.read("match")
-		if not tw.save.unpack(d) then return nil end
+		if not tw.savetag.fits(d) or not tw.save.unpack(d) then return nil end
 		local t = d.game.teams
 		return string.upper(t.A.name .. " V " .. t.B.name) .. ", TURN " .. d.game.turn
 	end
