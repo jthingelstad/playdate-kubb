@@ -245,17 +245,23 @@ scene at a time and rebuilds the System Menu for it (the scene's own item; until
   same place says `NEW? PRACTICE > HOW TO PLAY` (`title.new`'s hint) (a save that does not read back is ignored,
   never a crash at launch); `main.lua` opens `resume` from it (the match
   scene's `opts.resume`, its names and VS kept for a rematch). Self-test `resume`.
-  **Saves from another engine** (since game 1.5.0; game 1.6.0 on Kubb Engine 1.12). From 1.10 the engine
+  **Saves from another engine** (since game 1.5.0; game 1.6.1 on Kubb Engine 1.13). From 1.10 the engine
   shares a match only with its own major.minor, and the owner suspended backward
   compatibility (2026-12-01: "drop backward compatibility and playing saved games as a
   requirement until we get further along"). The match scene writes the engine's version
   into its save (`engine`, `device/savetag`, beside core/save's fields as `togo` and
   `completion` are), and at launch `savedmatch.atLaunch` (main.lua, on "match") sets a
   save with no tag (every build to 1.4.0 build 22) or another major.minor (1.5.0 build 23
-  wrote "1.11.0"; game 1.6.0 plays 1.12) aside: it is
+  wrote "1.11.0"; game 1.6.1 plays 1.13) aside: it is
   moved to "match-old" (replacing an older one; deleted if the move fails) with its
   `match-raise` side file, and the title offers no resume (`savedLine` also asks
-  `savetag.fits`). The game always starts. A finished match whose commit was cut short is
+  `savetag.fits`). The game always starts. One exception (game 1.6.1): an engine whose
+  vendored core is byte for byte this build's is listed in `savetag.sameCore` (today
+  1.12.0, build 24's: Kubb Engine 1.13.0 changed nothing under `core/`), and its save
+  resumes, since the match would play exactly as on the build that wrote it.
+  `test_savetag.lua` holds each entry to that engine's own `engine-core.json`, kept in
+  `tests/fixtures/engine-core/`: every `core/` file and its sha256 must match this
+  build's, so the next sync that changes the core fails until the entry goes. A finished match whose commit was cut short is
   still finished whatever engine wrote it: finishing replays no throw. What does not
   depend on the engine stays: the roster, the players' histories, the game files, the
   practice records, the kept match options (a kept sand or snow reads as grass), the
@@ -264,7 +270,7 @@ scene at a time and rebuilds the System Menu for it (the scene's own item; until
   VS PLAYDATE on sand, turn 4, untagged) and build 23's
   (`match-engine-1.11.0-build-23.json`, VS PLAYDATE on grass, turn 3, tagged "1.11.0");
   self-test `old-save` runs the launch on its own key (an untagged save and a "1.11.0" one
-  set aside, this engine's kept).
+  set aside, this engine's and a "1.12.0" one kept).
   B RESUME opens the save through `savedmatch.open` (game 1.5.0): a save core/save still
   unpacks but the match scene cannot open (a field of the wrong type, a piece list gone)
   is set aside the same way and the title opens, where before the error stopped the game

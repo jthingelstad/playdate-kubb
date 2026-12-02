@@ -70,7 +70,7 @@ nothing else without asking.
 - `source/core/` is the Kubb Engine's `core/` (`jthingelstad/kubb-engine`) at the release
   tag in `engine-core.json`, byte for byte, and `source/engine/version.lua` is the engine's
   `version.lua` at the same tag (`tw.engine.version`, the version the title shows). Today:
-  v1.12.0. Never edit `source/core` or `source/engine`. Fix behaviour in
+  v1.13.0. Never edit `source/core` or `source/engine`. Fix behaviour in
   kubb-engine, release it there as a tag, then `make vendor-sync TAG=vX.Y.Z` here (it
   reads the tag from the checkout `../kubb-engine` or `$KUBB_ENGINE` through git, never
   its working tree, and refuses files that disagree with the tag's `engine.json`). Never
@@ -131,8 +131,9 @@ notation, physics, throwing order and tunables are kubb-engine's (its `AGENTS.md
   `noSave` never save: none of them may touch a player's saved data. A version 1 match save is
   deleted at launch and never resumed; one saved on another Kubb Engine major.minor, or with
   no engine tag (every build to 1.4.0 build 22), is set aside as `match-old` and never
-  resumed (`device/savetag`, `savedmatch.lua`; docs/notes/match.md "Saves from another
-  engine").
+  resumed, unless that engine's vendored core is byte for byte this build's
+  (`savetag.sameCore`, proved against `tests/fixtures/engine-core/`) (`device/savetag`,
+  `savedmatch.lua`; docs/notes/match.md "Saves from another engine").
 - **Self-tests**: a scenario is `source/selftest/<name>.lua` and must also be imported
   from `main.lua`; files starting with `_` are helpers. A Simulator that segfaults on quit
   after writing `DONE` is not a failure; a run with no marker is. The Simulator connects

@@ -33,7 +33,8 @@ local enginetune = {}
 -- step, raising.fairSpot, names.max, flight.speedForCarry), so each measurement still
 -- holds. autothrow.choose with eight field kubbs in a group costs the same on 1.11 and
 -- 1.12 in desktop Lua (beginner 0.047 to 0.048 ms, club 0.053 to 0.054, pro 0.091 to
--- 0.098; docs/notes/performance.md "Engine 1.12"). None was dropped.
+-- 0.098; docs/notes/performance.md "Engine 1.12"). None was dropped. Kubb Engine 1.13.0
+-- (game 1.6.1) changed no file under core/, so all of this holds as it stands.
 
 -- Repeated low-drive carry requests cost a frame on the device. Keep one
 -- exact answer. The original function is also the reference for drive-solves.

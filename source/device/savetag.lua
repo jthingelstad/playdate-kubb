@@ -1,11 +1,12 @@
 -- The Kubb Engine a resume save was written on (since game 1.5.0), and what the game
 -- does with the save it finds at launch. Pure: no playdate.*; tests/lua/test_savetag.lua
 -- holds it, with real saves from game 1.4.0 build 22 (core 1.8.0, untagged) and game
--- 1.5.0 build 23 (core 1.11.0, tagged "1.11.0") in tests/fixtures/saves/. Game 1.6.0
--- (core 1.12.0) sets both aside.
+-- 1.5.0 build 23 (core 1.11.0, tagged "1.11.0") in tests/fixtures/saves/. Game 1.6.1
+-- (core 1.13.0) sets both aside and resumes game 1.6.0 build 24's ("1.12.0"): see
+-- `savetag.sameCore`.
 --
 -- From 1.10.0 the engine shares a match only with its own major.minor (kubb-engine
--- CHANGELOG 1.10.0 to 1.12.0: "neither loads, migrates nor replays" an older one),
+-- CHANGELOG 1.10.0 to 1.13.0: "neither loads, migrates nor replays" an older one),
 -- and the owner suspended backward compatibility (2026-12-01: "drop backward
 -- compatibility and playing saved games as a requirement until we get further along").
 -- So the match scene writes the engine's version into its save (`engine`), and a save
@@ -23,7 +24,7 @@ import "engine/version"
 
 local savetag = {}
 
--- "1.12" for "1.12.0", nil for anything else
+-- "1.13" for "1.13.0", nil for anything else
 function savetag.line(v)
 	if type(v) ~= "string" then return nil end
 	return v:match("^(%d+%.%d+)%.%d+")
@@ -35,10 +36,30 @@ function savetag.tag(d)
 	return d
 end
 
--- Was d written on this build's engine line?
+-- Engine versions whose vendored core/ is byte for byte this build's, so a match saved
+-- on one plays on this build exactly as it would have there: same rules, same physics,
+-- same save format. Only an exact version is listed, never a line. Kubb Engine 1.13.0
+-- changed no file under core/ from 1.12.0 (the change was in the session layer the
+-- Playdate does not vendor), so build 24's saves resume on build 25.
+-- tests/lua/test_savetag.lua holds each entry to its proof: the version's own
+-- engine-core.json, kept in tests/fixtures/engine-core/<version>.json, must list the
+-- same core/ files with the same sha256 as this build's engine-core.json, which
+-- `make vendor-check` holds to source/core. The next sync that changes the core fails
+-- that test until the entry is removed.
+savetag.sameCore = { "1.12.0" }
+
+local function sameCore(v)
+	for _, s in ipairs(savetag.sameCore) do
+		if v == s then return true end
+	end
+	return false
+end
+
+-- Was d written on this build's engine line, or on an engine with this build's core?
 function savetag.fits(d)
 	local mine = savetag.line(tw.engine.version)
-	return type(d) == "table" and mine ~= nil and savetag.line(d.engine) == mine
+	if type(d) ~= "table" or mine == nil then return false end
+	return savetag.line(d.engine) == mine or sameCore(d.engine)
 end
 
 -- What to do with the datastore's save d at launch:
