@@ -591,6 +591,96 @@ either way, and less than 1.8 with the cache), but a drilled kubb's plan still a
 same carry again and the cache halves it, so the switch stays (`device/enginetune`). The
 `drive-solves` self-test still compares its 80 aims with the engine's.
 
+### Flight frame pacing, 2026-12-02
+
+Off-device figures only (a desktop model and the Simulator); **the hardware run is still
+owed**. Build 22 on the device (2026-11-29) ran 57.6 ms a flight frame in the 5 m cluster,
+51.6 in the 8 m base and 43.2 in the drill against the 40 ms target. The QA pass of
+2026-12-02 traced it to the throw scene's pacing: every throw that topples something
+turns the camera's half circle at `swingPeriod` (60 ms), and the physics fills what the
+draw (25 to 28 ms) leaves of it. Two scene-side changes, in `device/flightpace`
+(docs/notes/throw.md "Playback"):
+
+1. A turning frame gets `swingPeriod` only while the physics is behind: under 0.5 s computed
+   ahead of the picture, until it is over 0.7 s again; else `framePeriod`.
+2. The physics' budget also takes off the update's own work after the physics (poses,
+   bursts, knocks, camera: `afterEst`, estimated like the draw), which nothing counted.
+
+The half-step overrun of `playback.advance`'s stop rule is left alone: the rule centres the
+frame's end on the budget (a step ends anywhere from half a step short to half a step
+over), so taking half a step off as well would cost the clusters 5 to 8 ms of physics a
+frame for no gain on the mean.
+
+Neither touches the physics: a budget decides only where `playback.advance` stops stepping
+this frame. `tests/lua/test_flightpace.lua` steps core/bench's three match throws to rest
+in frames of varying budgets and look-ahead caps and gets the same steps, the same
+recorded frames and the same state at rest, bit for bit (`%a`), as `playback.finish`.
+The performance check now prints each run's state at rest as a hash, the draw of the
+half circle's frames apart from the others, and how many turning frames got 40 and 60 ms.
+
+`tools/pacebench.lua` (`lua5.4 tools/pacebench.lua [--draw MS] [--after MS]`) plays the
+same three throws through a copy of the flight loop on a virtual clock that charges each
+physics step its device cost by kind (the autobench of 2026-11-27: lone 0.785, air 2.864,
+ground 6.502, multi 10.941 ms) and each frame build 22's draw (28 ms while the half
+circle turns or before a hit, 19 from the layer), with 1 ms of update before the physics,
+2 after (a guess) and 2 ms of display. A model, not a measurement: it ranks the pacings and
+checks the physics. Every run ends on `playback.finish`'s steps and hash. Defaults:
+
+| Throw | pacing | live frames | frame ms mean / max | release to rest s | turning frames at 40 / 60 ms |
+|---|---|---:|---:|---:|---:|
+| hit | main | 53 | 50.4 / 65.8 | 3.04 | (all at 60) |
+| hit | change 1 alone | 53 | 50.4 / 65.8 | 3.04 | 0 / 18 |
+| hit | change 2 alone | 65 | 46.6 / 65.8 | 3.41 | (all at 60) |
+| hit | both (this branch) | 65 | 46.6 / 65.8 | 3.41 | 0 / 23 |
+| miss | main | 52 | 41.2 / 51.8 | 2.60 | |
+| miss | both | 58 | 40.4 / 51.8 | 2.80 | |
+| drill | main | 189 | 40.6 / 51.8 | 8.15 | |
+| drill | both | 220 | 39.5 / 51.8 | 9.17 | |
+
+What the model says, to be checked on the device:
+
+- Change 1 changes nothing in the model: the physics is behind (under 0.5 s ahead) through
+  every turning frame of the hit, so every one still gets 60 ms. The QA estimate (8 m base
+  51.6 to about 40 ms) assumed the physics had time to spare because no frame starved; but
+  the pace (`playback.pace`) slows the picture long before a frame starves, so "not starved"
+  does not mean "ahead". If the device's turning frames print "at 40 ms 0", change 1 buys
+  nothing there and can go.
+- Change 2 brings the frames down by about what the after-physics work costs, and costs
+  time to rest in proportion: wherever the physics is the bottleneck (every throw here),
+  each millisecond taken from it a frame is shown later. The drill's frame 40.6 to 39.5
+  ms, its rest 8.15 to 9.17 s (+12%); the hit's 50.4 to 46.6, its rest +12%. With 1 ms of
+  after-physics work the drill was already under 40 and change 2 changed nothing.
+- So neither change reaches 40 ms in the clusters, and both trade frame time against time
+  to rest when the physics is short of time. Only a cheaper draw ("Drawing speed",
+  lever 2 below) gives both.
+
+The draw of a flight frame (lever 2, no device run yet; nothing changed). In the half
+circle's frames the camera moves every frame, so the frame cache and the layer cannot
+help: the pitch, every piece and its shadow are projected and drawn again. The HUD is
+already plates and layers (one image each when unchanged), and the minimap and clock are
+layers. What could be cut there changes pixels, so it is a design call: 1 px outlines on
+faces under some size (a 30 px 2 px outline 145 us against 100 at 1 px), no shadow for a
+piece that has not moved since the release, or the half circle's frames drawn without
+the dashed lines. Caching the pitch lines needs a still camera, which the half circle is
+not. The performance check's new line (turning frames' draw against the others) and the
+autobench's profiled match case (`render/world` laps, HUD, display) give the split.
+
+To measure on the device (the owner): build, mount the data disk (`pdutil <port>
+datadisk`), back up the Data folder and hash every file but `frames.jsonl` and
+`soak.txt`, copy the build to `/Games/ThrowingWood.pdx`, create empty `perfbench` and
+`nolock` files in `/Data/com.throwingwood.playdate/`, remove AppleDouble `._*` files,
+eject, run (`pdutil <port> run /Games/ThrowingWood.pdx`), wait about nine minutes
+without mounting, then mount, `grep -q "perfbench done" perf.txt`, copy `perf.txt` into
+`telemetry/<day>/bench/`, delete `perf.txt` and `nolock`, remove `._*` files and check
+the saves' hashes against the backup. Compare with build 22's file
+(`telemetry/2026-11-29/bench/run2-engine-1.8.0-perfbench.txt`): each throw's steps and
+toppled must be the same (345, 308, 230, 423 and 544 steps); the state hashes are new, so
+they compare runs of this check with each other (the five runs of a throw agree). The frame
+means and release-to-rest times say what the two changes bought and cost: change 1 helped
+where a throw's "turning at 40 ms" is above 0 and its frame mean fell; change 2 helped
+where the drill's frame mean is at or under 40 ms; either one cost too much if a throw's
+rest grew by more than the frame time fell.
+
 ## Drawing speed
 
 On the device a graphics call costs 20 to 50 us (a small `fillPolygon` 41 us,

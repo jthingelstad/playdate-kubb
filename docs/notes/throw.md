@@ -758,6 +758,13 @@ does so steadily. `source/scenes/throw.lua` and `source/core/playback.lua`:
   quarter of a step down; jumping straight to the slowest frame left the physics 1.7 ms a
   frame short of what the draw really took (0.38 against 0.45 of real time). Locked at 50 Hz, a frame that ran past 20 ms waited for the next 20 ms tick,
   so frames came at 40 or 60 ms by chance.
+- (2026-12-02, `device/flightpace`) While the camera's half circle turns a frame gets
+  `swingPeriod` (0.060 s) only while the physics is behind: under `flightpace.tune.enter`
+  (0.5 s) computed ahead of the picture, until it is back over `leave` (0.7 s); ahead, a
+  turning frame is `framePeriod` like any other. The budget also takes off `afterEst`, the
+  update's own work after the physics (poses, bursts, knocks, camera), which no estimate
+  counted. Neither changes the physics (`tests/lua/test_flightpace.lua`); both decide only
+  when frames are shown. docs/notes/performance.md "Flight frame pacing, 2026-12-02".
 - `playback.advance` stops before a step that would run more than half a step past its
   budget (judged by the last step's time), not after.
 - The pace (`playback.pace`, `paceTune`): the picture plays at real time while 0.4 s

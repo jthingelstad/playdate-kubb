@@ -202,6 +202,20 @@ perf.throws = {
 		action = function() return { drill = { markerX = -0.5, markerY = 6.4 } } end },
 }
 
+-- The world at rest, exactly: a hash over every body's pose and velocity
+-- printed to 17 digits (integer arithmetic only, so it holds on the
+-- Playdate's 32-bit Lua numbers). Two builds whose physics is the same print
+-- the same hash for every throw.
+local function stateHash(w)
+	local h = 7
+	for i = 1, w.n do
+		local b = w.bodies[i]
+		local str = string.format("%.17g %.17g %.17g %.17g %.17g %.17g %.17g %.17g %.17g %.17g", b.x, b.y, b.z, b.qw, b.qx, b.qy, b.qz, b.vx, b.vy, b.vz)
+		for k = 1, #str do h = (h * 31 + str:byte(k)) % 2147483647 end
+	end
+	return string.format("%08x", h)
+end
+
 -- One throw through the throw scene on the device's clock. Returns a table
 -- of figures.
 local function runThrow(y, case)
@@ -225,6 +239,7 @@ local function runThrow(y, case)
 		local n, wall, rest, tailN = 0, 0, false, 0
 		local nf, sum, sum2, mx = 0, 0, 0, 0
 		local upS, upM, drS, drM = 0, 0, 0, 0
+		local turnN, turnDr = 0, 0   -- live frames drawn while the half circle turns (full draws)
 		local prevLive = false
 		while s.mode ~= "done" and n < 3000 do
 			local flying = s.mode == "flight"
@@ -247,6 +262,7 @@ local function runThrow(y, case)
 			prevLive = flying and s.mode == "flight" and not tail
 			if flying and tail then tailN = tailN + 1 end
 			if prevLive then
+				if s.swinging then turnN, turnDr = turnN + 1, turnDr + (t2 - t1) end
 				upS, drS = upS + t1, drS + (t2 - t1)
 				if t1 > upM then upM = t1 end
 				if t2 - t1 > drM then drM = t2 - t1 end
@@ -262,6 +278,12 @@ local function runThrow(y, case)
 		r.up, r.upMax = nf > 0 and upS * 1000 / nf or 0, upM * 1000
 		r.dr, r.drMax = nf > 0 and drS * 1000 / nf or 0, drM * 1000
 		r.tail = tailN
+		r.turnN = turnN
+		r.turnDr = turnN > 0 and turnDr * 1000 / turnN or 0
+		r.otherDr = nf > turnN and (drS - turnDr) * 1000 / (nf - turnN) or 0
+		-- the turning frames by period (device/flightpace; -1 on a build without it)
+		r.short, r.long = s.pace and s.pace.turnShort or -1, s.pace and s.pace.turnLong or -1
+		r.hash = s.pb and stateHash(s.pb.w) or "none"
 		r.mem, r.memMax = m0, mMax
 		local res = s.result
 		r.toppled = res and #res.toppled or -1
@@ -299,6 +321,14 @@ local function throwLines(y)
 				"", fmtSpread(col("up")), fmtSpread(col("upMax")), fmtSpread(col("dr")), fmtSpread(col("drMax")),
 				fmtSpread(col("starved"), "%d"), fmtSpread(col("steps"), "%d"), fmtSpread(col("msStep"), "%.2f"),
 				fmtSpread(col("mem"), "%.0f"), fmtSpread(col("memMax"), "%.0f"))
+			-- (2026-12-02) the draw of the half circle's frames (every one a full draw)
+			-- against the rest, the turning frames by period (device/flightpace) and
+			-- each run's state at rest (the same physics prints the same hashes)
+			local hs = {}
+			for i, r in ipairs(R) do hs[i] = r.hash or "none" end
+			lines[#lines + 1] = string.format("  %-10s turning frames %s, draw ms mean %s, other live frames %s; turning at 40 ms %s, at 60 ms %s; state %s",
+				"", fmtSpread(col("turnN"), "%d"), fmtSpread(col("turnDr")), fmtSpread(col("otherDr")),
+				fmtSpread(col("short"), "%d"), fmtSpread(col("long"), "%d"), table.concat(hs, " "))
 		end
 	end
 	return lines

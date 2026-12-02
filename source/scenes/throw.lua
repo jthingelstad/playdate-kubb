@@ -42,6 +42,7 @@ import "framelog"
 import "device/frametel"
 import "device/crank"
 import "device/batonhand"
+import "device/flightpace"
 import "core/drill"
 import "core/throwplan"
 import "core/howto"
@@ -56,6 +57,7 @@ local render, hud, burst = tw.render.world, tw.render.hud, tw.render.burst
 local burstpick = tw.burstpick
 local crank = tw.crank
 local batonhand = tw.batonhand
+local flightpace = tw.flightpace
 local sound = tw.sound
 local max, min, rad, abs, sqrt, floor = math.max, math.min, math.rad, math.abs, math.sqrt, math.floor
 
@@ -711,6 +713,8 @@ function throw.new(provider)
 		frameStart = 0,          -- clock() when this frame's update began
 		drawEst = 0.018,         -- s the world and HUD take to draw (estimated per frame)
 		postEst = 0.002,         -- s from the end of the draw to the next frame (the display)
+		pace = flightpace.new(), -- the flight frame's period and budget (device/flightpace)
+		physEnd = nil,           -- clock() - frameStart when this frame's physics stopped
 		held = 0,                -- flight frames the picture held still for the calm tail
 		baton = { x = 0, y = 0, z = 0, ax = 0, ay = 0, az = 1 },
 		hudState = { playerX = 0, lineY = 0 },
@@ -1224,6 +1228,7 @@ local function fire(s, L, how, sol)
 	s.focusX, s.focusY = fl.lx, fl.ly
 	s.side = (fl.lx > 0) and 1 or -1
 	s.swingFrom, s.swinging, s.swingStop = nil, false, nil
+	flightpace.reset(s.pace)
 	camera.impact(s.impactCam, fl.lx, fl.ly, fl.dx, fl.dy, s.side)
 	s.last = s.last or {}
 	local l = s.last
@@ -1432,19 +1437,20 @@ local function flightUpdate(s, dt)
 	-- the calm tail (core/playback.calm): nothing visibly moves any more, so
 	-- the picture holds and the physics gets nearly the whole frame
 	local tail = pb.calmFrom and s.showTime >= pb.calmFrom * pb.frameDt
-	-- the physics gets what is left of the frame: the period, less the time
-	-- this update has taken so far and the draw and the display to come
+	-- the physics gets what is left of the frame: the period (swingPeriod
+	-- only while the half circle turns and the physics is behind), less the
+	-- time this update has taken so far, the draw and the display to come and
+	-- the update's own work after the physics (device/flightpace)
 	local budget = t.physicsBudget
 	if s.input.raw then
-		local period = t.framePeriod
-		if s.swinging then period = t.swingPeriod end
-		budget = (tail and t.tailPeriod or period) - (s.clock() - s.frameStart) - s.drawEst - s.postEst
-		if budget < t.minBudget then budget = t.minBudget end
+		local period = flightpace.period(s.pace, t, s.swinging, pb.frames * pb.frameDt - s.showTime, pb.done, tail)
+		budget = flightpace.budget(s.pace, period, s.clock() - s.frameStart, s.drawEst, s.postEst, t.minBudget)
 	end
 	-- (no look-ahead cap in the tail: the picture is held, so the cap would
 	-- never move and a calm body that cannot sleep would stop the physics
 	-- short of rest for good)
 	playback.advance(pb, budget, s.clock, (not tail) and t.ahead or nil)
+	s.physEnd = s.clock() - s.frameStart
 	-- real time on screen, slow motion around the first hit (the physics is
 	-- ahead, so the hit is known before it is shown), and slower still when
 	-- the physics cannot keep up (playback.pace: a steady ease, so the
@@ -1498,7 +1504,10 @@ local function flightUpdate(s, dt)
 		s.swinging = open < 1 and not s.swingStop
 	end
 	camera.impact(s.impactCam, s.focusX, s.focusY, fl.dx, fl.dy, s.side, orbit, open)
-	if pb.done and s.showTime >= have then landed(s) end
+	if pb.done and s.showTime >= have then
+		landed(s)
+		s.physEnd = nil   -- the landing's work (the ruling, a match's turn) is no flight frame's
+	end
 end
 
 -- The Playdate's arm on the clock before its throw leaves (core/autothrow's
@@ -1541,8 +1550,10 @@ function throw.update(s)
 		s.postEst = s.postEst + (post - s.postEst) * ((post > s.postEst) and up or 0.25)
 		local d = s.drawEnd - s.drawStart
 		s.drawEst = s.drawEst + (d - s.drawEst) * ((d > s.drawEst) and up or 0.25)
+		-- the update's work after the physics: from where it stopped to the draw
+		if s.physEnd then flightpace.after(s.pace, s.drawStart - s.physEnd, up) end
 	end
-	s.drawEnd = nil
+	s.drawEnd, s.physEnd = nil, nil
 	local t = throw.tune
 	if s.mode == "aim" then
 		if s.flipNote > 0 then s.flipNote = s.flipNote - dt end
