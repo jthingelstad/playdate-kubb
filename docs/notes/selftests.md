@@ -218,7 +218,8 @@ Subsystem notes moved out of `AGENTS.md` (2026-11-17). The hard rules are also i
   set `gesture = "clock"` (`throwScenario`): aim-arc, aim-halfrate, clock-letdown,
   clock-throw, crank-flip, crank-flip-mid, crank-nudge, drive-solves (its drive at the
   1.5 m floor, 0.34 degrees, is under the timed throw's earliest release), gauge,
-  gauge-ghost, helicopter, howto, rearm, windup. The rest throw with `input.swingSteps`,
+  gauge-ghost, helicopter, rearm, windup (`howto` throws with the clock because HOW TO
+  THROW switches the scene to it while it runs). The rest throw with `input.swingSteps`,
   the timed swing under the timed gesture.
 - The throw ("The throw" below): `clock-throw` (point and throw, no A or B: the default
   target, stance and arc, wound into the power target and stopped on the release target,
