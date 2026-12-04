@@ -145,7 +145,11 @@ end
 -- The throw as core/swing measures it: a clean full flick from `back` to `stop`, fed to
 -- the swing state `sw` (reset first) at tune.flickDps in equal steps of at most 1/hz s,
 -- then stopped there. Returns "release" with sw.result filled. `add(dt, delta)`, if
--- given, gets each sample as the raw crank change (the recorder's trace).
+-- given, gets each sample as the raw crank change (the recorder's trace). A trace of a
+-- wind under core/swing's startBackDeg (30; the timed throw takes 20 and up) cannot
+-- replay through swing.replay, which never leaves idle under it, and the core is the
+-- engine's: such a trace still carries its back and releaseAngle in its result, and the
+-- scene marks every timed trace gesture = "timed" (docs/notes/throw.md "The timed throw").
 function timedcrank.flick(sw, back, stop, add)
 	local t = timedcrank.tune
 	local sign = swing.tune.forwardSign

@@ -243,7 +243,10 @@ default; `"clock"` keeps the crank as a clock below while the timed throw is tri
   wound arm to where the sweep had reached (`timedcrank.flick`: `flickDps` 1300 in steps
   of at most 1/`hz` s), fed to `core/swing`, so `launch(s, s.swing.result)` is the clock's:
   full flick, smoothness 1, no helicopter from the hand. The trace recorder gets the flick's
-  samples, so a trace replays as thrown.
+  samples and the line says `gesture = "timed"`, so a trace replays as thrown, except a wind
+  of 20 to 29 degrees: `core/swing` does not leave idle under its `startBackDeg` (30), so
+  that trace keeps its `back` and `releaseAngle` in the result but `swing.replay` gives
+  nothing. A replay that wants those belongs in kubb-engine's trace tools.
 - **The bar** (`hud.bar`, in the clock's place): the arm from 12 o'clock forward at the top
   down through home to `maxBack` at the foot, at the right edge (`hud.tune.bar`). The power
   target is striped, the release target solid, both with end marks; the short wind is the
