@@ -17,7 +17,13 @@ stands, the listing assets and the accessibility disclosure).
   Before opening a pull request run `make test` and `make selftest` locally: the Simulator
   cannot run on GitHub.
 - Codex reviews every pull request. Read its inline findings and fix or answer each one
-  before calling the work done.
+  before calling the work done. Jamie's standing approval: merge your own pull request once
+  `validate` is green and Codex is handled.
+- Installing a build on Jamie's Playdate and publishing one (the zip on
+  files.thingelstad.com, the Playdate games site, the Catalog) need his word each time.
+- Where it runs: the cloud environment has the Playdate SDK and runs `make selftest`
+  headless; Jamie's Mac (Otto) has the SDK and the Simulator with a device attached. The
+  workstream's state is `STATE.md` in the private `throwingwood` repo.
 - Other sessions share this checkout. Do side work in a `git worktree`, not by switching
   branches here.
 
@@ -151,9 +157,9 @@ notation, physics, throwing order and tunables are kubb-engine's (its `AGENTS.md
 
 Detail, measurements and history live in `docs/notes/`. Read a file before changing the
 part it covers; section names quoted in code comments are headings or bold items there.
-The core's notes (rules engine, headless games, real games, physics, physics fuzz,
-reference engine) moved to kubb-engine's `docs/notes/`; the files here of those names
-only point there, and the core's tools and tests that older notes cite are the engine's.
+The core's notes (rules engine, real games, physics, physics fuzz and the rest) are
+kubb-engine's `docs/notes/`; the few files here of those names only point there, for the
+vendored core's comments that cite them.
 
 - `docs/notes/throw.md`: the throw scene, HOW TO PLAY, HOW TO THROW, the aim camera,
   the input provider, playback. Before touching `scenes/throw.lua` or the input.
