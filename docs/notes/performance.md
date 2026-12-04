@@ -490,7 +490,7 @@ of about 48); desktop Lua built with 32-bit numbers, with and without flush-to-z
 8,000 chooses over 500 seeds per level and setup with none above 26,000 instructions. So the
 stall did not reproduce and is not a slow choose. Whatever it is, the check now says where:
 each section runs as a coroutine of its own (an error writes `<name>: error ...` and the
-next section starts; one still yielding after `perf.tune.sectionCapS`, 300 s, writes
+next section starts; one still yielding after `perf.tune.sectionCapS` (300 s; 900 s from game 1.7.0 build 26, below), writes
 `<name>: stopped ...`); the computer section writes each line as it is measured, its
 setups first; and `perf-mark.txt` holds the step last begun (the section, matchSetups'
 step, the level, setup and rep of each choose, each decision row's rep), deleted when the
@@ -643,6 +643,31 @@ Kubb Engine 1.12.0 to 1.13.0 (game 1.6.0 build 24 against 1.6.1 build 25, 2026-1
 No file under `core/` changed (only `version.lua`; 1.13's change is in the session
 layer the Playdate does not vendor), so there is nothing to measure: expect the device
 as build 24.
+
+### Engine 1.13.3 and game 1.7.0 build 26 on the device
+
+The autobench, the performance check and the soak in one launch (2026-12-04; files:
+`telemetry/2026-12-04/bench/`), against build 23 (2026-12-02). Build 26 brings the timed
+throw, HOW TO THROW on it, cues in place of cards against the Playdate, and the TV watch
+camera (`core/watch`) on the Playdate's own throws.
+
+| Row (device, ms; median) | build 23 | build 26 |
+|---|---:|---:|
+| new match / save / resume | 107 / 73 / 165 | 157 / 73 / 174 |
+| plan.solve 1 m | 25.2 | 23.9 |
+| aim, replan every frame, 1 m | 30.3 | 30.1 |
+| choose, 8 field kubbs: beginner / club / pro | 56.5 / 59.6 / 55.1 | 62.8 / 65.5 / 60.5 |
+| the Playdate pro's first baton: slowest / flight frames / flight frame mean | 152 / 85 / 55.2 | 158 / 127 / 59.1 |
+| memory after a full collection (KB) | 1843 | 1952 |
+
+The Playdate's own throw is where the watch camera runs: 4 ms more a flight frame. The
+throws section (a person's throws, where the camera does not run) stopped at the 300 s
+section cap with no lines. The Simulator plays all five throws to `done`, so the section
+was not stuck: at five reps after a warm-up it is 30 throws, by their rest times and holds an estimated 250 to 290 s on build 23, so
+the cap sat just over it. `perf.tune.sectionCapS` is 900 from here (as the 2026-12-02 #189
+run). The soak (3 matches, 20.1 min; match 3 Kid): 0 ended by an error, 20 save checks
+good, 29,423 frames, 557 over 100 ms and 106 over 200 ms (0.36%; 2026-11-14's runs 0.39%),
+the slowest 325 ms, every slow frame a flight frame ending in rest as before.
 
 ## Drawing speed
 

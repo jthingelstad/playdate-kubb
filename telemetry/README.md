@@ -156,7 +156,9 @@ check and the soak in one launch. Next to build 23 (2026-12-02): `plan.solve` at
 ms (25.2), the aim view at a kubb 1 m 30.1 ms an update (30.3), save 73 ms (73), resume 174
 (165), new match 157 (107), memory after a full collection 1952 KB (1843). The throws
 section stopped at the 300 s section cap, as on #189's build on 2026-12-02, so there are
-no throw lines. The soak: 3 matches, 0 ended by an error, 20 save checks good, 29423
+no throw lines (the section was not stuck: the Simulator plays them all; the cap is 900 s from
+this change). The Playdate pro's first baton, where the TV watch camera runs: flight frame
+mean 59.1 ms (55.2), 127 frames (85). The soak: 3 matches, 0 ended by an error, 20 save checks good, 29423
 frames, 557 over 100 ms and 106 over 200 ms, the slowest 325 ms (a flight frame, the
 update 278 ms of it); memory after collection 1952 to 2174 KB.
 

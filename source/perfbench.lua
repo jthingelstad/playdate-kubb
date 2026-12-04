@@ -889,7 +889,7 @@ local sections = {
 	{ "aim", aimLines }, { "aim d-pad", dpadLines }, { "drive", driveLines }, { "throws", throwLines },
 }
 perf.sections = sections
-perf.tune.sectionCapS = 300
+perf.tune.sectionCapS = 900   -- the throws section (30 throws) is near 300 s on the device: it cut off build 26 and #189
 
 local function header()
 	local t = playdate.getTime()
