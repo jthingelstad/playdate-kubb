@@ -1,12 +1,23 @@
-# Kubb: Throwing Wood. Full SDK paths; PLAYDATE_SDK_PATH is not needed.
+# Kubb: Throwing Wood. Full SDK paths; PLAYDATE_SDK_PATH is not needed on a Mac.
+# On Linux (the cloud environment) the SDK is $(PLAYDATE_SDK_PATH), else /opt/playdate-sdk,
+# Lua and Node come from PATH, and the Simulator runs headless under xvfb-run.
 
+ifeq ($(shell uname -s),Linux)
+SDK      := $(or $(PLAYDATE_SDK_PATH),/opt/playdate-sdk)
+SIM      := $(SDK)/bin/PlaydateSimulator
+SIMRUN   := xvfb-run -a
+LUA      := lua5.4
+NODE     := node
+else
 SDK      := $(HOME)/Developer/PlaydateSDK
-PDC      := $(SDK)/bin/pdc
 SIM      := $(SDK)/bin/Playdate Simulator.app/Contents/MacOS/Playdate Simulator
-GAMEDATA := $(SDK)/Disk/Data/com.throwingwood.playdate
-SIMDATA  := $(GAMEDATA)/selftest
+SIMRUN   := /usr/bin/sandbox-exec -f "$(CURDIR)/tools/selftest.sb"
 LUA      := /opt/homebrew/opt/lua@5.4/bin/lua5.4
 NODE     := /opt/homebrew/bin/node
+endif
+PDC      := $(SDK)/bin/pdc
+GAMEDATA := $(SDK)/Disk/Data/com.throwingwood.playdate
+SIMDATA  := $(GAMEDATA)/selftest
 # pk-kubb-score: the sibling checkout, else its home in the throwingwood folder (for worktrees elsewhere).
 PKSCORE  := $(or $(PK_KUBB_SCORE),$(firstword $(wildcard $(CURDIR)/../pk-kubb-score) $(HOME)/Projects/throwingwood/pk-kubb-score))
 
@@ -66,7 +77,7 @@ selftest: build
 	@fail=0; for s in $(SCENARIOS); do \
 	  rm -f "$(SIMDATA)/$$s.done"; \
 	  start=$$(date +%s); \
-	  timeout -k 5 $(SIM_TIMEOUT) /usr/bin/sandbox-exec -f "$(CURDIR)/tools/selftest.sb" "$(SIM)" "$(CURDIR)/$(PDX)" selftest=$$s out="$(OUT)" > "$(OUT)/$$s.log" 2>&1; \
+	  timeout -k 5 $(SIM_TIMEOUT) $(SIMRUN) "$(SIM)" "$(CURDIR)/$(PDX)" selftest=$$s out="$(OUT)" > "$(OUT)/$$s.log" 2>&1; \
 	  rc=$$?; secs=$$(( $$(date +%s) - start )); \
 	  if [ $$rc -eq 124 ] || [ $$rc -eq 137 ]; then \
 	    if grep -q '^DONE' "$(SIMDATA)/$$s.done" 2>/dev/null; then echo "selftest $$s: the Simulator hung after DONE (exit $$rc); counted by its marker"; \
@@ -82,7 +93,7 @@ selftest: build
 	    for f in "$$s-$$i.png:400x240" "$$s-$$i@2x.png:800x480"; do \
 	      png=$${f%%:*}; want=$${f##*:}; \
 	      if [ ! -f "$(OUT)/$$png" ]; then echo "selftest $$s: missing $$png"; fail=1; continue; fi; \
-	      got=$$(sips -g pixelWidth -g pixelHeight "$(OUT)/$$png" | awk '/pixelWidth/{w=$$2} /pixelHeight/{h=$$2} END{print w "x" h}'); \
+	      got=$$("$(NODE)" tools/pngsize.mjs "$(OUT)/$$png"); \
 	      if [ "$$got" != "$$want" ]; then echo "selftest $$s: $$png is $$got, want $$want"; fail=1; else echo "  $$png $$got"; fi; \
 	    done; \
 	  done; \
