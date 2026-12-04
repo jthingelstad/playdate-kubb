@@ -1018,6 +1018,14 @@ local function aimInput(s, dt)
 		if ph == "swinging" or (ph == "winding" and timed.tune.start == "button"
 			and s.timed.back >= timed.tune.minBack) then
 			s.planHeld, s.arcHeld, s.sideHeld, s.markerHeld = false, nil, nil, 0
+			-- the aim as it was left: a circle still moving is let go, and a solve skipped
+			-- while it moved (the half rate, a kept drive) is made now, so the bar shows the
+			-- targets the throw is judged against
+			if s.markerMoving then
+				s.markerMoving = false
+				settleMarker(s, false)
+			end
+			if s.planDirty or s.planSkipped or s.planStale or s.planLevel ~= planKey(s) then replan(s) end
 			return timedInput(s, delta, arm, dt, releasePressed(p))
 		end
 	end
