@@ -1372,6 +1372,7 @@ local function writeTrace(s, l)
 	local T = s.traceOut
 	for k in pairs(T) do T[k] = nil end
 	for k, v in pairs(s.swing.result) do T[k] = v end   -- what the swing measured
+	T.gesture = s.gesture   -- "timed": a synthesized flick (device/timedcrank.flick)
 	local y0, sol = s.lineY, s.sol
 	local lv = throw.levelFor(s)
 	T.level = type(lv) == "string" and lv or nil

@@ -140,6 +140,13 @@ test("timedcrank: the recorded flick replays as thrown (core/swing.replay)", fun
 	expect.near(r.flickDps, 1300, 1e-6)
 end)
 
+test("timedcrank: a wind under core/swing's start (20 to 29) throws live but cannot replay", function()
+	local sw, samples = swing.new(), {}
+	expect.eq(timed.flick(sw, 25, 60, function(dt, d) samples[#samples + 1] = dt; samples[#samples + 1] = d end), "release")
+	expect.near(sw.result.back, 25, 1e-9, "the live throw")
+	expect.eq(swing.replay(samples), nil, "swing.replay never leaves idle under startBackDeg (the trace says gesture timed)")
+end)
+
 test("timedcrank: a flick to 12 o'clock is core/swing's sky ball", function()
 	local sw = swing.new()
 	expect.eq(timed.flick(sw, 90, 180), "release")
