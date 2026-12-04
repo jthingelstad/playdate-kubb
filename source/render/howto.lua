@@ -36,15 +36,15 @@ rhowto.tune = {
 rhowto.flipLine = "CRANK FEELS BACKWARD? MENU, PITCH: CRANK FLIPS IT."
 -- The drive (engine 0.16): the Playdate's own third line under the plan step's two
 -- once it is done (core/howto is the engine's), naming the part of ARC under the
--- knee as the web does.
-rhowto.driveLine = "UNDER HALF PAST 5 IS THE DRIVE: LOW AND HARD."
+-- knee (the ARC chip says DRIVE there). It said "under half past 5" on the clock.
+rhowto.driveLine = "THE LOWEST ARCS ARE THE DRIVE: LOW AND HARD."
 
 local img, imgH, imgRev = nil, nil, nil
 
 local function render(h)
 	local t = rhowto.tune
 	local title, a, b, c, foot = howto.lines(h)
-	if not c and h.phase == "do" and howto.STEPS[h.step].id == "clock" then c = rhowto.flipLine end
+	if not c and h.phase == "do" and howto.STEPS[h.step].id == "wind" then c = rhowto.flipLine end
 	if not c and h.phase == "after" and howto.STEPS[h.step].id == "plan" then c = rhowto.driveLine end
 	local big, label = ui.display(16), ui.label()
 	gfx.setColor(gfx.kColorBlack)

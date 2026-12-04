@@ -126,6 +126,23 @@ this throw: "HOW TO THROW" below).
   baton thrown long leaves it at the bottom. `render.world.setTurned` turns the ground
   and the light; the HUD's minimap (`hs.turned`, in its layer key) and the wind arrow turn
   too. Pass and play never sets it.
+- **The watch camera** (game 1.7.0, Kubb Engine 1.13.3's `core/watch`, the web's and the
+  iPhone's TV camera; Jamie 2026-12-04: "TV is great!"): while the Playdate's throw flies
+  and rests, `throw.tune.watchCam` (`"tv"`; `"near"`, `"side"`, `"target"`; nil keeps the
+  end camera) replaces the end camera. `tv` is the director: a shot list a throw (near, a
+  step in from the player's end on a 40 degree lens; side, a broadcast camera on the
+  sideline; target, low behind the strike looking back at the thrower), cut once 0.22 s
+  before the strike so the slow motion plays on the second angle. The web samples a whole
+  recording first; here the physics runs ahead of the picture, so `watchFrame` grows the
+  track as frames are recorded (the projectile in the player's view frame, one sample a
+  recorded frame), the landing is the flight's stage 1 prediction until the physics knows
+  the first contact, and the shot list is picked at the launch from whether the Playdate
+  aimed at a piece (`s.cpuTarget`). The camera is made in the view frame and turned into the
+  thrower's (`turnCam`, as the end camera). The box is the screen under the rail
+  (`throw.tune.watchBox`). Off under Reduce Flashing (the web: Reduce Motion) and for a
+  skipped throw. It makes one small table a frame (core/watch's goal). Not yet timed on the
+  device: closer lenses draw larger pieces, so the 40 ms frame needs measuring there.
+  Self-test `watch-cam`.
 - **Speed** (game 1.1.0, `s.speed` 1, 2 or 4, `s.watching` only): the Playdate's swing on
   the clock, the flight and the rest hold run on `dt * s.speed`. The flight is computed
   ahead, so the throw is the same at every speed. `s.watchBar` draws the SPEED / SKIP plaque
@@ -256,9 +273,8 @@ default; `"clock"` keeps the crank as a clock below while the timed throw is tri
 - **Self-tests**: `input.swingSteps` gives a timed swing under the timed gesture
   (`input.timedSteps`: a press of A starts it, the release's frame time cut so the release is judged exactly where
   asked); a scenario about the clock itself sets `s.gesture = "clock"`.
-- **Not yet**: HOW TO THROW's words are the clock's and live in the core (`core/howto`), so
-  they change in kubb-engine. Until then HOW TO THROW throws with the clock
-  (`throw.showHowTo` switches the scene's gesture; `throw.stopHowTo` puts it back).
+- **HOW TO THROW** walks the timed throw since Kubb Engine 1.13.3 ("HOW TO THROW" below);
+  until then it threw with the clock.
 
 ## The drive
 
@@ -350,8 +366,8 @@ only and plans in `scenes/throw.lua`, so it does the ARC control itself:
   (black with a white slit: it reads on the bare ring and on a target's rim), part of the
   cached face (`hud.tune.clock.kneeDeg`). The chip is a plate keyed on the rounded angle
   and DRIVE; the hint on its text.
-- **HOW TO THROW**: the plan step's after lines get the Playdate's third, `UNDER HALF PAST
-  5 IS THE DRIVE: LOW AND HARD.` (`render.howto.driveLine`; the engine's `howto.STEPS` are
+- **HOW TO THROW**: the plan step's after lines get the Playdate's third, `THE LOWEST ARCS
+  ARE THE DRIVE: LOW AND HARD.` (it said `UNDER HALF PAST 5` on the clock) (`render.howto.driveLine`; the engine's `howto.STEPS` are
   vendored).
 - **Drawing it**: the aim arc was already the plain parabola from the hand to the face
   (`arcLaunch`: `vz = (z1 - h + g T^2 / 2) / T`), so a drive's leaves the hand going down
@@ -453,34 +469,32 @@ self-test draws every card. `scenes/howtoplay.lua` keeps each card's image once 
 
 ## HOW TO THROW
 
-The walkthrough of the clock throw (Jamie, 2026-11-14, of the first one: "an interactive
+The walkthrough of the timed throw (Jamie, 2026-11-14, of the first one: "an interactive
 thing that walks the player through the different steps and meaning of the crank for the
-throw"; written again for the clock throw 2026-11-15). It runs over the practice pitch,
-so every step is the real thing: the real crank and dial, the real circle, walk and plan,
-and real throws at the far base kubbs (recorded like any practice throw). Pure part
-`core/howto.lua` (`tw.howto`, `test_howto.lua`); panel `render/howto.lua`; glue in
-`scenes/throw.lua` (`throw.showHowTo`, `throw.stopHowTo`, `throw.howtoFrame`).
+throw"; written for the clock throw 2026-11-15, and for the timed throw in 1.13.3). It runs
+over the practice pitch, so every step is the real thing: the real crank and bar, the real
+circle, walk and plan, and real throws at the far base kubbs (recorded like any practice
+throw). Pure part `core/howto.lua` (`tw.howto`, `test_howto.lua`); panel `render/howto.lua`;
+glue in `scenes/throw.lua` (`throw.showHowTo`, `throw.stopHowTo`, `throw.howtoFrame`).
 
-- **Steps** (`howto.STEPS`, DESIGN 4's order): 1 the crank is your arm (turn it down to 6
-  o'clock, not docked: within `howto.tune.bottomDeg`); 2 point and throw (any throw); 3 how
-  far back is how far (a throw with the power ON, or `tries` throws); 4 where you stop is
-  the arc (the release ON, or `tries`); 5 the d-pad moves the circle (`circleMove` m from
-  where it was when the step began); 6 hold A to walk (`walkMove` m); 7 hold B to plan (the
-  arc moved and a tilt or spin set); 8 that is the throw. Step 1's "do" lines have a third,
-  the Playdate's own (`render.howto.flipLine`, drawn by the panel, not in the engine's
-  `howto.STEPS`): `CRANK FEELS BACKWARD? MENU, PITCH: CRANK FLIPS IT.` (2026-11-19, "Crank
-  direction" above). Each step says what to do; once it
-  is done it says what it meant (after a throw, that throw's verdicts first: `THAT ONE: ON
+- **Steps** (`howto.STEPS`, DESIGN 4's order): 1 the crank is your arm (wind it back
+  `howto.tune.windDeg`, 30 degrees, or more); 2 wind, press, press (any throw); 3 how far
+  back is how far (a throw with the power ON, or `tries` throws); 4 when you press is the
+  arc (the release ON, or `tries`); 5 the d-pad moves the circle (`circleMove` m from where
+  it was when the step began); 6 hold A to walk (`walkMove` m); 7 hold B to plan (the arc
+  moved and a tilt or spin set); 8 that is the throw. Each step says what to do; once it is
+  done it says what it meant (after a throw, that throw's verdicts first: `THAT ONE: ON
   HIGH STEADY`) and A goes on. A quick tap of B (let go within `throw.tune.howtoTap`, 0.3
-  s, no d-pad while it was down) skips a step; the last step ends on A or a tap.
+  s, no d-pad while it was down, and not a press the throw took to start or release a
+  swing) skips a step; the last step ends on A or a tap.
 - **The panel** (`render.howto.tune`): a black band under the rail (y 14, 64 px: it ends
   above the far base kubbs of the first-person aim), the title in the display font and
   the footer (`TAP B: SKIP`, `A: NEXT`, `A: PLAY`) on its first row, up to three lines in
   the label font; only the title strip while B holds the camera out over the shoulder
   (the plan view's target half starts at y 24). Shown while aiming only (a throw in the
   air is the throw's). One image, redrawn only when `h.rev` changes.
-- **The scene** sees the walkthrough's world once a frame (`s.howtoObs`, reused): the crank
-  arm, docked, a throw come back to aiming (`s.throws` against `s.howtoThrows`) with its
+- **The scene** sees the walkthrough's world once a frame (`s.howtoObs`, reused): how far
+  the arm is wound (`back`, while the timed throw winds), a throw come back to aiming (`s.throws` against `s.howtoThrows`) with its
   verdicts (`s.vPower`, `s.vRelease`, `s.vSteady`), the circle, the stance, the planned
   release, tilt and spin, A pressed and B's tap. `throw.showHowTo` turns a drilling pitch
   back to batons and starts the plan fresh.
@@ -491,7 +505,8 @@ and real throws at the far base kubbs (recorded like any practice throw). Pure p
   as `{ seen = 2 }` when it ends (finished, skipped through or stopped; not in self-tests;
   0.2.0's walkthrough wrote `seen = true`, so a player who saw that one sees this one).
 - Self-test `howto` (above): every step with scripted input fed as the step comes up (the
-  throws on the plan's clean swing as it then is, ON ON STEADY), the plan step with B held
+  crank wound back 60 degrees and eased off again before A; the throws on the plan's clean
+  wind and press as it then is, ON ON STEADY), the plan step with B held
   and the camera out, A on the last step, then a second run skipped through with eight
   taps of B; it also checks every line fits the panel in the label font.
 

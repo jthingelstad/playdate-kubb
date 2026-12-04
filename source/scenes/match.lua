@@ -353,6 +353,18 @@ local function handoffCard(m, setup)
 	return c
 end
 
+-- The cue for the player's turn against the Playdate (throw.setCue), in place of the
+-- hand-off card (Jamie, 2026-12-04: "too many of these confirmation style things you
+-- have to click on"). Pass and play keeps its cards: the Playdate changes hands there, and
+-- the hand-off card's B is how another player takes the turn.
+scene.cueWords = { kubbs = "YOUR TURN: %d KUBBS IN", batons = "YOUR TURN: %d BATONS", baton = "YOUR TURN: 1 BATON" }
+function scene.cueFor(setup)
+	local W = scene.cueWords
+	if setup.kind == "toss" then return string.format(W.kubbs, setup.of or 0) end
+	local n = (setup.of or 6) - (setup.n or 1) + 1
+	return n == 1 and W.baton or string.format(W.batons, n)
+end
+
 -- Set the next throw up (or end the match).
 local function nextThrow(s)
 	local m = s.m
@@ -441,8 +453,10 @@ local function nextThrow(s)
 		-- a new turn: the other team takes the Playdate
 		s.side = setup.side
 		s.result = nil
-		-- (no card before the Playdate's own turn)
-		s.phase = (s.opts.skipHandoff or setup.side == s.cpu) and "play" or "handoff"
+		-- (no card before the Playdate's own turn; against the Playdate none before the
+		-- player's either, Jamie 2026-12-04: a cue says whose turn it is, scene.cueFor)
+		s.phase = (s.opts.skipHandoff or s.cpu ~= nil) and "play" or "handoff"
+		if s.cpu and setup.side ~= s.cpu and not s.opts.skipHandoff then throw.setCue(s.ts, scene.cueFor(setup)) end
 		if s.phase == "handoff" then
 			s.handoff = handoffCard(m, setup)
 			s.card = nil
@@ -498,6 +512,8 @@ scene.togoWords = {
 	king = "%s FELLED THE KING",
 	tie = "TIE: THROW AGAIN",
 	bothKing = "BOTH KINGS DOWN: THROW AGAIN",
+	cue = "THROW TO GO: NEAREST THE KING",   -- (against the Playdate: cues, not cards)
+	again = "THROW TO GO AGAIN",
 }
 
 -- The next baton to go, or the verdict once both are in.
@@ -552,9 +568,13 @@ togoNext = function(s)
 	ts.watching = cpu
 	s.cpuWait, s.cpuAim = 0, nil
 	s.setup = nil
-	-- a card before each person's baton (PASS + PLAY: the Playdate changes hands)
+	-- a card before each person's baton (PASS + PLAY: the Playdate changes hands); against
+	-- the Playdate a cue instead (scene.cueFor's reason)
 	if cpu or s.opts.skipHandoff then
 		tg.mode = "throw"
+	elseif s.cpu then
+		tg.mode = "throw"
+		throw.setCue(ts, tg.round > 1 and scene.togoWords.again or scene.togoWords.cue)
 	else
 		tg.mode = "card"
 		tg.card = { round = tg.round, pass = s.cpu == nil and (tg.i > 1 or tg.round > 1),
@@ -582,10 +602,12 @@ local function togoUpdate(s)
 	end
 	if tg.mode == "verdict" then
 		p:advance()
-		if not (p:pressed("a") or s.opts.skipHandoff) then return false end
+		-- against the Playdate no card to press: the verdict is the first turn's cue
+		if not (p:pressed("a") or s.opts.skipHandoff or s.cpu) then return false end
 		s.card = nil
 		if tg.v.how == "again" then
 			togoBegin(s, tg.round + 1)
+			if s.cpu then throw.setCue(ts, tg.card.head) end
 			return false
 		end
 		cmatch.setFirst(s.m, tg.v.first, tg.how)
@@ -809,8 +831,11 @@ function scene.update(s)
 	if s.phase == "togo" then
 		-- the throw to go: decided, the match starts with the side it gave
 		if togoUpdate(s) then
+			local verdict = s.cpu and s.result or nil
 			persist(s)
 			nextThrow(s)
+			-- against the Playdate the verdict is the first turn's cue (no card to press)
+			if verdict then throw.setCue(s.ts, verdict) end
 		end
 		return
 	end

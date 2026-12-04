@@ -1,13 +1,14 @@
 -- Scenario "howto": HOW TO THROW (core/howto) over the practice pitch, every
--- step done with scripted input: the crank down to 6, three real throws on
--- the plan's clean swing (point and throw, power, arc), the d-pad moving the
+-- step done with scripted input: the crank wound back (then eased off, so A
+-- goes on rather than starting a swing), three real timed throws on the plan's
+-- clean wind and press (wind-press-press, power, the press), the d-pad moving the
 -- circle, A walking, B moving the arc and tilting, then A to finish. Then it is
 -- started again and eight taps of B skip through it. The inputs for each step
 -- are fed as the step comes up (the throws are built from the plan as it is
 -- then: the first throw knocks b3 down and the circle moves on).
 -- Frames (one per step, and what each throw step said after its throw):
---   01 the crank   02 the crank done   03 point and throw   04 its verdicts
---   05 power       06 power done       07 the arc           08 arc done
+--   01 the crank   02 the crank done   03 wind, press, press 04 its verdicts
+--   05 power       06 power done       07 the press         08 press done
 --   09 the d-pad   10 d-pad done       11 walk              12 walk done
 --   13 plan (B held, the camera out)   14 plan done         15 the last step
 --   16 the pitch once A has ended it (no panel)
@@ -36,7 +37,7 @@ local B = function(btn) return { hold = { "b" }, press = { btn } } end
 local seen = {}
 
 st.scenarios.howto = st.throwScenario {
-	startPos = 120,     -- the crank at 4 o'clock: step 1 asks for 6
+	startPos = 180,     -- (the crank's place is nothing to the timed throw: only its turns)
 	setup = function(s) throw.showHowTo(s) end,
 	script = { { n = 2 } },
 	maxFrames = 5000,
@@ -44,12 +45,14 @@ st.scenarios.howto = st.throwScenario {
 		-- 1 the crank
 		function(s, f)
 			if f < 3 or not at(s, 1, "do") then return false end
-			feed(s, { { crank = 3, n = 20 }, { n = 3 } })
+			-- 60 degrees back: past howto.tune.windDeg
+			feed(s, { { crank = -tw.swing.tune.forwardSign * 3, n = 20 }, { n = 3 } })
 			return true
 		end,
 		function(s)
 			if not at(s, 1, "after") then return false end
-			feed(s, { { press = { "a" } }, { n = 3 } })
+			-- eased off first: A with the arm wound would start a swing
+			feed(s, { { crank = tw.swing.tune.forwardSign * 3, n = 20 }, { n = 2 }, { press = { "a" } }, { n = 3 } })
 			return true
 		end,
 		-- 2 point and throw

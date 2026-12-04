@@ -147,8 +147,8 @@ test("savetag: the same save on this engine resumes; another line does not", fun
 	local line = savetag.line(tw.engine.version)
 	d.engine = line .. ".9"
 	expect.eq(savetag.launch(d), "resume", "a later patch")
-	-- 1.12.0 shares this build's core (savetag.sameCore), but only that exact version
-	for _, v in ipairs { "1.12.1", "1.12.9", "1.11.0", "1.11.9", "1.10.0", "1.8.0", "0.18.0", "2.13.0", "", "1.13", 1.13, "1.12", 1.12 } do
+	-- (1.12.0 shared the core until game 1.7.0's engine 1.13.3 changed it)
+	for _, v in ipairs { "1.12.0", "1.12.1", "1.12.9", "1.11.0", "1.11.9", "1.10.0", "1.8.0", "0.18.0", "2.13.0", "", "1.13", 1.13, "1.12", 1.12 } do
 		d.engine = v
 		expect.eq(savetag.launch(d), "aside", tostring(v))
 	end
@@ -164,7 +164,6 @@ end
 test("savetag: every engine in sameCore has this build's core, file for file", function()
 	local mine = readJSON("engine-core.json")
 	expect.eq(mine.version, tw.engine.version, "engine-core.json names this build's engine")
-	expect.truthy(#savetag.sameCore > 0, "the list is checked")
 	for _, v in ipairs(savetag.sameCore) do
 		expect.truthy(savetag.line(v) ~= savetag.line(tw.engine.version), v .. " is another line")
 		local theirs = readJSON("tests/fixtures/engine-core/" .. v .. ".json")
@@ -186,17 +185,15 @@ test("savetag: every engine in sameCore has this build's core, file for file", f
 	end
 end)
 
-test("savetag: build 24's save (core 1.12.0, the same core) resumes on this build", function()
+test("savetag: build 24's save (core 1.12.0) is set aside since engine 1.13.3", function()
 	-- build 24 wrote build 23's save shape (core/save is unchanged since 1.11) tagged
-	-- "1.12.0": build 23's real save with that tag
+	-- "1.12.0": build 23's real save with that tag. Engine 1.13.3 changed core/howto and
+	-- added core/watch, so 1.12.0's core is no longer this build's (savetag.sameCore)
 	local d = fixture(BUILD23)
 	d.engine = "1.12.0"
-	expect.eq(savetag.fits(d), true, "fits")
-	expect.eq(savetag.launch(d), "resume")
-	expect.truthy(save.unpack(d), "core/save unpacks it")
-	-- a later 1.12 patch is not proven to share the core
-	d.engine = "1.12.1"
-	expect.eq(savetag.launch(d), "aside", "1.12.1")
+	expect.eq(savetag.fits(d), false, "fits")
+	expect.eq(savetag.launch(d), "aside")
+	expect.truthy(save.unpack(d), "core/save still unpacks it")
 end)
 
 test("savetag: a finished match cut short is finished, whatever engine; other saves", function()

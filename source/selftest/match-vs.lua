@@ -1,9 +1,9 @@
 -- Scenario "match-vs": VS PLAYDATE to a winner. The player's throws come from
 -- core/autothrow (seed 5), the Playdate's through its own path (the think
 -- delay, then autothrow with cpuScatter); every throw is shown at rest at
--- once, and the Playdate raises and places punishment kubbs itself. The
--- hand-off card must never come before the Playdate's turn; before the
--- player's it is passed with A. The Playdate throws at its match option
+-- once, and the Playdate raises and places punishment kubbs itself. No hand-off
+-- card comes before either side's turn (Jamie, 2026-12-04: a cue says it is the
+-- player's turn instead, scene.cueFor). The Playdate throws at its match option
 -- level (COMPUTER: pro) while the System Menu's, the person's, is beginner,
 -- and the game file's [Throw Levels] names it. Its game file is gated
 -- (file=...).
@@ -23,10 +23,7 @@ st.scenarios["match-vs"] = st.matchScenario {
 	step = function(ms, ctx, h)
 		tw.scenes.throw.level = "beginner" -- the System Menu's: the person's level, not the computer's
 		local s, ts = ms.setup, ms.ts
-		if ms.phase == "handoff" then
-			if s and s.side == "B" then error("a hand-off card before the Playdate's turn") end
-			if h.idle() then h.pressA() end
-		end
+		if ms.phase == "handoff" then error("a hand-off card against the Playdate") end
 		if ms.cpuAim and not cpuAt(ms.cpuAim.plan.level, "pro") then
 			error("the computer ignored its match option level")
 		end

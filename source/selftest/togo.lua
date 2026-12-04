@@ -1,14 +1,14 @@
 -- Scenario "togo" (1.1.0): the throw to go (scenes/match phase "togo", core/togo).
 -- Part 1, VS PLAYDATE (the player's baton from seed 5, the Playdate's from cpuSeed 7,
--- each shown at rest at once): the card before the player's baton, A, the player's
--- baton, then the Playdate's from the player's end, the verdict card, A, and turn 1
--- starts with the side it gave (match.setFirst); the match resigns at turn 2 and its
+-- each shown at rest at once): no cards (Jamie, 2026-12-04): a cue for the player's
+-- baton, then the Playdate's from the player's end, the verdict, and turn 1 starts at
+-- once with the side it gave and the verdict as its cue (match.setFirst); the match resigns at turn 2 and its
 -- game file says how the first thrower was decided ([Engine:first], gated: file=...).
 -- Part 2, PASS + PLAY: both batons, a tie forced on the verdict (equal millimetres):
 -- "TIE: THROW AGAIN", A, and round 2's card passes the Playdate.
 -- Part 3, a save during the throw to go (the self-test key): marked `togo`, and a
 -- resume from it throws to go again from round 1; THROW TO GO off saves `togoOff`.
--- Frames: 1 the card before the player's baton, 2 the Playdate's baton to go aimed,
+-- Frames: 1 the player's baton to go, thrown (no card before it), 2 the Playdate's baton to go aimed,
 -- 3 the verdict, 4 the tie, 5 round 2's card.
 import "core/tw"
 import "input"
@@ -39,9 +39,11 @@ tw.selftest.scenarios.togo = {
 			ctx.r = new { vs = "B", seed = 5, cpuSeed = 7, instant = true, cpuThink = 0.12, togo = true, maxTurns = 1,
 				computer = "club" }
 			local ms = ctx.r.ms
-			if ms.phase ~= "togo" or ms.tg.mode ~= "card" or ms.tg.side ~= "A" then
-				error("VS PLAYDATE: no card before the player's baton to go")
+			-- against the Playdate no card to press (Jamie, 2026-12-04): a cue
+			if ms.phase ~= "togo" or ms.tg.mode ~= "throw" or ms.tg.side ~= "A" then
+				error("VS PLAYDATE: the player's baton to go is not up at once")
 			end
+			if ms.ts.cueText ~= scene.togoWords.cue then error("VS PLAYDATE: no cue for the baton to go") end
 			-- the circle starts short of the king and may go nearer than the drill area's
 			-- 3.5 m (the throw's own markerNear, 2 m; Codex on #169)
 			local ts, king = ms.ts, tw.pitch.king
@@ -60,10 +62,9 @@ tw.selftest.scenarios.togo = {
 		scene.draw(ms)
 		if ctx.part == 1 then
 			local tg = ms.tg
-			if tg and tg.mode == "card" and not ctx.got.card then
-				ctx.got.card = true
-				ctx:capture()
-			end
+			-- (the seeded baton goes on the first update, so the first frame shows it thrown)
+			if f == 1 then ctx.got.card = true; ctx:capture() end
+			if tg and tg.mode == "card" then error("VS PLAYDATE: a card in the throw to go") end
 			if ((tg and tg.mode ~= "throw") or ms.phase == "handoff" or ms.phase == "pass") and r.p:finished() then feedA(r) end
 			if tg and tg.mode == "throw" and tg.side == "B" then
 				if not ms.ts.turned then error("the Playdate's baton to go was not seen from the player's end") end
@@ -84,9 +85,10 @@ tw.selftest.scenarios.togo = {
 				local g = ms.m.game
 				if not g.firstBy then error("no firstBy after the throw to go") end
 				if g.attacker ~= ctx.first then error("turn 1 is " .. g.attacker .. "'s, the verdict said " .. ctx.first) end
+				if ms.ts.cueText ~= ctx.text then error("turn 1's cue is not the verdict: " .. tostring(ms.ts.cueText)) end
 			end
 			if ms.phase == "over" then
-				if not (ctx.got.card and ctx.got.aim and ctx.got.verdict) then error("part 1 frames missing") end
+				if not (ctx.got.card and ctx.got.aim and ctx.got.verdict) then error("part 1 frames missing: " .. tostring(ctx.got.card) .. tostring(ctx.got.aim) .. tostring(ctx.got.verdict)) end
 				if not ms.file then error("no game file: " .. tostring(ms.fileError)) end
 				local fh = playdate.file.open(ms.file)
 				local text = fh and fh:read(8192) or ""

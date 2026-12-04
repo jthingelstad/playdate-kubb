@@ -30,8 +30,8 @@ scene at a time and rebuilds the System Menu for it (the scene's own item; until
   throws it, from `core/order`); `match.resolve(m, res, illegal)` applies a
   finished throw (as that player) and sets `m.text` (the result line); `match.resign` (the
   next thrower's `G`), `match.file`. `m.order` is the throwing order; the save keeps it.
-- `scenes/match.lua`: phases handoff (the full-screen hand-off card before each team's turn,
-  A to play), settle (below), play (the throw scene set up by `throw.prepare`: pieces, lines, projectile,
+- `scenes/match.lua`: phases handoff (the full-screen hand-off card before each team's turn
+  in pass and play, A to play; against the Playdate none, a cue instead: "Cues, not cards"), settle (below), play (the throw scene set up by `throw.prepare`: pieces, lines, projectile,
   targets; `s.auto = false` stops it in mode `done` after the rest hold) and over (the
   winner card; the game file was written to `games/` in the Data folder, DESIGN 7; A is a
   rematch, B the title). The
@@ -256,9 +256,10 @@ scene at a time and rebuilds the System Menu for it (the scene's own item; until
   moved to "match-old" (replacing an older one; deleted if the move fails) with its
   `match-raise` side file, and the title offers no resume (`savedLine` also asks
   `savetag.fits`). The game always starts. One exception (game 1.6.1): an engine whose
-  vendored core is byte for byte this build's is listed in `savetag.sameCore` (today
-  1.12.0, build 24's: Kubb Engine 1.13.0 changed nothing under `core/`), and its save
-  resumes, since the match would play exactly as on the build that wrote it.
+  vendored core is byte for byte this build's is listed in `savetag.sameCore` (1.12.0, build
+  24's, from game 1.6.1, when Kubb Engine 1.13.0 changed nothing under `core/`, until
+  game 1.7.0, whose 1.13.3 changed `core/howto` and added `core/watch`; empty today), and
+  its save resumes, since the match would play exactly as on the build that wrote it.
   `test_savetag.lua` holds each entry to that engine's own `engine-core.json`, kept in
   `tests/fixtures/engine-core/`: every `core/` file and its sha256 must match this
   build's, so the next sync that changes the core fails until the entry goes. A finished match whose commit was cut short is
@@ -270,7 +271,7 @@ scene at a time and rebuilds the System Menu for it (the scene's own item; until
   VS PLAYDATE on sand, turn 4, untagged) and build 23's
   (`match-engine-1.11.0-build-23.json`, VS PLAYDATE on grass, turn 3, tagged "1.11.0");
   self-test `old-save` runs the launch on its own key (an untagged save and a "1.11.0" one
-  set aside, this engine's and a "1.12.0" one kept).
+  set aside, this engine's kept, and one for each `sameCore` engine).
   B RESUME opens the save through `savedmatch.open` (game 1.5.0): a save core/save still
   unpacks but the match scene cannot open (a field of the wrong type, a piece list gone)
   is set aside the same way and the title opens, where before the error stopped the game
@@ -390,7 +391,8 @@ scene at a time and rebuilds the System Menu for it (the scene's own item; until
   to where it stops, `cpuSwingTime`) and the throw leaves as it made it, mistakes
   included; its kubbs are drilled ("The throw"). It raises
   and places punishment kubbs with the engine's policies (no settle screen); the player
-  settles by hand. No hand-off card before the Playdate's turn. The System Menu resign is
+  settles by hand. No hand-off card before either side's turn (game 1.7.0: "Cues, not
+  cards"). The System Menu resign is
   always the player's and waits for the player's turn. It throws at the match option
   COMPUTER, on its lineup entry (see "Match options"). Its batons leave the hand of their
   own plan (`fire` with `a.plan`'s `handZ`, `handFwd`, `handTip`), not through
@@ -426,8 +428,8 @@ scene at a time and rebuilds the System Menu for it (the scene's own item; until
   on the line for kubbs too (`forwardLimit`), the flag says `KID LINE  2.0 M`
   (`hud.kidLineText`), the line is drawn thin and solid on the pitch (`render.world.kidY`,
   1 px, in the frame and layer keys) and as a solid row on the minimap, a person's throw is
-  on the Kid meter (docs/notes/throw.md "The Kid meter"), and the hand-off card says KID
-  RULES. The result flag's words are the Kid rulings' (`hud.short`): KING STOOD BACK UP
+  on the Kid meter (docs/notes/throw.md "The Kid meter"), and in pass and play the hand-off
+  card says KID RULES. The result flag's words are the Kid rulings' (`hud.short`): KING STOOD BACK UP
   (a kubb thrown in, or a baton that took nothing else), `2 DOWN: KING BACK UP`, OUT TWICE:
   STOOD UP FAIR; never GAME OVER or PUNISHMENT in a Kid match. Self-tests `match-kid` (a
   whole Kid match against the Kid computer, its game file gated), `kid-aim` and
@@ -478,3 +480,26 @@ what it was given). No game file ever had a set in it. Self-test `set-save`.
 The VS PLAYDATE opponent throws at the match's COMPUTER level; a match saved before 0.10.0
 without one uses the throw level the old System Menu "Level" kept (datastore "level").
 The tagged engine gives Club and Pro their drill spin and baton turnover.
+
+## Cues, not cards
+
+Jamie, 2026-12-04, of the web's hand-off card: "we have too many of these confirmation
+style things you have to click on... remove these... so players aren't interrupted so
+much" (web 1.33.0), and of the Playdate: "Yes playdate should get the same". Since game
+1.7.0, against the Playdate (`s.cpu`) nothing in play waits for A:
+
+- **The player's turn**: no hand-off card; `throw.setCue(ts, scene.cueFor(setup))` puts
+  `YOUR TURN: 6 BATONS` (`2 KUBBS IN`, `1 BATON`; `scene.cueWords`) in the flag at the top
+  right while aiming.
+- **The throw to go**: no card before the player's baton (the cue `THROW TO GO: NEAREST
+  THE KING`, `THROW TO GO AGAIN` in round 2) and no verdict card: the verdict
+  (`YOU THROW FIRST: 0.62 M AGAINST 0.90 M`, `TIE: THROW AGAIN`) is the next aim's cue.
+- A cue (`throw.setCue`, `throw.tune.cueS` 2.5 s) goes at the first press or crank turn,
+  and blocks nothing: it is the flag, not a card.
+
+Pass and play keeps its cards (the hand-off, the pass inside a team, the settle before a
+raise by hand, the throw to go's): there the Playdate itself changes hands, a press is how
+the next person says they hold it, and the hand-off card's B is how another player of the
+team takes the turn. Still cards everywhere: HOW TO PLAY and HOW TO THROW, the System
+Menu's, the winner card and a file error. Self-tests `match-vs` (no hand-off card in a
+whole match), `togo` (no card, the verdict as turn 1's cue) and `match-kid`.

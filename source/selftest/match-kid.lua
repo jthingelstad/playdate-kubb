@@ -2,9 +2,10 @@
 -- against the Kid computer to a winner, as the options screen makes it (COMPUTER: KID
 -- sets opts.rules = "kid"). The player's throws come from core/autothrow (seed 5), the
 -- Playdate's through its own path; every throw is shown at rest at once.
--- Frames: 1 the hand-off card saying KID RULES, 2 the player's kubb thrown in from the
+-- Frames: 1 the player's first turn with its cue (no hand-off card against the Playdate), 2 the player's kubb thrown in from the
 -- Kid line (KID LINE 2.0 M, the line drawn on the pitch and the minimap), 3 the
--- player's baton at a base kubb from the Kid line (three base kubbs), 4 the score
+-- player's baton at a base kubb from the Kid line (the first one the scene shows aimed:
+-- with no hand-off card the match's first baton is thrown on the first frame), 4 the score
 -- sheet, 5 the winner card.
 -- The check: the game's rules are Kid, three base kubbs a side, every kubb and baton at
 -- a kubb thrown from the Kid line (the king from the baseline), a person's throw planned
@@ -58,11 +59,14 @@ local def = {
 			seen.at = ms.throws
 			for _, part in ipairs(ms.m.ruling.parts or {}) do seen[part.code] = (seen[part.code] or 0) + 1 end
 		end
-		if ms.phase == "handoff" then
-			if s and s.side == "B" then error("a hand-off card before the Playdate's turn") end
-			if not ms.handoff.kid then error("the hand-off card does not say KID RULES") end
-			if not shot.handoff then ctx:capture(); shot.handoff = true end
-			if h.idle() then h.pressA() end
+		-- against the Playdate no hand-off card comes (a cue says whose turn it is)
+		if ms.phase == "handoff" then error("a hand-off card against the Playdate") end
+		if not shot.handoff and ms.phase == "play" and ts.mode == "aim" and ts.cueT > 0 then
+			ctx:capture(); shot.handoff = true
+		end
+		if s and not seen.first then
+			seen.first = true
+			if bases(s, "A") ~= 3 or bases(s, "B") ~= 3 then error("not three base kubbs a side at the start") end
 		end
 		if ms.cpuAim and not cpuAt(ms.cpuAim.plan.level, "kid") then
 			error("the computer is not at kid")
@@ -70,10 +74,6 @@ local def = {
 		if ms.phase == "play" and s and ts.mode == "aim" then
 			if not s.kid or not ts.kid then error("the throw is not set up as a Kid throw") end
 			if bases(s, "A") > 3 or bases(s, "B") > 3 then error("more than three base kubbs a side") end
-			if not seen.first then
-				seen.first = true
-				if bases(s, "A") ~= 3 or bases(s, "B") ~= 3 then error("not three base kubbs a side at the start") end
-			end
 			if s.kingShot then
 				if not near(s.forwardY, s.lineY) then error("a king shot from the Kid line") end
 			elseif not (s.forwardY + 1e-6 >= s.kidY or near(s.forwardY, s.advY)) then
@@ -88,7 +88,7 @@ local def = {
 				if s.kind == "toss" and not shot.toss then
 					if ts.advText ~= "KID LINE  2.0 M" then error("the flag says " .. tostring(ts.advText)) end
 					ctx:capture(); shot.toss = true
-				elseif s.kind == "baton" and not s.kingShot and not shot.baton and bases(s, "B") == 3 then
+				elseif s.kind == "baton" and not s.kingShot and not shot.baton then
 					ctx:capture(); shot.baton = true
 				end
 			end
