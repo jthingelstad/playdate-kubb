@@ -36,7 +36,6 @@ local B = function(btn) return { hold = { "b" }, press = { btn } } end
 local seen = {}
 
 st.scenarios.howto = st.throwScenario {
-	gesture = "clock", -- the crank as a clock (throw.tune.gesture)
 	startPos = 120,     -- the crank at 4 o'clock: step 1 asks for 6
 	setup = function(s) throw.showHowTo(s) end,
 	script = { { n = 2 } },
@@ -143,6 +142,7 @@ st.scenarios.howto = st.throwScenario {
 		function(s)
 			if s.howto then return false end
 			seen.closed = true
+			seen.gestureAfter = s.gesture   -- back to the scene's own once it ended
 			throw.showHowTo(s)
 			seen.again = true
 			local list = {}
@@ -163,6 +163,9 @@ st.scenarios.howto = st.throwScenario {
 		for _, step in ipairs(tw.howto.STEPS) do
 			local w = big:getTextWidth(step.title) + label:getTextWidth("TAP B: SKIP") + 3 * t.pad
 			if w > 400 then return "the title " .. step.title .. " runs into the footer" end
+		end
+		if seen.gestureAfter ~= throw.tune.gesture then
+			return "HOW TO THROW left the scene on " .. tostring(seen.gestureAfter)
 		end
 		if seen.target ~= "b3" then return "point and throw did not start on b3: " .. tostring(seen.target) end
 		if not (seen.verdict and seen.verdict:find("^THAT ONE: ON  ON")) then

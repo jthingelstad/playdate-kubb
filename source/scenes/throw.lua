@@ -1706,8 +1706,20 @@ end
 -- starts on batons (a drilling pitch turns back, as "Pitch: batons" does) with
 -- the plan fresh; throw.howtoDone(s) runs when it ends (main.lua: remember it
 -- was seen).
+-- HOW TO THROW's words are the crank as a clock's (core/howto, kubb-engine's), so while it
+-- runs the scene throws with the clock and goes back to its own gesture when it ends; the
+-- timed throw's walkthrough comes with the engine's next core/howto.
+local function useGesture(s, g)
+	if s.gesture == g then return end
+	s.gesture = g
+	swing.reset(s.swing)
+	timed.reset(s.timed)
+	s.arm, s.armed = nil, false
+end
+
 function throw.showHowTo(s)
 	if s.drill then throw.setDrill(s, false) end
+	useGesture(s, "clock")
 	freshPlan(s)
 	s.howto = tw.howto.new()
 	s.howtoThrows = s.throws
@@ -1717,6 +1729,7 @@ end
 function throw.stopHowTo(s)
 	if not s.howto then return end
 	s.howto = nil
+	useGesture(s, throw.tune.gesture)
 	if throw.howtoDone then throw.howtoDone(s) end
 end
 

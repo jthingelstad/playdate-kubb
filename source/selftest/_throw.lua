@@ -111,6 +111,11 @@ end
 -- pause, peak, lead, shaky).
 function tw.selftest.planned(s, backOff, stopOff, after, opts)
 	local sol = s.sol
+	-- the scene's own gesture (HOW TO THROW throws with the clock)
+	if s.gesture == "clock" then
+		opts = opts or {}
+		opts.clock = true
+	end
 	local steps = tw.input.swingSteps(sol.back + (backOff or 0), sol.release + (stopOff or 0), opts)
 	steps[#steps + 1] = { n = after or 300 }
 	return steps

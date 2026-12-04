@@ -254,7 +254,8 @@ default; `"clock"` keeps the crank as a clock below while the timed throw is tri
   (`input.timedSteps`: a press of A starts it, the release's frame time cut so the release is judged exactly where
   asked); a scenario about the clock itself sets `s.gesture = "clock"`.
 - **Not yet**: HOW TO THROW's words are the clock's and live in the core (`core/howto`), so
-  they change in kubb-engine.
+  they change in kubb-engine. Until then HOW TO THROW throws with the clock
+  (`throw.showHowTo` switches the scene's gesture; `throw.stopHowTo` puts it back).
 
 ## The drive
 
