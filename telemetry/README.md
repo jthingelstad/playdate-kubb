@@ -148,3 +148,20 @@ build took 60 ms (`turning at 40 ms 0`). Detail: `docs/notes/performance.md`, "E
 | `run1-build-23-engine-1.11.0-perfbench.txt` | build 23 (main): `perfbench done` |
 | `run2-pr189-flight-pacing-perfbench.txt` | #189's build: the throws section stopped at the 300 s section cap, no throw lines |
 | `run3-pr189-flight-pacing-cap900-perfbench.txt` | #189's build with only `perf.tune.sectionCapS` raised to 900: `perfbench done` |
+
+## 2026-12-04
+
+Game 1.7.0 build 26 (Kubb Engine 1.13.3) on the device: the autobench, the performance
+check and the soak in one launch. Next to build 23 (2026-12-02): `plan.solve` at 1 m 23.9
+ms (25.2), the aim view at a kubb 1 m 30.1 ms an update (30.3), save 73 ms (73), resume 174
+(165), new match 157 (107), memory after a full collection 1952 KB (1843). The throws
+section stopped at the 300 s section cap, as on #189's build on 2026-12-02, so there are
+no throw lines. The soak: 3 matches, 0 ended by an error, 20 save checks good, 29423
+frames, 557 over 100 ms and 106 over 200 ms, the slowest 325 ms (a flight frame, the
+update 278 ms of it); memory after collection 1952 to 2174 KB.
+
+| Bench file | Run |
+| --- | --- |
+| `run1-build-26-engine-1.13.3-autobench.txt` | the autobench: `autobench done` |
+| `run1-build-26-engine-1.13.3-perfbench.txt` | the performance check: `perfbench done`, throws at the 300 s cap |
+| `run1-build-26-engine-1.13.3-soak.txt` | the soak: `soak done` |
