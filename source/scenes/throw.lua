@@ -46,6 +46,7 @@ import "device/batonhand"
 import "core/drill"
 import "core/throwplan"
 import "core/howto"
+import "core/watch"
 import "render/howto"
 import "render/watchbar"
 import "sound"
@@ -57,6 +58,7 @@ local render, hud, burst = tw.render.world, tw.render.hud, tw.render.burst
 local burstpick = tw.burstpick
 local crank = tw.crank
 local timed = tw.timedcrank
+local watch = tw.watch
 local batonhand = tw.batonhand
 local sound = tw.sound
 local max, min, rad, abs, sqrt, floor = math.max, math.min, math.rad, math.abs, math.sqrt, math.floor
@@ -706,6 +708,7 @@ function throw.new(provider)
 		readout = nil,           -- its readout text
 		showReadout = false,     -- System Menu "Pitch: readout"
 		flagText = nil,          -- the result flag after a release (12 characters at most)
+		cueText = nil, cueT = 0, -- a status cue while aiming, and the seconds it has left (throw.setCue)
 		-- the rail (hud.rail): practice until throw.setRail says otherwise
 		railName = "PRACTICE", railKind = nil, railN = 0, railOf = 0, railR1 = nil, railR2 = nil,
 		railDm = nil, railDist = nil,
@@ -760,6 +763,10 @@ function throw.new(provider)
 		drillSeq = 0,            -- practice: drilled kubbs thrown (their ids)
 		howto = nil,             -- HOW TO THROW running over the pitch (core/howto), or nil
 		howtoObs = {},           -- what it sees each frame (reused)
+		-- the watch camera's state (throw.tune.watchCam; made once, reused each throw)
+		wc = { on = false, expectHit = false, cam = camera.new(), hit = {}, contact = {},
+			tr = { dt = 0.02, n = 0, xs = {}, ys = {}, zs = {}, dur = 0 },
+			rec = { duration = 0, launch = {}, projectile = { kind = "baton" }, timeline = {}, landing = {} } },
 		howtoThrows = 0,         -- s.throws it has seen come back to aiming
 		howtoB = nil, howtoPad = false, -- B's time down, and whether the d-pad moved meanwhile
 		nudge = crank.nudgeNew(), -- forward turns with no throw (device/crank)
@@ -975,6 +982,7 @@ function throw.setTilt(s, deg) s.tilt = plan.clampTilt(deg) end
 function throw.setSpin(s, taps) s.spin, s.planDirty = plan.clampSpin(taps), true end
 
 local swingInput, drawMarker, drawRail, drawArc
+local turnCam, watchLaunch, watchFrame   -- (below, with throw.endCamera)
 
 -- How many ticks a plan control moves this frame (-1, 0 or 1): one the frame
 -- its direction goes down, none until it has been held throw.tune.tickHold s,
@@ -1297,6 +1305,7 @@ local function fire(s, L, how, sol)
 	s.batonIndex = b.index
 	s.pb = playback.new(w, 1 / t.refreshRate)
 	s.pb.v = 1
+	watchLaunch(s, L, kubb, tilt)
 	frametel.reset(s.ft)
 	s.showTime = 0
 	s.held = 0
@@ -1551,6 +1560,7 @@ local function flightUpdate(s, dt)
 	end
 	pb.frame = min(pb.frames, floor(s.showTime / pb.frameDt + 0.5))
 	if s.showTime ~= shown or pb.frames == 0 then showAt(s, s.showTime) end
+	watchFrame(s)
 	-- the impact camera slews to the first body hit once the physics knows it
 	local w, fl = pb.w, s.flight
 	local tx, ty = fl.lx, fl.ly
@@ -1626,6 +1636,11 @@ function throw.update(s)
 	end
 	s.drawEnd = nil
 	local t = throw.tune
+	if s.cueT > 0 and s.mode == "aim" then
+		s.cueT = s.cueT - dt
+		if abs(p:crank()) > 2 or p:pressed("a") or p:pressed("b") or p:pressed("up") or p:pressed("down")
+			or p:pressed("left") or p:pressed("right") then s.cueT = 0 end
+	end
 	if s.mode == "aim" then
 		if s.flipNote > 0 then s.flipNote = s.flipNote - dt end
 		local ev = aimInput(s, dt)
@@ -1689,7 +1704,9 @@ function throw.update(s)
 	end
 	if s.howto then throw.howtoFrame(s, p, dt) end
 	-- the camera for this frame: turned, the one from the player's end
-	if s.turned and s.endCam then
+	if s.turned and s.wc.on and s.wc.cam.kind == "watch" and (s.mode == "flight" or s.mode == "rest") then
+		s.viewCam = s.wc.cam
+	elseif s.turned and s.endCam then
 		s.viewCam = s.endCam
 	elseif s.mode == "aim" or s.mode == "cpuswing" then
 		s.viewCam = s.aimCam
@@ -1715,9 +1732,9 @@ end
 -- starts on batons (a drilling pitch turns back, as "Pitch: batons" does) with
 -- the plan fresh; throw.howtoDone(s) runs when it ends (main.lua: remember it
 -- was seen).
--- HOW TO THROW's words are the crank as a clock's (core/howto, kubb-engine's), so while it
--- runs the scene throws with the clock and goes back to its own gesture when it ends; the
--- timed throw's walkthrough comes with the engine's next core/howto.
+-- HOW TO THROW walks the timed throw since Kubb Engine 1.13.3 (core/howto): the scene throws
+-- with its own gesture while it runs. A press of A or B that starts or releases a swing is
+-- the throw's, not the walkthrough's (s.howtoPhase: the timed phase before this frame).
 local function useGesture(s, g)
 	if s.gesture == g then return end
 	s.gesture = g
@@ -1728,7 +1745,7 @@ end
 
 function throw.showHowTo(s)
 	if s.drill then throw.setDrill(s, false) end
-	useGesture(s, "clock")
+	useGesture(s, throw.tune.gesture)
 	freshPlan(s)
 	s.howto = tw.howto.new()
 	s.howtoThrows = s.throws
@@ -1747,7 +1764,10 @@ end
 function throw.howtoFrame(s, p, dt)
 	-- B's tap: let go quickly with no d-pad while it was down
 	local tapB = false
-	if p:pressed("b") then s.howtoB, s.howtoPad = 0, false end
+	-- the throw's own press: the arm was wound or swinging when it came
+	local throwing = s.howtoPhase ~= nil and s.howtoPhase ~= "idle"
+	s.howtoPhase = (s.gesture == "timed") and s.timed.phase or s.swing.phase
+	if p:pressed("b") then s.howtoB, s.howtoPad = 0, throwing end
 	if s.howtoB then
 		if p:held("b") then
 			s.howtoB = s.howtoB + dt
@@ -1759,7 +1779,7 @@ function throw.howtoFrame(s, p, dt)
 	end
 	if s.mode ~= "aim" then return end
 	local o = s.howtoObs
-	o.arm, o.docked = s.arm, p:docked()
+	o.back = (s.gesture == "timed" and s.timed.phase == "winding") and s.timed.back or 0
 	o.thrown = s.throws > s.howtoThrows
 	if o.thrown then
 		s.howtoThrows = s.throws
@@ -1767,7 +1787,7 @@ function throw.howtoFrame(s, p, dt)
 	end
 	o.markerX, o.markerY, o.playerX, o.playerY = s.markerX, s.markerY, s.playerX, s.playerY
 	o.release, o.tilt, o.spin = s.release, s.tilt, s.spin
-	o.pressA, o.tapB = p:pressed("a"), tapB
+	o.pressA, o.tapB = p:pressed("a") and not throwing, tapB
 	if tw.howto.update(s.howto, o) == "close" then throw.stopHowTo(s) end
 end
 
@@ -1838,6 +1858,16 @@ end
 throw.tune.endBox = { left = 56, top = 18, right = 314, bottom = 212 }
 local endPts = {}
 for i = 1, 3 do endPts[i] = { 0, 0, 0 } end
+-- A camera made in the player's view frame into the thrower's frame: a point (x, y, z) ->
+-- (-x, 8 - y, z), a direction (x, y, z) -> (-x, -y, z).
+turnCam = function(c)
+	c.px, c.py = -c.px, 8 - c.py
+	c.lx, c.ly = -c.lx, 8 - c.ly
+	c.fx, c.fy = -c.fx, -c.fy
+	c.rx, c.ry = -c.rx, -c.ry
+	c.ux, c.uy = -c.ux, -c.uy
+	return c
+end
 function throw.endCamera(s)
 	local n = 0
 	local function add(x, y, z)
@@ -1850,16 +1880,76 @@ function throw.endCamera(s)
 	if s.cpuTarget or s.drill then add(s.markerX, s.markerY, 0) end
 	local pts = {}
 	for i = 1, n do pts[i] = endPts[i] end
-	local c = camera.fromEnd(s.endCam, pts, throw.tune.endBox, "end")
-	-- into the thrower's frame: a point (x, y, z) -> (-x, 8 - y, z), a direction
-	-- (x, y, z) -> (-x, -y, z)
-	c.px, c.py = -c.px, 8 - c.py
-	c.lx, c.ly = -c.lx, 8 - c.ly
-	c.fx, c.fy = -c.fx, -c.fy
-	c.rx, c.ry = -c.rx, -c.ry
-	c.ux, c.uy = -c.ux, -c.uy
+	local c = turnCam(camera.fromEnd(s.endCam, pts, throw.tune.endBox, "end"))
 	s.endCam = c
 	return c
+end
+
+-- The watch camera (Kubb Engine 1.13.3's core/watch, the web's and the iPhone's TV camera,
+-- Jamie 2026-12-04: "TV is great!"): while the Playdate's own throw flies and comes to rest,
+-- a camera that follows it in place of the end camera. "tv" is the director: a shot list
+-- for each throw (near, side, target), cut once a moment before the strike, so the slow
+-- motion plays on the second angle. nil keeps the end camera; so does Reduce Flashing (the
+-- web keeps the end camera under Reduce Motion), and a skipped throw (shown at rest).
+-- The web samples a whole recording before it plays; here the physics runs ahead of the
+-- picture, so the track (the projectile in the player's view frame, one sample a recorded
+-- frame) grows as it is recorded, the landing is the stage 1 prediction until the physics
+-- knows the first contact, and the shot list is picked at the launch from whether the
+-- Playdate aimed at a piece (the web's picks from the first hit, which is not known yet).
+-- Tables are made once (throw.new); core/watch makes one small table a frame (its goal).
+throw.tune.watchCam = "tv"
+throw.tune.watchBox = { left = 0, top = 14, right = 400, bottom = 240 }
+
+local function watchOn(s)
+	if not s.turned or s.instant or not throw.tune.watchCam then return false end
+	return not (playdate and playdate.getReduceFlashing and playdate.getReduceFlashing())
+end
+
+-- At the launch of a throw seen from the player's end (fire).
+watchLaunch = function(s, L, kubb, tilt)
+	local wc = s.wc
+	wc.on = watchOn(s)
+	if not wc.on then return end
+	local tr, r, fl = wc.tr, wc.rec, s.flight
+	tr.n, tr.dur, tr.dt = 0, 0, s.pb.frameDt
+	r.projectile.kind = kubb and "kubb" or "baton"
+	local la = r.launch
+	la.speed, la.loft, la.swivel, la.x, la.tilt = L.speed, L.loft, L.swivel, s.playerX, tilt
+	r.timeline.firstHit, r.timeline.firstContact = nil, nil
+	local ld = r.landing
+	ld.x, ld.y, ld.T = -fl.lx, 8 - fl.ly, fl.T
+	wc.expectHit = s.cpuTarget and true or false
+	wc.cam.kind = nil
+end
+
+local function toView(dst, src)
+	dst.x, dst.y, dst.z, dst.t = -src.x, 8 - src.y, src.z, src.t
+	return dst
+end
+
+-- Each flight frame, after showAt: the track as recorded so far, the contacts once known,
+-- and the camera at the time shown (into s.wc.cam, turned into the thrower's frame).
+watchFrame = function(s)
+	local wc, pb = s.wc, s.pb
+	if not wc.on or not pb then return end
+	local tr, tl = wc.tr, wc.rec.timeline
+	while tr.n <= pb.frames do
+		local x, y, z = playback.poseAt(pb, s.batonIndex, tr.n * tr.dt)
+		tr.n = tr.n + 1
+		tr.xs[tr.n], tr.ys[tr.n], tr.zs[tr.n] = -x, 8 - y, z
+	end
+	tr.dur = (tr.n - 1) * tr.dt
+	local w = pb.w
+	if w.firstHit and not tl.firstHit then tl.firstHit = toView(wc.hit, w.firstHit) end
+	if w.firstContact and not tl.firstContact then tl.firstContact = toView(wc.contact, w.firstContact) end
+	local mode, t = throw.tune.watchCam, s.showTime
+	if mode == "tv" then
+		local goal = watch.goal(wc.rec, tr)
+		goal.hit = wc.expectHit
+		mode = watch.directed(wc.rec, goal, t)
+	end
+	local c = watch.camera(wc.cam, mode, wc.rec, tr, t, throw.tune.watchBox)
+	if c then turnCam(c) end
 end
 
 -- The clean swing of the autobench's drill (a circle and no launch): exactly
@@ -2266,6 +2356,8 @@ function throw.drawFrame(s)
 	-- throwing from the advantage line (yours or the Playdate's): a flag under
 	-- the rail while aiming
 	if aiming and s.advText then hud.advantage(s.advText) end
+	-- a status cue (throw.setCue): the match's turn and the throw to go, for a moment
+	if aiming and s.cueT > 0 and s.cueText then hud.flag(s.cueText) end
 	-- the clock, always: the arm while aiming, the last throw's dots after it
 	local st = dialState(s, aiming)
 	if s.gesture == "timed" then hud.bar(st) else hud.clock(st) end
@@ -2358,6 +2450,15 @@ end
 -- The match's ruling on the throw, for the result flag (hud.short).
 function throw.setFlag(s, text)
 	s.flagText = text
+end
+
+-- A status cue while aiming (Jamie, 2026-12-04: no tap-to-continue cards in play; the web's
+-- Cards.cue): the match's "YOUR TURN: 6 BATONS", the throw to go and its verdict, as the
+-- flag at the top right instead of a card to press A on. It goes after throw.tune.cueS
+-- seconds or at the first press or crank turn, whichever comes first; it blocks nothing.
+throw.tune.cueS = 2.5
+function throw.setCue(s, text)
+	s.cueText, s.cueT = text, text and throw.tune.cueS or 0
 end
 
 function throw.enter()

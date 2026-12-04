@@ -67,6 +67,15 @@ https://playdate.thingelstad.xyz/throwing-wood/ (that site's repository).
   changes: 1.13 changed only the web's and the iPhone's default aim, and the Playdate's
   part of the engine is the same file for file as 1.12.0's. A match saved by 1.6.0
   (build 24) resumes; one saved by 1.5.0 or earlier is still set aside.
+- 1.7.0 (build 26), not yet released, on Kubb Engine 1.13.3. The timed throw is the one
+  throw (Jamie, 2026-12-04): crank back to wind (the arm stays where it is left), the D-pad,
+  A or B to swing, and again on the mark to release; HOW TO THROW walks it. Against the
+  Playdate no card waits for A in play: whose turn it is and the throw to go's verdict are
+  cues in the flag. The Playdate's own throws are seen through the TV camera (near, side
+  and target angles, one cut before the strike), not under Reduce Flashing. Pass and play
+  keeps its cards. A match saved by 1.6.1 (build 25) resumes; one saved by 1.6.0 (build 24)
+  is now set aside (engine 1.13.3 changed the core). Not yet felt or timed on the
+  device: the press timing (about 10 ms at 50 fps), the bar and the TV camera's frame time.
 
 The bundle id changed on 2026-11-17 from `com.thingelstad.throwingwood` to
 `com.throwingwood.playdate`, so every id is rooted at the game's own domain (the iPhone app

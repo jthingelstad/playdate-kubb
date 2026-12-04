@@ -1,8 +1,8 @@
 {
   "source": "jthingelstad/kubb-engine core/",
-  "tag": "v1.13.0",
-  "version": "1.13.0",
-  "commit": "fd6bfe3c8c6fc586cd61c4b4db78991b9badc979",
+  "tag": "v1.13.3",
+  "version": "1.13.3",
+  "commit": "e39544cee8797045137fd17acef4307b276b424d",
   "files": {
     "core/autothrow.lua": "da3779519e88bfd0ab8877b44f20f3abdc4e67114ff34f077ed24bdf97ee125e",
     "core/bench.lua": "be07b63b07cc161b83f899b9e52dded28986ca93019570a76cfba75bdacf0d65",
@@ -20,7 +20,7 @@
     "core/gamefile.lua": "3a8d69a88db443f8de0a72dfca116dad1690efb0f11a5f5460ca8ce6fdd8b1e8",
     "core/ground.lua": "3096b66f001dd9a381717c537a2fa86e8c9344e34aa9f32480aca2647032f5e0",
     "core/history.lua": "348c26b776c431e467e35ea0263031045bb844f3df75b6a5a95636ac97c07565",
-    "core/howto.lua": "06dea483b7090ac9701a092ff6c07289ff285e029583ac48dddc972f5001af88",
+    "core/howto.lua": "943e1f7fe422251acab3b6b79e179bc944945c4bb0c58d177010d677c92c6ad2",
     "core/howtoplay.lua": "55bdc5519a010fe79ac94d9ce41f4a998f69bb2741154bd253f20a2a17d39feb",
     "core/lineup.lua": "c7c96c0c228d0e584a05dfa72508f998d8492a83af3770ca5db4cab178d11a48",
     "core/match.lua": "f8ba2f30f5e3c0253ed22ebd90af9904093432b294d4b372e3ca0835042e3157",
@@ -49,8 +49,9 @@
     "core/trace.lua": "677a86eeea08ff9cfae63f57a0852f7e3a140428de278db0da6c1cf63ddc1896",
     "core/tw.lua": "d3bb3a81977440239e9024e243aa3b3dce2ba418b19d87075b8268b73aeff167",
     "core/vec.lua": "16ed8c29ccd68dcc7cff60892b5b2e767aaf01635e7fad30e593f09247326393",
+    "core/watch.lua": "ef3cae3946fbc5dab11e57d68242e0554d0ef4364902fd7862dc71586ad6f5a1",
     "core/wind.lua": "5be8fbc824ab65f875570249012fe334c5327b93f5036d37e2679e8bef93a876",
     "core/world.lua": "644c04b8da32ba15b03d02d14e8ff199551667da1aba3510b73dd19fae5f54bd",
-    "version.lua": "49b3515b14a7895da73de54ef31553948cf79bf65c0acc451ddfa73dfd2197fa"
+    "version.lua": "e4e6b92f392655dda5ebd0011e79a3c8b5c052c7a36b8bbb83c977f3cc4c32e0"
   }
 }

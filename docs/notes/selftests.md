@@ -133,7 +133,7 @@ Subsystem notes moved out of `AGENTS.md` (2026-11-17). The hard rules are also i
   change list; a person's throw on the meter (no level) and no `[Throw Levels]` in the game
   file (engine 0.13.2).
 - `match-kid`: a whole Kid match against the Kid computer from the options' KID (frames:
-  the hand-off card with KID RULES, the player's baton and kubb from the Kid line, the
+  the player's first turn with its cue, no hand-off card, the player's baton and kubb from the Kid line, the
   score sheet, the winner card): three base kubbs a side, every kubb and baton at a kubb
   from the Kid line and the king from the baseline, a person's throw on the Kid meter, the
   computer at kid, the Kid rulings' flag words, and the game file's `[Base kubbs "3"]`, Kid
@@ -161,6 +161,11 @@ Subsystem notes moved out of `AGENTS.md` (2026-11-17). The hard rules are also i
   `g:raise(nil)`'s `apart`). Last, PASS + PLAY resumed into A's automatic raise from an older build's
   `-raise` side file (the first save carries it and the file is deleted): Match: resign there is B's
   (B, the attacker, holds the Playdate; frame 4), A wins, and the game file is gated.
+- `watch-cam` (game 1.7.0, throw.md "The watch camera"): VS PLAYDATE to turn 4 (the
+  player's throws instant, the Playdate's watched at 1X): every Playdate throw in the air is
+  seen through a camera of kind `watch`, never the end camera; each cuts at most once; no
+  player's throw uses it; the camera stays finite (frames: the first baton early in its
+  flight, after its cut, at rest, a later throw).
 - `watch-skip` (1.1.0, match.md "VS PLAYDATE: the player's end, SPEED and SKIP"): the same
   VS PLAYDATE match twice to turn 4 (the player's throws from seed 5, instant; the
   Playdate's from cpuSeed 7; raising by hand with Auto raise on), first watched with B
@@ -169,12 +174,14 @@ Subsystem notes moved out of `AGENTS.md` (2026-11-17). The hard rules are also i
   turned and no player's, and the Playdate's raises shown in the watched run and cut short
   in the skipped one (frames: its aim from the player's end with the plaque, its baton in
   flight, its raise watched, the SKIPPING card).
-- `togo` (1.1.0, match.md "Throw to go"): VS PLAYDATE (the card before the player's baton,
-  the Playdate's from the player's end, the verdict, turn 1 on the side it gave, a resign at
+- `togo` (1.1.0, match.md "Throw to go"): VS PLAYDATE (no card: the player's baton, the
+  Playdate's from the player's end, the verdict, turn 1 on the side it gave with the verdict
+  as its cue, a resign at
   turn 2 and a gated game file with `[Engine:first]`); PASS + PLAY with a tie forced on the
   verdict (TIE: THROW AGAIN, round 2's card passes the Playdate); a save during the throw
   to go marked `togo` resumes into round 1, and THROW TO GO off saves `togoOff` (frames:
-  the card, the Playdate's baton aimed, the verdict, the tie, round 2's card).
+  the player's baton thrown, the Playdate's baton aimed, the verdict, the tie, round 2's
+  card).
 - `throw-level` (1.1.0, saved-players.md "Throw levels"): PASS + PLAY with the first player
   on HARD, then on EASY (frames: the clock on HARD, the narrowest bars a person meets, and
   on EASY); each aim must be planned on that meter, HARD's release bar narrower than
@@ -220,8 +227,8 @@ Subsystem notes moved out of `AGENTS.md` (2026-11-17). The hard rules are also i
   set `gesture = "clock"` (`throwScenario`): aim-arc, aim-halfrate, clock-letdown,
   clock-throw, crank-flip, crank-flip-mid, crank-nudge, drive-solves (its drive at the
   1.5 m floor, 0.34 degrees, is under the timed throw's earliest release), gauge,
-  gauge-ghost, helicopter, rearm, windup (`howto` throws with the clock because HOW TO
-  THROW switches the scene to it while it runs). The rest throw with `input.swingSteps`,
+  gauge-ghost, helicopter, rearm, windup. The rest throw (`howto` too: HOW TO THROW walks
+  the timed throw since Kubb Engine 1.13.3) with `input.swingSteps`,
   the timed swing under the timed gesture.
 - The throw ("The throw" below): `clock-throw` (point and throw, no A or B: the default
   target, stance and arc, wound into the power target and stopped on the release target,

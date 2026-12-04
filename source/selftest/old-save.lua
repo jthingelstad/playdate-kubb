@@ -6,8 +6,8 @@
 --      "aside": the key reads back as nothing and selftest-match-old holds its bytes,
 --      and an old build's side file (<key>-raise) goes with it;
 --   2. the same save tagged with this build's engine: "resume", left where it is;
---   3. a save tagged 1.11.0 (game 1.5.0 build 23's engine): "aside"; one tagged with an
---      engine of this build's core (savetag.sameCore: 1.12.0, game 1.6.0 build 24's):
+--   3. a save tagged 1.11.0 (game 1.5.0 build 23's engine): "aside"; one tagged with each
+--      engine of this build's core (savetag.sameCore; none since game 1.7.0):
 --      "resume", left where it is;
 --   4. an untagged finished match whose commit was cut short: "finish", handed back;
 --   5. (B RESUME, savedmatch.open) this engine's save opens in the match scene and stays;

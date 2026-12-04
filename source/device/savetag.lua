@@ -39,14 +39,15 @@ end
 -- Engine versions whose vendored core/ is byte for byte this build's, so a match saved
 -- on one plays on this build exactly as it would have there: same rules, same physics,
 -- same save format. Only an exact version is listed, never a line. Kubb Engine 1.13.0
--- changed no file under core/ from 1.12.0 (the change was in the session layer the
--- Playdate does not vendor), so build 24's saves resume on build 25.
+-- changed no file under core/ from 1.12.0, so build 24's saves resumed on build 25; 1.13.3
+-- changed core/howto and added core/watch, so 1.12.0 left the list with game 1.7.0 (build
+-- 24 was never released, and the device has build 23). Empty today.
 -- tests/lua/test_savetag.lua holds each entry to its proof: the version's own
 -- engine-core.json, kept in tests/fixtures/engine-core/<version>.json, must list the
 -- same core/ files with the same sha256 as this build's engine-core.json, which
 -- `make vendor-check` holds to source/core. The next sync that changes the core fails
 -- that test until the entry is removed.
-savetag.sameCore = { "1.12.0" }
+savetag.sameCore = {}
 
 local function sameCore(v)
 	for _, s in ipairs(savetag.sameCore) do
