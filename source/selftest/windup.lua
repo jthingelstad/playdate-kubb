@@ -4,6 +4,7 @@
 import "selftest/_throw"
 
 tw.selftest.scenarios.windup = tw.selftest.throwScenario {
+	gesture = "clock", -- the crank as a clock (throw.tune.gesture)
 	script = { { n = 2 }, tw.selftest.windup(80, 20), { n = 10 } },
 	shots = { function(s, f) return f == 26 end },
 	check = function(s)

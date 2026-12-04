@@ -36,6 +36,7 @@ local B = function(btn) return { hold = { "b" }, press = { btn } } end
 local seen = {}
 
 st.scenarios.howto = st.throwScenario {
+	gesture = "clock", -- the crank as a clock (throw.tune.gesture)
 	startPos = 120,     -- the crank at 4 o'clock: step 1 asks for 6
 	setup = function(s) throw.showHowTo(s) end,
 	script = { { n = 2 } },

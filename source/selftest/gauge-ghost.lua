@@ -8,6 +8,7 @@ local st = tw.selftest
 local f = tw.swing.tune.forwardSign
 
 st.scenarios["gauge-ghost"] = st.throwScenario {
+	gesture = "clock", -- the crank as a clock (throw.tune.gesture)
 	startPos = 180 + 70 * f,                 -- 70 degrees ahead of the bottom
 	script = {
 		{ n = 3 },

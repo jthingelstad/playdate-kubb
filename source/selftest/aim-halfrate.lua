@@ -19,6 +19,7 @@ local throw, plan = tw.scenes.throw, tw.plan
 function st.halfRateScenario(lead, wantOnSkip)
 local seen = {}
 return st.throwScenario {
+	gesture = "clock", -- the crank as a clock (throw.tune.gesture)
 	setup = function(s)
 		if throw.tune.halfRateM ~= 9 then error("throw.tune.halfRateM is " .. tostring(throw.tune.halfRateM)) end
 		throw.aimAt(s, 0.4, 6.0)

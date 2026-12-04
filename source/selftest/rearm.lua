@@ -8,6 +8,7 @@ local f = tw.swing.tune.forwardSign
 local aimAgain = nil
 
 st.scenarios.rearm = st.throwScenario {
+	gesture = "clock", -- the crank as a clock (throw.tune.gesture)
 	script = { { n = 3 }, st.windup(130, 20), { n = 4 },
 		st.flick { 6, 12, 18, 22, 24, 24, 24, 12 },
 		{ n = 5 }, { crank = -f * 8, n = 5 },   -- during the flight: park 28 degrees behind

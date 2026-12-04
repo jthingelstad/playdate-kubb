@@ -62,6 +62,7 @@ local function check(s, drilling)
 end
 
 tw.selftest.scenarios["aim-arc"] = tw.selftest.throwScenario {
+	gesture = "clock", -- the crank as a clock (throw.tune.gesture)
 	script = { { n = 2 }, tw.selftest.windup(40, 20), { n = 4 } },
 	shots = { function(s, f) return f == 24 end },
 	check = function(s)

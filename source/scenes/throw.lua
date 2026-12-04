@@ -41,6 +41,7 @@ import "recorder"
 import "framelog"
 import "device/frametel"
 import "device/crank"
+import "device/timedcrank"
 import "device/batonhand"
 import "core/drill"
 import "core/throwplan"
@@ -55,6 +56,7 @@ local phys, playback, frametel, drill, plan = tw.world, tw.playback, tw.frametel
 local render, hud, burst = tw.render.world, tw.render.hud, tw.render.burst
 local burstpick = tw.burstpick
 local crank = tw.crank
+local timed = tw.timedcrank
 local batonhand = tw.batonhand
 local sound = tw.sound
 local max, min, rad, abs, sqrt, floor = math.max, math.min, math.rad, math.abs, math.sqrt, math.floor
@@ -64,6 +66,14 @@ local throw = {}
 
 throw.tune = {
 	refreshRate = 50,     -- fps while aiming and throwing
+	-- The throw (docs/notes/throw.md "The timed throw"): "timed", the one throw on every
+	-- client since 2026-12-04 (wind the crank back, press the D-pad, A or B to start the swing
+	-- and again on the mark; device/timedcrank), or "clock", the crank as a clock (DESIGN 4),
+	-- kept while the Playdate's timed throw is tried. Read by throw.new (s.gesture).
+	gesture = "timed",
+	-- s the words after a timed throw that threw nothing (TOO EARLY, TOO LATE, WIND
+	-- FURTHER) stay in the hint
+	timedNoteS = 2.0,
 	tickHold = 0.3,       -- s: B + the d-pad held this long slides the plan a tick a frame (a tap: one tick)
 	walkSpeed = 1.2,      -- m/s along the throwing line
 	halfWidth = 2.5,      -- the line is 5 m wide (DESIGN 2)
@@ -677,6 +687,10 @@ function throw.new(provider)
 		arm = nil,               -- where the crank is: forward degrees from the bottom of the turn
 		armed = false,           -- the crank crossed the bottom going back; the wind-up may start
 		swing = swing.new(),
+		gesture = throw.tune.gesture, -- "timed" | "clock" (throw.tune.gesture)
+		timed = timed.new(),     -- the timed throw (device/timedcrank); s.swing holds its result
+		timedNote = nil,         -- what a timed throw that threw nothing says, for timedNoteT s
+		timedNoteT = 0,
 		flight = flight.new(),   -- the stage 1 prediction (landing point, flight time) and
 		                         -- the baton's displayed position (x, y, z, t)
 		aimCam = camera.new(),   -- the aim camera shown: first person, the plan view or between
@@ -851,6 +865,7 @@ function throw.prepare(s, setup)
 	burst.reset(s.burst)
 	s.arm, s.armed = nil, false
 	swing.reset(s.swing)
+	timed.reset(s.timed)
 	s.camMix, s.planHeld, s.shF = 0, false, nil
 	replan(s)
 	aimCamera(s)
@@ -886,6 +901,7 @@ function throw.setDrill(s, on)
 	end
 	s.arm, s.armed = nil, false
 	swing.reset(s.swing)
+	timed.reset(s.timed)
 	s.readout, s.last, s.flagText = nil, nil, nil
 	replan(s)
 	aimCamera(s)
@@ -903,6 +919,7 @@ function throw.reset(s)
 	s.cpuThrow = nil
 	burst.reset(s.burst)     -- a burst (or the king's inverted flash) must not outlive the throw
 	swing.reset(s.swing)
+	timed.reset(s.timed)
 	s.planDirty = true
 end
 
@@ -976,6 +993,14 @@ local function planTicks(s, key, dir, dt)
 	return h.t >= throw.tune.tickHold and dir or 0
 end
 
+local timedInput
+
+-- Any release button went down this frame: the D-pad, A or B (the timed throw).
+local function releasePressed(p)
+	return p:pressed("a") or p:pressed("b") or p:pressed("left") or p:pressed("right") or p:pressed("up")
+		or p:pressed("down")
+end
+
 local function aimInput(s, dt)
 	local t = throw.tune
 	local p = s.input
@@ -983,6 +1008,19 @@ local function aimInput(s, dt)
 	local arm = swing.armAngle(p:crankPos())
 	local prevArm = s.arm
 	s.arm = arm
+	if s.timedNoteT > 0 then s.timedNoteT = s.timedNoteT - dt end
+	-- the timed throw's swing (and, started by a press, its wind-up): the D-pad, A and B
+	-- release it and do nothing else, and nothing else is read
+	if s.gesture == "timed" then
+		local ph = s.timed.phase
+		-- (wound short of minBack the D-pad still moves the circle: a nudge of the crank
+		-- does not take the aim away)
+		if ph == "swinging" or (ph == "winding" and timed.tune.start == "button"
+			and s.timed.back >= timed.tune.minBack) then
+			s.planHeld, s.arcHeld, s.sideHeld, s.markerHeld = false, nil, nil, 0
+			return timedInput(s, delta, arm, dt, releasePressed(p))
+		end
+	end
 	local dx = (p:held("right") and 1 or 0) - (p:held("left") and 1 or 0)
 	local dy = (p:held("up") and 1 or 0) - (p:held("down") and 1 or 0)
 	local holdA, holdB = p:held("a"), p:held("b")
@@ -1070,10 +1108,45 @@ local function aimInput(s, dt)
 	-- while A or B is held the crank does not throw
 	if holdA or holdB then
 		if sw.phase ~= "idle" then swing.reset(sw) end
+		if s.timed.phase ~= "idle" then timed.reset(s.timed) end
 		s.armed = false
 		return nil
 	end
+	if s.gesture == "timed" then return timedInput(s, delta, arm, dt, false) end
 	return swingInput(s, sw, delta, arm, prevArm, dt)
+end
+
+-- What a timed throw that threw nothing says (device/timedcrank's T.why), in the hint.
+local TIMED_WORDS <const> = { pull = "WIND FURTHER", early = "TOO EARLY", late = "TOO LATE: PRESS SOONER" }
+
+-- The timed throw (device/timedcrank): the crank winds, the swing starts by
+-- timed.tune.start, a press releases. At the release the throw goes to core/swing as a
+-- clean full flick (timed.flick), so the launch reads s.swing.result as the clock's did,
+-- and the trace recorder gets that flick's samples.
+timedInput = function(s, delta, arm, dt, press)
+	local T = s.timed
+	if T.phase == "idle" and not s.watching then crank.nudgeArm(s.nudge, arm, throw.tune) end
+	local was = T.phase
+	local ev = timed.update(T, delta * swing.tune.forwardSign, dt, press)
+	-- a new wind-up: the last throw's dots and verdicts go, and the nudge hides
+	if was == "idle" and T.phase == "winding" then
+		if s.lastBack or s.showVerdicts then clearLast(s) end
+		s.timedNoteT = 0
+		crank.nudgeWound(s.nudge, throw.tune)
+	end
+	if ev == "release" then
+		local rec = tw.recorder
+		rec.clear()
+		timed.flick(s.swing, T.back, T.stop, rec.add)
+		crank.nudgeClear(s.nudge)
+		return "release"
+	end
+	if ev == "letdown" or ev == "late" then
+		local words = T.why and TIMED_WORDS[T.why]
+		if words then s.timedNote, s.timedNoteT = words, throw.tune.timedNoteS end
+		return "letdown"
+	end
+	return nil
 end
 
 -- The crank throws: arming at the bottom of the turn, the wind-up and the
@@ -1583,6 +1656,7 @@ function throw.update(s)
 			s.arm, s.armed = nil, false
 			burst.reset(s.burst)
 			swing.reset(s.swing)
+			timed.reset(s.timed)
 			if s.thisDrill then
 				keepDrilled(s)
 			elseif baseDown(s) then
@@ -1690,6 +1764,7 @@ function throw.flipCrank(s)
 	if throw.crankSaved then throw.crankSaved(crank.flipped) end
 	if not s then return end
 	swing.reset(s.swing)
+	timed.reset(s.timed)
 	s.arm, s.armed = nil, false
 	if s.mode == "aim" then tw.recorder.clear() end
 	crank.nudgeClear(s.nudge)
@@ -2048,7 +2123,23 @@ end
 -- (idle, or short of the power target), FLICK! inside it, EASE OFF past it;
 -- CRANK DOWN while the crank sits behind the bottom unarmed (it must come
 -- down through 6 first); nothing during the flick.
+-- The timed throw: WIND BACK, then the start (timed.tune.start) inside the power target,
+-- EASE OFF past it; PRESS ON THE MARK while it swings.
+local START_WORDS <const> = { forward = "CRANK ON!", stop = "HOLD STILL", button = "PRESS!" }
+local function timedPrompt(T, sol)
+	local ph = T.phase
+	if ph == "swinging" then return "PRESS ON THE MARK!" end
+	if ph == "winding" and sol.powerLo then
+		local b = T.back
+		if b < sol.powerLo then return "WIND BACK" end
+		if b <= sol.powerHi then return START_WORDS[timed.tune.start] end
+		return "EASE OFF"
+	end
+	return "WIND BACK"
+end
+
 local function promptFor(s, sw, sol)
+	if s.gesture == "timed" then return timedPrompt(s.timed, sol) end
 	local ph = sw.phase
 	if ph == "winding" then
 		local b = sw.back
@@ -2076,6 +2167,14 @@ local function dialState(s, aiming)
 	if s.mode == "cpuswing" then
 		st.phase, st.arm, st.crank, st.back = s.cpuPhase, s.cpuArm, 0, s.cpuBack
 		st.lastBack, st.lastStop = nil, nil
+	elseif aiming and not s.watching and s.gesture == "timed" then
+		-- the timed throw: no dead zone but the wind too short to swing; the arm where the
+		-- crank left it, then sweeping
+		local T = s.timed
+		st.deadDeg = timed.tune.minBack
+		st.phase, st.arm, st.crank, st.back = T.phase, T.arm, 0, T.back
+		st.prompt = promptFor(s, sw, sol)
+		if s.flipNote > 0 and T.phase == "idle" then st.prompt = "CRANK FLIPPED" end
 	elseif aiming and not s.watching then
 		st.phase, st.arm, st.crank, st.back = sw.phase, sw.arm, s.arm or 0, sw.back
 		st.prompt = promptFor(s, sw, sol)
@@ -2147,9 +2246,9 @@ function throw.drawFrame(s)
 	if aiming and s.advText then hud.advantage(s.advText) end
 	-- the clock, always: the arm while aiming, the last throw's dots after it
 	local st = dialState(s, aiming)
-	hud.clock(st)
+	if s.gesture == "timed" then hud.bar(st) else hud.clock(st) end
 	s.promptText = st.prompt    -- (self-tests read it)
-	local sw = s.swing
+	local sw = (s.gesture == "timed") and s.timed or s.swing
 	s.hintText = nil
 	if aiming and s.watching then
 		hud.prompt("WATCH", true)
@@ -2178,6 +2277,10 @@ function throw.drawFrame(s)
 		elseif sw.phase == "idle" and s.mode == "aim" and crank.nudgeShown(s.nudge, throw.tune) then
 			s.hintText = s.nudgeText    -- (self-tests read it)
 			hud.hint(s.nudgeText)
+		-- a timed throw that threw nothing: why, for a moment
+		elseif sw.phase == "idle" and s.mode == "aim" and s.timedNoteT > 0 and s.timedNote then
+			s.hintText = s.timedNote
+			hud.hint(s.timedNote)
 		end
 		if s.input:docked() then hud.crankPrompt() end
 	elseif s.last then

@@ -1,0 +1,147 @@
+-- The timed throw on the crank (device/timedcrank): wind, start, release, and the flick
+-- core/swing measures.
+import "device/timedcrank"
+import "core/swing"
+local timed, swing = tw.timedcrank, tw.swing
+
+local DT = 1 / 50
+
+-- a fresh state with the start rule `how` ("forward" by default), restored after
+local function with(how, fn)
+	local was = timed.tune.start
+	timed.tune.start = how or "forward"
+	local ok, err = pcall(fn, timed.new())
+	timed.tune.start = was
+	if not ok then error(err, 0) end
+end
+
+-- wind `deg` back over `frames` frames
+local function wind(T, deg, frames)
+	local ev
+	for _ = 1, frames do ev = timed.update(T, -deg / frames, DT, false) or ev end
+	return ev
+end
+
+test("timedcrank: the numbers are the web's and the iPhone's", function()
+	local t = timed.tune
+	expect.eq(t.sweep, 400)
+	expect.eq(t.maxBack, 175)
+	expect.eq(t.minBack, 20)
+	expect.eq(t.cap, 180)
+	expect.eq(t.flickDps, 1300)
+	expect.eq(t.hz, 120)
+	expect.eq(t.start, "button", "Jamie, 2026-12-04: the D-pad starts it")
+end)
+
+test("timedcrank: the crank back winds the arm, and it stays where it is left", function()
+	with("forward", function(T)
+		wind(T, 90, 30)
+		expect.eq(T.phase, "winding")
+		expect.near(T.back, 90, 1e-9)
+		expect.near(T.arm, -90, 1e-9)
+		for _ = 1, 50 do timed.update(T, 0, DT, false) end
+		expect.eq(T.phase, "winding", "held still: still wound")
+		expect.near(T.back, 90, 1e-9)
+		wind(T, 300, 10)
+		expect.eq(T.back, 175, "capped at maxBack")
+	end)
+end)
+
+test("timedcrank: forward past startDeg starts the swing from the arm as wound", function()
+	with("forward", function(T)
+		wind(T, 120, 20)
+		expect.eq(timed.update(T, 6, DT, false), nil, "6 forward: easing off")
+		expect.near(T.back, 114, 1e-9)
+		expect.eq(timed.update(T, 6, DT, false), "start", "12 forward in one go starts it")
+		expect.eq(T.phase, "swinging")
+		expect.near(T.back, 120, 1e-9, "the start turn does not ease the arm off")
+	end)
+end)
+
+test("timedcrank: the sweep is 400 a second and the press is judged mid-frame", function()
+	with("forward", function(T)
+		wind(T, 100, 20)
+		timed.update(T, 12, DT, false)
+		-- 25 frames: 0.5 s swept, 200 degrees, the arm at +100
+		for _ = 1, 24 do expect.eq(timed.update(T, 30, DT, false), nil) end
+		expect.eq(timed.update(T, 0, DT, true), "release")
+		expect.near(T.stop, -100 + 400 * (0.5 - DT / 2), 1e-9)
+		expect.near(T.back, 100, 1e-9)
+	end)
+end)
+
+test("timedcrank: too early, too late and too short throw nothing", function()
+	with("forward", function(T)
+		wind(T, 100, 20)
+		timed.update(T, 12, DT, false)
+		expect.eq(timed.update(T, 0, DT, true), "letdown")
+		expect.eq(T.why, "early")
+		expect.eq(T.phase, "idle")
+	end)
+	with("forward", function(T)
+		wind(T, 100, 20)
+		timed.update(T, 12, DT, false)
+		local ev
+		for _ = 1, 50 do ev = timed.update(T, 0, DT, false); if ev then break end end
+		expect.eq(ev, "late", "swept past 12 o'clock")
+		expect.eq(T.why, "late")
+	end)
+	with("forward", function(T)
+		wind(T, 15, 5)
+		expect.eq(timed.update(T, 12, DT, false), "letdown")
+		expect.eq(T.why, "pull")
+	end)
+end)
+
+test("timedcrank: the other start rules", function()
+	with("stop", function(T)
+		wind(T, 90, 10)
+		local ev
+		for i = 1, 20 do
+			ev = timed.update(T, 0, DT, false)
+			if ev then expect.eq(i, 13, "a quarter second still"); break end
+		end
+		expect.eq(ev, "start")
+	end)
+	with("button", function(T)
+		wind(T, 90, 10)
+		expect.eq(timed.update(T, 30, DT, false), nil, "forward eases off, never starts")
+		expect.near(T.back, 60, 1e-9)
+		expect.eq(timed.update(T, 0, DT, true), "start")
+		for _ = 1, 10 do timed.update(T, 0, DT, false) end
+		expect.eq(timed.update(T, 0, DT, true), "release", "the next press releases")
+	end)
+end)
+
+test("timedcrank: the flick gives core/swing the back and stop as given, full and steady", function()
+	local sw = swing.new()
+	local n, sum = 0, 0
+	local ev = timed.flick(sw, 110, 75, function(dt, d) n = n + 1; sum = sum + d end)
+	expect.eq(ev, "release")
+	local r = sw.result
+	expect.near(r.back, 110, 1e-9)
+	expect.near(r.releaseAngle, 75, 1e-9)
+	expect.near(r.flickDps, 1300, 1e-6)
+	expect.near(r.flickFrac, 1, 1e-9)
+	expect.near(r.smoothness, 1, 1e-9)
+	expect.eq(r.how, "stopped")
+	-- the recorder's samples: the wind-up and the flick, raw crank sign
+	expect.near(sum * swing.tune.forwardSign, 75, 1e-9)
+	expect.eq(n, 1 + math.ceil(185 / 1300 * 120) + 2)
+end)
+
+test("timedcrank: the recorded flick replays as thrown (core/swing.replay)", function()
+	local sw, samples = swing.new(), {}
+	timed.flick(sw, 110, 75, function(dt, d) samples[#samples + 1] = dt; samples[#samples + 1] = d end)
+	local ev, r = swing.replay(samples)
+	expect.eq(ev, "release")
+	expect.near(r.back, 110, 1e-9)
+	expect.near(r.releaseAngle, 75, 1e-6)
+	expect.near(r.flickDps, 1300, 1e-6)
+end)
+
+test("timedcrank: a flick to 12 o'clock is core/swing's sky ball", function()
+	local sw = swing.new()
+	expect.eq(timed.flick(sw, 90, 180), "release")
+	expect.eq(sw.result.how, "sky")
+end)

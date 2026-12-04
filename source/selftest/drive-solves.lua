@@ -83,6 +83,9 @@ for f = 141, 180 do QUIET[f] = "the crank" end
 st.scenarios["drive-solves"] = {
 	step = function(ctx)
 		if not ctx.scene then
+			-- the crank as a clock: its drive is thrown at the floor, under the timed throw's
+			-- earliest release (1 degree, as the web's)
+			throw.tune.gesture = "clock"
 			local S = steps()
 			ctx.steps = S
 			local s = throw.new(tw.input.scripted(S))

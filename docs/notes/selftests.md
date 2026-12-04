@@ -210,6 +210,16 @@ Subsystem notes moved out of `AGENTS.md` (2026-11-17). The hard rules are also i
   skipped on alternate frames (`throw.tune.halfRateM` 9) and the thrown plan is a fresh
   solve for the circle at the release, with the release frame a skipped one in `-odd` and
   a solved one in the other.
+- The timed throw (docs/notes/throw.md "The timed throw"; the default gesture since
+  2026-12-04): `timed-throw` (wound into the power target, A starts the swing and A again
+  releases it on the release target's centre: PRESS! then PRESS ON THE MARK!, a full steady
+  flick, ON ON, a base kubb down) and `timed-late` (no press: TOO LATE: PRESS SOONER; a
+  press before the bottom: TOO EARLY; nothing thrown). Scenarios about the crank as a clock
+  set `gesture = "clock"` (`throwScenario`): aim-arc, aim-halfrate, clock-letdown,
+  clock-throw, crank-flip, crank-flip-mid, crank-nudge, drive-solves (its drive at the
+  1.5 m floor, 0.34 degrees, is under the timed throw's earliest release), gauge,
+  gauge-ghost, helicopter, howto, rearm, windup. The rest throw with `input.swingSteps`,
+  the timed swing under the timed gesture.
 - The throw ("The throw" below): `clock-throw` (point and throw, no A or B: the default
   target, stance and arc, wound into the power target and stopped on the release target,
   the default arc for 8 m, 4 o'clock since engine 0.10 (3 o'clock before); a base

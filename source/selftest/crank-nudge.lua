@@ -12,6 +12,7 @@ local f = tw.swing.tune.forwardSign
 local seen = {}
 
 st.scenarios["crank-nudge"] = st.throwScenario {
+	gesture = "clock", -- the crank as a clock (throw.tune.gesture)
 	setup = function(s) throw.setMenuName(s, "PITCH") end,
 	script = function(s)
 		local steps = { { n = 3 } }
