@@ -23,6 +23,12 @@ Subsystem notes moved out of `AGENTS.md` (2026-11-17). The hard rules are also i
 - The SDK Simulator opens an attached Playdate serial port at launch. The Makefile starts each
   self-test Simulator under the macOS profile in `tools/selftest.sb`. It denies device serial
   access and the mounted Playdate disk while allowing the simulated Disk/Data and frame outputs.
+- On Linux (the Throwing Wood cloud environment) the Makefile takes the SDK from
+  `PLAYDATE_SDK_PATH`, else `/opt/playdate-sdk` (the environment's setup script installs
+  SDK 3.1.2 there with the Simulator's WebKit and Xvfb), Lua and Node from PATH, and runs
+  each Simulator under `xvfb-run -a` in place of the macOS sandbox profile. The frame sizes
+  are read by `tools/pngsize.mjs` on both. The Linux Simulator writes the same marker in
+  `$SDK/Disk/Data/com.throwingwood.playdate/selftest/`.
 - Screenshots for Jamie are the 2x frames. The 1x frames are for agent checks.
 - Film mode: with `film=1` after `out=` the runner also saves every frame (1x) as
   `<out>/<name>-f00001.png` and on, 50 to a second of shown time (the scripted input's

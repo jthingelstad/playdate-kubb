@@ -52,7 +52,9 @@ stands, the listing assets and the accessibility disclosure).
 
 Tools are called by full path: SDK at `~/Developer/PlaydateSDK` (no `PLAYDATE_SDK_PATH`),
 `/opt/homebrew/opt/lua@5.4/bin/lua5.4` (keg-only), `/opt/homebrew/bin/node`. Install
-nothing else without asking.
+nothing else without asking. On Linux (the cloud environment) the Makefile uses
+`$PLAYDATE_SDK_PATH` or `/opt/playdate-sdk`, `lua5.4` and `node` from PATH, and runs
+`make selftest` headless under `xvfb-run` (`docs/notes/selftests.md`).
 
 ## Modules and `import`
 
