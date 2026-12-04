@@ -13,6 +13,8 @@
 --           a surface)
 --   nerves  true: the player's throws get the nerves (off in self-tests
 --           otherwise: the runner sets tw.scenes.throw.nerves)
+--   gesture "clock": a scenario about the crank as a clock (throw.tune.gesture, set before
+--           the scene is made; each scenario is a launch of its own). Else the timed throw.
 -- The scenario ends when every shot is taken (or fails after maxFrames).
 -- It also times update + draw per frame and appends avg/max ms to the marker.
 import "core/tw"
@@ -30,6 +32,7 @@ function tw.selftest.throwScenario(def)
 		nerves = def.nerves,
 		step = function(ctx)
 			if not scene then
+				if def.gesture then throw.tune.gesture = def.gesture end
 				local steps = (type(def.script) == "table") and def.script or {}
 				scene = throw.new(tw.input.scripted(steps, nil, def.startPos))
 				if def.setup then def.setup(scene) end

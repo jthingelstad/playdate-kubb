@@ -10,6 +10,7 @@ local seen = {}
 local sol
 
 tw.selftest.scenarios.gauge = tw.selftest.throwScenario {
+	gesture = "clock", -- the crank as a clock (throw.tune.gesture)
 	-- wound slowly, 2 degrees a frame, to 25 past the target, then a flick to 3 o'clock
 	-- (past the release target since engine 0.10's arc for 8 m, 4 o'clock: it only has to throw)
 	script = function(s)

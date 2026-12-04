@@ -212,6 +212,50 @@ this throw: "HOW TO THROW" below).
   `releaseV`, `steady`, the nerves' `sideDeg`, `lenShare`, `sideV`, `lenV`, `distance`, and a drill's `mode`, marker, landing, rest and
   thrower. `frames.jsonl` is unchanged.
 
+## The timed throw
+
+The one throw on every client (Jamie and Tyler, 2026-12-03 and 12-04: "it is time for us to
+anchor on that and now figure out how to get to a single throwing mechanism"); the web's
+`src/game/timed.js` and the iPhone's `TimedThrow.swift` are the reference, number for number.
+On the Playdate (`device/timedcrank`, the scene's `throw.tune.gesture = "timed"`, the
+default; `"clock"` keeps the crank as a clock below while the timed throw is tried):
+
+- **Wind**: the crank turned back winds the arm, one crank degree an arm degree, up to
+  `maxBack` (175); the arm stays where the crank leaves it. No arming at the bottom of the
+  turn: the crank is read for its change, not its position.
+- **Start**: a press of the D-pad (any direction), A or B once wound past `minBack` (20)
+  starts the swing (Jamie, 2026-12-04, decision 6: "D-pad starts it": the right hand
+  cranks, the left thumb starts and releases; A and B for a player who lets go of the crank
+  first). Wound short of `minBack` the D-pad still moves the circle. It is one tune value,
+  `timedcrank.tune.start` (`"button"`); `"forward"` (a forward turn of `startDeg`) and
+  `"stop"` (the crank held still `stopS`) were built to try and are not chosen. A forward
+  turn eases the arm off.
+- **Release**: once started the arm sweeps forward at `sweep` (400 degrees a second, every
+  throw level; Easy and Hard change only the engine's bars) whatever the crank does, and a
+  press of the D-pad, A or B releases it. While it sweeps those buttons do nothing else.
+  Before the bottom of the turn is TOO EARLY, past 12 o'clock (`cap`, 180) TOO LATE: PRESS
+  SOONER; both throw nothing and say so in the hint for `timedNoteS`.
+- **The press's time**: the Playdate has no time stamp on a button, so a press is seen at
+  the start of the frame after it; it is judged at the middle of that frame (`t - dt / 2`),
+  unbiased and within half a frame (10 ms at 50 fps, 8 degrees of sweep a frame). The web
+  and the iPhone judge on the event's own time.
+- **To the engine**: nothing new. At the release the throw is a clean full flick from the
+  wound arm to where the sweep had reached (`timedcrank.flick`: `flickDps` 1300 in steps
+  of at most 1/`hz` s), fed to `core/swing`, so `launch(s, s.swing.result)` is the clock's:
+  full flick, smoothness 1, no helicopter from the hand. The trace recorder gets the flick's
+  samples, so a trace replays as thrown.
+- **The bar** (`hud.bar`, in the clock's place): the arm from 12 o'clock forward at the top
+  down through home to `maxBack` at the foot, at the right edge (`hud.tune.bar`). The power
+  target is striped, the release target solid, both with end marks; the short wind is the
+  dead zone's dots, overpowered the hatch; a white slit is the drive's knee. The knob is the
+  arm: where the crank left it, then sweeping up. The last throw's wind and release are
+  hollow notches. The prompt and the hint stand left of it.
+- **Self-tests**: `input.swingSteps` gives a timed swing under the timed gesture
+  (`input.timedSteps`: a press of A starts it, the release's frame time cut so the release is judged exactly where
+  asked); a scenario about the clock itself sets `s.gesture = "clock"`.
+- **Not yet**: HOW TO THROW's words are the clock's and live in the core (`core/howto`), so
+  they change in kubb-engine.
+
 ## The drive
 
 Kubb Engine 0.16 (kubb-engine's docs/notes/throw.md "The drive", docs/CLIENTS.md "0.16 on

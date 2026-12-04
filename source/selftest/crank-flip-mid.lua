@@ -11,6 +11,7 @@ local throw = tw.scenes.throw
 local seen = {}
 
 st.scenarios["crank-flip-mid"] = st.throwScenario {
+	gesture = "clock", -- the crank as a clock (throw.tune.gesture)
 	-- built at load, with today's sign
 	script = { { n = 3 }, st.windup(120, 20), { n = 10 },
 		st.flick { 8, 16, 24, 24, 24, 24, 24, 24, 24, 24 }, { n = 40 } },

@@ -99,6 +99,16 @@ hud.tune = {
 	-- under the knee (half past 5), DRIVE -5° white on black, in the result flag's
 	-- place (no result shows while aiming), widening to the left
 	arcChip = { x = 240, y = 199, w = 76, h = 15 },
+	-- The timed throw's bar (hud.bar, 2026-12-04: the web's and the iPhone's rail stood up at
+	-- the right edge, in place of the clock): the arm from cap (180, forward, at the top) down
+	-- through the bottom of the turn (home) to maxBack (175, wound, at the foot), a white
+	-- track in a 2 px frame with a drop shadow. The knob is the arm: where the crank left it,
+	-- then sweeping up. With the bar the prompt and the hint stand left of it (promptBar,
+	-- hintRight).
+	bar = { x = 386, y0 = 22, y1 = 234, w = 10, frame = 2, top = 180, foot = 175, mark = 5, minH = 4,
+		knobW = 10, knobH = 5, kneeDeg = 15 },
+	promptBar = { x = 288, y = 158, w = 70, h = 15 },
+	hintBarRight = 362,
 	readoutX = 4, readoutY = 17,  -- the System Menu "Readout" line, just under the rail
 	cardPad = 10, cardGap = 6, cardRise = 20,              -- hand-off and winner card: padding,
 	                                                       -- line gap, px above screen center
@@ -297,14 +307,16 @@ local promptPlate = newPlate(0, 0, 0, 0)
 -- black (FLICK). The flag widens to its text, from its left edge.
 function hud.prompt(s, inverted)
 	if not s then return end
-	local t, P = hud.tune.prompt, promptPlate
-	if P.k1 ~= s or P.k2 ~= inverted or not hud.tune.cache then
-		-- a longer prompt widens the flag; past the screen's edge it moves left
+	local bar = hud.barShown
+	local t, P = bar and hud.tune.promptBar or hud.tune.prompt, promptPlate
+	if P.k1 ~= s or P.k2 ~= inverted or P.k3 ~= bar or not hud.tune.cache then
+		-- a longer prompt widens the flag; past the screen's edge (or the bar) it moves left
 		local w = max(t.w, hud.labelFont():getTextWidth(s) + 10)
 		if w + hud.tune.shadow ~= P.w then P.img = nil end
-		P.x, P.y, P.w, P.h = min(t.x, 398 - hud.tune.shadow - w), t.y, w + hud.tune.shadow, t.h + hud.tune.shadow
+		local right = bar and (t.x + t.w) or (398 - hud.tune.shadow)
+		P.x, P.y, P.w, P.h = min(t.x, right - w), t.y, w + hud.tune.shadow, t.h + hud.tune.shadow
 	end
-	if plateBegin(P, s, inverted) then
+	if plateBegin(P, s, inverted, bar) then
 		flagIn(0, 0, P.w - hud.tune.shadow, t.h, s, inverted)
 		plateEnd(P)
 	end
@@ -528,8 +540,8 @@ function hud.hint(text)
 			P = newPlate(0, t.y, w + sh, t.h + sh)
 			hintPlate = P
 		end
-		P.x = t.right - sh - w
 	end
+	P.x = (hud.barShown and hud.tune.hintBarRight or t.right) - sh - (P.w - sh)
 	if plateBegin(P, text) then
 		flagIn(0, 0, P.w - sh, t.h, text, false)
 		plateEnd(P)
@@ -861,6 +873,144 @@ function hud.clock(st)
 		gfx.fillCircleAtPoint(cx, cy, t.hub)
 		finish(L)
 	end
+	hud.barShown = false
+	if st.prompt then hud.prompt(st.prompt, st.prompt:sub(-1) == "!") end
+end
+
+-- ---------- the timed throw as a bar (hud.tune.bar) ----------
+
+local bt = hud.tune.bar
+local barLayer = newLayer(bt.x - bt.mark - bt.knobW - 4, bt.y0 - 8, 399, bt.y1 + 8)
+local barKey = {}
+local barImg = nil
+local barFaceKey = {}
+
+-- The screen row for an arm angle (forward degrees from the bottom of the turn: + up).
+local function barY(arm)
+	local t = hud.tune.bar
+	if arm > t.top then arm = t.top elseif arm < -t.foot then arm = -t.foot end
+	return floor(t.y0 + (t.top - arm) * (t.y1 - t.y0) / (t.top + t.foot) + 0.5)
+end
+hud.barY = barY
+
+-- A band on the track (screen x, w; offset oy) between arm angles a0 < a1: a zone in its
+-- pattern across the track; a target standing `mark` px out to the left of it as well, at
+-- least minH px tall so a narrow one still reads (a 4 degree band at 8 m is 2 px), grey in
+-- a black outline (`hollow`: the power target) or solid black (the release target).
+local function barBand(x, w, oy, a0, a1, pattern, mark, hollow)
+	local ya, yb = barY(a1) + oy, barY(a0) + oy
+	if mark then
+		local minH = hud.tune.bar.minH
+		if yb - ya + 1 < minH then
+			local mid = (ya + yb) // 2
+			ya = mid - minH // 2
+			yb = ya + minH - 1
+		end
+		if hollow then
+			gfx.setPattern(GREY)
+			gfx.fillRect(x - mark, ya, w + mark, yb - ya + 1)
+			gfx.setColor(BLACK)
+			gfx.drawRect(x - mark, ya, w + mark, yb - ya + 1)
+		else
+			gfx.setColor(BLACK)
+			gfx.fillRect(x - mark, ya, w + mark, yb - ya + 1)
+		end
+		return
+	end
+	if yb - ya < 1 then yb = ya + 1 end
+	gfx.setPattern(pattern)
+	gfx.fillRect(x, ya, w, yb - ya + 1)
+	gfx.setColor(BLACK)
+end
+
+-- The track with its zones, targets, home, knee and last marks, at screen position plus
+-- (ox, oy) (an image's offset).
+local function drawBar(ox, oy, pLo, pHi, rLo, rHi, dead, over, lastBack, lastStop)
+	local t, sh = hud.tune.bar, hud.tune.shadow
+	local x, y0, y1, w, f = t.x + ox, t.y0 + oy, t.y1 + oy, t.w, t.frame
+	gfx.setColor(BLACK)
+	gfx.fillRect(x - f + sh, y0 - f + sh, w + 2 * f, y1 - y0 + 2 * f)
+	gfx.fillRect(x - f, y0 - f, w + 2 * f, y1 - y0 + 2 * f)
+	gfx.setColor(WHITE)
+	gfx.fillRect(x, y0, w, y1 - y0)
+	-- the zones: too short a wind to swing, and overpowered
+	if dead and dead > 0 then barBand(x, w, oy, -dead, 0, DEAD) end
+	if over and over < t.foot then barBand(x, w, oy, -t.foot, -over, HATCH) end
+	-- the targets: the power band grey in an outline, the release band solid
+	if pLo and pHi and pHi > pLo then barBand(x, w, oy, -pHi, -pLo, nil, t.mark, true) end
+	if rLo and rHi and rHi > rLo then barBand(x, w, oy, rLo, rHi, nil, t.mark) end
+	-- home (the bottom of the turn) and the drive's knee: a notch across the track
+	gfx.setColor(BLACK)
+	gfx.fillRect(x - 3, barY(0) + oy - 1, w + 3, 2)
+	if t.kneeDeg then
+		local ky = barY(t.kneeDeg) + oy
+		gfx.setColor(WHITE)
+		gfx.fillRect(x, ky, w, 1)
+	end
+	-- the last throw: a hollow box left of the track where it was wound to and where it left
+	for i = 1, 2 do
+		local a = nil
+		if i == 1 and lastBack then a = -lastBack elseif i == 2 and lastStop then a = lastStop end
+		if a then
+			local yy = barY(a) + oy
+			gfx.setColor(WHITE)
+			gfx.fillRect(x - 15, yy - 3, 7, 7)
+			gfx.setColor(BLACK)
+			gfx.drawRect(x - 15, yy - 3, 7, 7)
+		end
+	end
+end
+
+-- The timed throw as a bar (aiming only), in place of hud.clock and from the same state
+-- (st's fields above: phase, arm, back, the targets, deadDeg, overDeg, lastBack,
+-- lastStop, prompt). The track, zones, targets and last marks are one image keyed on those;
+-- the knob, the arm, is a pointer drawn over it left of the track. A layer, as the clock.
+function hud.bar(st)
+	local t = hud.tune.bar
+	local phase = st.phase
+	local live = (phase == "winding" or phase == "swinging")
+	local arm = live and q(st.arm or 0) or 0
+	local pLo, pHi, rLo, rHi = q(st.powerLo), q(st.powerHi), q(st.releaseLo), q(st.releaseHi)
+	local dead, over, lb, ls = q(st.deadDeg), q(st.overDeg), q(st.lastBack), q(st.lastStop)
+	local K = barKey
+	local same = K[1] == phase and K[2] == arm and K[4] == pLo and K[5] == pHi and K[6] == rLo
+		and K[7] == rHi and K[8] == dead and K[9] == over and K[10] == lb and K[11] == ls
+	K[1], K[2], K[4], K[5], K[6], K[7], K[8], K[9], K[10], K[11] = phase, arm, pLo, pHi, rLo, rHi, dead, over, lb, ls
+	local L = barLayer
+	if begin(L, same) then
+		if not hud.tune.cache then
+			drawBar(0, 0, pLo or nil, pHi or nil, rLo or nil, rHi or nil, dead or nil, over or nil, lb or nil, ls or nil)
+		else
+			local F = barFaceKey
+			if not barImg or F[1] ~= pLo or F[2] ~= pHi or F[3] ~= rLo or F[4] ~= rHi or F[5] ~= dead
+				or F[6] ~= over or F[7] ~= lb or F[8] ~= ls then
+				F[1], F[2], F[3], F[4], F[5], F[6], F[7], F[8] = pLo, pHi, rLo, rHi, dead, over, lb, ls
+				barImg = barImg or gfx.image.new(L.w, L.h, CLEAR)
+				barImg:clear(CLEAR)
+				gfx.pushContext(barImg)
+				drawBar(-L.x, -L.y, pLo or nil, pHi or nil, rLo or nil, rHi or nil, dead or nil, over or nil,
+					lb or nil, ls or nil)
+				gfx.popContext()
+			end
+			barImg:draw(L.x, L.y)
+		end
+		-- the knob: the arm, a pointer left of the track (so the band it points at stays
+		-- in sight), solid once wound and while it sweeps, hollow at home while idle
+		local ky = barY(arm)
+		local x1 = t.x - t.mark - 1
+		local x0 = x1 - t.knobW
+		if live then
+			gfx.setColor(WHITE)
+			gfx.fillTriangle(x0 - 1, ky - t.knobH - 1, x0 - 1, ky + t.knobH + 1, x1 + 1, ky)
+			gfx.setColor(BLACK)
+			gfx.fillTriangle(x0, ky - t.knobH, x0, ky + t.knobH, x1, ky)
+		else
+			gfx.setColor(BLACK)
+			gfx.drawTriangle(x0, ky - t.knobH, x0, ky + t.knobH, x1, ky)
+		end
+		finish(L)
+	end
+	hud.barShown = true
 	if st.prompt then hud.prompt(st.prompt, st.prompt:sub(-1) == "!") end
 end
 

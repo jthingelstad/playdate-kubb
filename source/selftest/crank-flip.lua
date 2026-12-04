@@ -14,6 +14,7 @@ local throw = tw.scenes.throw
 local seen = {}
 
 st.scenarios["crank-flip"] = st.throwScenario {
+	gesture = "clock", -- the crank as a clock (throw.tune.gesture)
 	setup = function(s) throw.flipCrank(s) end,
 	script = function(s)
 		local flipped = tw.swing.tune.forwardSign

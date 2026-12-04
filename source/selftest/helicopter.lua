@@ -12,6 +12,7 @@ local st = tw.selftest
 local landedAt = nil
 
 st.scenarios.helicopter = st.throwScenario {
+	gesture = "clock", -- the crank as a clock (throw.tune.gesture)
 	script = function(s) return st.planned(s, 40, 0, 200, { shaky = true }) end,
 	shots = {
 		function(s) return s.mode == "flight" and tw.flight.progress(s.flight) >= 0.5 end,

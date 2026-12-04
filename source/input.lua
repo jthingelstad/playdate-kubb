@@ -17,6 +17,7 @@
 -- Button names: "left", "right", "up", "down", "a", "b".
 import "core/tw"
 import "core/swing"
+import "device/timedcrank"
 
 local input = {}
 
@@ -61,6 +62,7 @@ end
 --   docked = true           the crank is folded away
 --   home = true             on the step's first frame the crank turns straight
 --                           to the bottom of the turn (180) by the short way
+--   dt = s                  this step's frames last s seconds (else the fixed dt)
 -- dt is fixed (1/50 s by default). After the last step: nothing held, no crank.
 -- The crank starts at startPos (default 180, the bottom) and its position
 -- follows the scripted changes.
@@ -109,7 +111,7 @@ function input.scripted(steps, dt, startPos)
 	function p:crank() return self.d or 0 end
 	function p:crankPos() return self.pos end
 	function p:docked() return self.cur.docked == true end
-	function p:dt() return self.fixed end
+	function p:dt() return self.cur.dt or self.fixed end
 	function p:finished() return self.steps[self.i] == nil end
 	return p
 end
@@ -123,8 +125,39 @@ end
 -- arm stops exactly there and core/swing measures back and releaseAngle as
 -- given. `shaky` alternates fast and slow frames (a stuttered flick). The
 -- crank sign (swing.tune.forwardSign) is applied here. Returns a new list.
+-- The same for the timed throw (device/timedcrank; the throw scene's gesture "timed", its
+-- default): the crank home and the lead, wound `back` over `frames`, `pause` still, the
+-- swing started by timedcrank.tune.start (a forward turn of startDeg + 2, the still wait,
+-- or a press of A), then still frames and a press of A timed so the release is judged at
+-- exactly `release` (its frame's dt is cut to fit: the press counts at the middle of the
+-- frame it falls in). opts.dt is the scripted frame time (1/50).
+function input.timedSteps(back, release, opts)
+	opts = opts or {}
+	local sign = tw.swing.tune.forwardSign
+	local T = tw.timedcrank.tune
+	local frames, d = opts.frames or 30, opts.dt or (1 / 50)
+	local steps = { { home = true } }
+	if (opts.lead or 5) > 0 then steps[#steps + 1] = { n = opts.lead or 5 } end
+	steps[#steps + 1] = { crank = -sign * back / frames, n = frames }
+	if (opts.pause or 5) > 0 then steps[#steps + 1] = { n = opts.pause or 5 } end
+	if T.start == "forward" then
+		steps[#steps + 1] = { crank = sign * (T.startDeg + 2) }
+	elseif T.start == "stop" then
+		steps[#steps + 1] = { n = math.ceil(T.stopS / d) + 1 }
+	else
+		steps[#steps + 1] = { press = { "a" } }
+	end
+	local E = (back + release) / T.sweep
+	local n = math.max(0, math.ceil(E / d - 1e-9) - 1)
+	if n > 0 then steps[#steps + 1] = { n = n } end
+	steps[#steps + 1] = { press = { "a" }, dt = 2 * (E - n * d) }
+	return steps
+end
+
 function input.swingSteps(back, release, opts)
 	opts = opts or {}
+	local th = tw.scenes and tw.scenes.throw
+	if not opts.clock and th and th.tune.gesture == "timed" then return input.timedSteps(back, release, opts) end
 	local sign = tw.swing.tune.forwardSign
 	local frames, peak = opts.frames or 30, opts.peak or 24
 	local steps = {}

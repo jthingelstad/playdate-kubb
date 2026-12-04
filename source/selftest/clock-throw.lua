@@ -13,6 +13,7 @@ local st = tw.selftest
 local promptSeen
 
 st.scenarios["clock-throw"] = st.throwScenario {
+	gesture = "clock", -- the crank as a clock (throw.tune.gesture)
 	script = function(s) return st.planned(s) end,
 	shots = {
 		function(s, f) return f == 3 end,

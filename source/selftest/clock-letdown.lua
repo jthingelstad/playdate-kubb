@@ -11,6 +11,7 @@ local st = tw.selftest
 local f = tw.swing.tune.forwardSign
 
 st.scenarios["clock-letdown"] = st.throwScenario {
+	gesture = "clock", -- the crank as a clock (throw.tune.gesture)
 	script = {
 		{ n = 3 },
 		st.windup(120, 20),                 -- frames 4 to 23
