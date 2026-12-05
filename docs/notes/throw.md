@@ -834,5 +834,14 @@ does so steadily. `source/scenes/throw.lua` and `source/core/playback.lua`:
   holds the picture and the camera's aim there, gives the physics `tailPeriod` per frame,
   and when the world is at rest it jumps to the end. Starved frames in the tail are not
   counted.
+- A held frame (`holdStarved`, 2026-12-05): when the physics is starved and has recorded
+  no new frame, the time shown does not move, and the frame used to redraw the same
+  pieces (about 28 ms) with only the camera's slew changed. Now such a frame is not
+  drawn: the screen keeps the last picture and the physics gets the rest of
+  `framePeriod`. On the device (throws only, build 26; rest s and starved frames, five
+  throws each): cluster 5m 9.12 and 21 to 8.89 and 15 (6 frames not drawn), cluster 1m
+  11.59 and 44 to 11.06 and 33 (9), drive 1.5m 8.22 and 26 to 7.98 and 19 (6); the 8 m
+  base and the drill never starve and are the same within the spread. The performance
+  check prints the count as "not drawn". Only on the device's clock.
 - Self-tests and the desktop use scripted input, which has no device clock: they get
   `physicsBudget` per frame, as before.
