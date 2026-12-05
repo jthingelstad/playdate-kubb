@@ -167,3 +167,17 @@ update 278 ms of it); memory after collection 1952 to 2174 KB.
 | `run1-build-26-engine-1.13.3-autobench.txt` | the autobench: `autobench done` |
 | `run1-build-26-engine-1.13.3-perfbench.txt` | the performance check: `perfbench done`, throws at the 300 s cap |
 | `run1-build-26-engine-1.13.3-soak.txt` | the soak: `soak done` |
+
+## 2026-12-05
+
+Game 1.7.0 build 26 (Kubb Engine 1.13.3), the performance check again with the throws
+section's cap at 900 s (#197), so the throws ran to the end. Median live-frame mean and
+release to rest, against build 23 and #189's build on 2026-12-02: the 5 m cluster 57.8 ms,
+9.58 s (57.4, 8.55; 54.3, 9.68); the 1 m cluster 58.5 ms, 11.94 s (57.8, 11.01; 56.8,
+11.84); the 1.5 m drive 57.3 ms, 8.71 s (57.9, 7.52; 55.0, 8.75); the 8 m base 51.8 ms,
+3.42 s (51.7, 3.15; 49.1, 3.46); the drill 43.8 ms, 7.94 s (43.4, 6.98; 42.0, 9.75). Memory
+after a full collection 1889 KB.
+
+| Bench file | Run |
+| --- | --- |
+| `run1-build-26-cap900-perfbench.txt` | the performance check: `perfbench done`, every throw line |
