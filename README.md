@@ -1,7 +1,8 @@
 # Kubb: Throwing Wood
 
-Kubb, the lawn game with batons and a king, on the Playdate. Wind the crank back, flick it
-forward and let the baton go. Play a friend by passing the Playdate back and forth, or take on
+Kubb, the lawn game with batons and a king, on the Playdate. Wind the crank back for
+distance, press the D-pad to start the swing and press again on the mark to let the baton
+go. Play a friend by passing the Playdate back and forth, or take on
 the Playdate itself. Every finished game is saved as a score sheet in Planet Kubb Notation.
 
 Play it: test builds to sideload are at https://playdate.thingelstad.xyz/throwing-wood/.
