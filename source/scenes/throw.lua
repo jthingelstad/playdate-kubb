@@ -270,13 +270,6 @@ function throw.defaultLayout()
 	return l
 end
 
--- How high a box's center sits on the ground at this orientation: its
--- half-extent along z (body.lowestZ for a box, what world.addPiece rests it at).
-local function restZ(it, qw, qx, qy, qz)
-	local _, _, _, _, _, _, r31, r32, r33 = tw.quat.toMatrix(qw, qx, qy, qz)
-	return abs(r31) * it.hx + abs(r32) * it.hy + abs(r33) * it.hz
-end
-
 -- A kubb standing plumb is drawn in its seat (core 1.0: world.seat, up to the
 -- surface's `seat` degrees), the pose world.addPiece will give it when the
 -- throw's world is built from these items, so nothing steps at a throw's first
@@ -297,7 +290,7 @@ function throw.standUp(s)
 		end
 		local yaw = (p.yaw or 0) / 2
 		local qw, qx, qy, qz, seated = seatOf(s, p.kind, p.x, p.y, math.cos(yaw), 0, 0, math.sin(yaw))
-		render.setPose(it, p.x, p.y, seated and restZ(it, qw, qx, qy, qz) or it.hz, qw, qx, qy, qz)
+		render.setPose(it, p.x, p.y, seated and render.restZ(it, qw, qx, qy, qz) or it.hz, qw, qx, qy, qz)
 		it.toppled = false
 		it.base = p.base
 	end
@@ -321,7 +314,7 @@ local function setItem(s, i, p)
 	-- a plumb kubb in its seat (world.addPiece then ignores a given z: it rests
 	-- the seated kubb on its lowest corner)
 	local qw, qx, qy, qz, seated = seatOf(s, p.kind, p.x, p.y, p.qw, p.qx, p.qy, p.qz)
-	render.setPose(it, p.x, p.y, (not seated and p.z) or restZ(it, qw, qx, qy, qz), qw, qx, qy, qz)
+	render.setPose(it, p.x, p.y, (not seated and p.z) or render.restZ(it, qw, qx, qy, qz), qw, qx, qy, qz)
 	it.toppled = p.toppled
 	it.base = nil
 	it.role = p.role

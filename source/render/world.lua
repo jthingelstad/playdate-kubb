@@ -124,6 +124,12 @@ function world.item(id, kind)
 	}
 end
 
+-- Height of a resting box's centre: its half-extent along world z at this orientation.
+function world.restZ(it, qw, qx, qy, qz)
+	local _, _, _, _, _, _, r31, r32, r33 = toMatrix(qw, qx, qy, qz)
+	return math.abs(r31) * it.hx + math.abs(r32) * it.hy + math.abs(r33) * it.hz
+end
+
 function world.setPose(it, x, y, z, qw, qx, qy, qz)
 	-- the same pose again changes nothing (and keeps the caches)
 	if it.pv and x == it.x and y == it.y and z == it.z and qw == it.qw and qx == it.qx and qy == it.qy
