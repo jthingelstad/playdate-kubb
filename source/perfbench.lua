@@ -262,6 +262,7 @@ local function runThrow(y, case)
 		r.up, r.upMax = nf > 0 and upS * 1000 / nf or 0, upM * 1000
 		r.dr, r.drMax = nf > 0 and drS * 1000 / nf or 0, drM * 1000
 		r.tail = tailN
+		r.skipped = s.skipped or 0
 		r.mem, r.memMax = m0, mMax
 		local res = s.result
 		r.toppled = res and #res.toppled or -1
@@ -295,9 +296,9 @@ local function throwLines(y)
 				case.name, fmtSpread(col("toppled"), "%d"), fmtSpread(col("rest"), "%.2f"), fmtSpread(col("frames"), "%d"),
 				fmtSpread(col("tail"), "%d"),
 				fmtSpread(col("mean")), fmtSpread(col("sd")), fmtSpread(col("max")))
-			lines[#lines + 1] = string.format("  %-10s update ms mean %s max %s; draw ms mean %s max %s; starved %s; steps %s at %s ms; memory KB %s, max %s",
+			lines[#lines + 1] = string.format("  %-10s update ms mean %s max %s; draw ms mean %s max %s; starved %s (not drawn %s); steps %s at %s ms; memory KB %s, max %s",
 				"", fmtSpread(col("up")), fmtSpread(col("upMax")), fmtSpread(col("dr")), fmtSpread(col("drMax")),
-				fmtSpread(col("starved"), "%d"), fmtSpread(col("steps"), "%d"), fmtSpread(col("msStep"), "%.2f"),
+				fmtSpread(col("starved"), "%d"), fmtSpread(col("skipped"), "%d"), fmtSpread(col("steps"), "%d"), fmtSpread(col("msStep"), "%.2f"),
 				fmtSpread(col("mem"), "%.0f"), fmtSpread(col("memMax"), "%.0f"))
 		end
 	end

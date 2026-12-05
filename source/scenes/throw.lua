@@ -147,6 +147,11 @@ throw.tune = {
 	-- On the device a hit took 6.7 s release to rest at 40 ms, 4.7 at 60, 4.2
 	-- with no half circle (2026-11-14); in slow motion 60 ms still reads smooth.
 	swingPeriod = 0.060,
+	-- A flight frame whose picture holds (the physics starved and no new frame recorded,
+	-- so the time shown did not move) is not drawn: the screen keeps the last picture and
+	-- the physics gets the rest of the frame instead of a ~29 ms draw of the same pieces
+	-- (2026-12-05). Only on the device's clock; false draws every frame as before.
+	holdStarved = true,
 	instantHold = 0.1,    -- s the rest hold lasts in instant mode (self-tests)
 	knockLate = 0.15,     -- s: a knock this far behind the picture is not played (sound.lua)
 	drillKeep = 10,       -- drilled kubbs kept on the practice pitch; the oldest goes past this
@@ -729,6 +734,8 @@ function throw.new(provider)
 		drawEst = 0.018,         -- s the world and HUD take to draw (estimated per frame)
 		postEst = 0.002,         -- s from the end of the draw to the next frame (the display)
 		held = 0,                -- flight frames the picture held still for the calm tail
+		skipDraw = false,        -- this frame is not drawn (throw.tune.holdStarved)
+		skipped = 0,             -- flight frames not drawn, this throw (holdStarved)
 		baton = { x = 0, y = 0, z = 0, ax = 0, ay = 0, az = 1 },
 		hudState = { playerX = 0, lineY = 0 },
 		burst = tw.render.burst.new(), -- the hit burst (render/burst)
@@ -1309,6 +1316,7 @@ local function fire(s, L, how, sol)
 	frametel.reset(s.ft)
 	s.showTime = 0
 	s.held = 0
+	s.skipped = 0
 	if playdate and not s.instant then playdate.display.setRefreshRate(t.flightRate) end
 	s.result = nil
 	s.focusX, s.focusY = fl.lx, fl.ly
@@ -1526,8 +1534,8 @@ local function flightUpdate(s, dt)
 	-- the physics gets what is left of the frame: the period, less the time
 	-- this update has taken so far and the draw and the display to come
 	local budget = t.physicsBudget
+	local period = t.framePeriod
 	if s.input.raw then
-		local period = t.framePeriod
 		if s.swinging then period = t.swingPeriod end
 		budget = (tail and t.tailPeriod or period) - (s.clock() - s.frameStart) - s.drawEst - s.postEst
 		if budget < t.minBudget then budget = t.minBudget end
@@ -1557,6 +1565,17 @@ local function flightUpdate(s, dt)
 		if pb.done then s.showTime = have else s.held = s.held + 1 end
 	else
 		s.showTime = min(want, have)
+	end
+	-- the picture holds (starved, nothing new recorded): no draw this frame
+	-- (throw.tune.holdStarved), and the physics gets the frame's draw time
+	if t.holdStarved and s.input.raw and not tail and s.showTime == shown and pb.frames > 0 and not pb.done then
+		s.skipDraw = true
+		s.skipped = s.skipped + 1
+		local left = period - (s.clock() - s.frameStart) - s.postEst
+		if left >= t.minBudget then
+			playback.advance(pb, left, s.clock, t.ahead)
+			have = pb.frames * pb.frameDt
+		end
 	end
 	pb.frame = min(pb.frames, floor(s.showTime / pb.frameDt + 0.5))
 	if s.showTime ~= shown or pb.frames == 0 then showAt(s, s.showTime) end
@@ -1635,6 +1654,7 @@ function throw.update(s)
 		s.drawEst = s.drawEst + (d - s.drawEst) * ((d > s.drawEst) and up or 0.25)
 	end
 	s.drawEnd = nil
+	s.skipDraw = false
 	local t = throw.tune
 	if s.cueT > 0 and s.mode == "aim" then
 		s.cueT = s.cueT - dt
@@ -2225,6 +2245,8 @@ function throw.setWind(s, wx, wy, text)
 end
 
 function throw.draw(s)
+	-- a held flight frame (throw.tune.holdStarved): the screen keeps the last picture
+	if s.skipDraw then return true end
 	s.drawStart = s.clock() - (s.frameStart or 0)
 	local ok = throw.drawFrame(s)
 	s.drawEnd = s.clock() - (s.frameStart or 0)
