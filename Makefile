@@ -59,6 +59,7 @@ test-lua:
 test-node:
 	"$(NODE)" tests/node/notation-gate.mjs tests/fixtures/games
 	"$(NODE)" tests/node/gate-rejects.mjs
+	"$(NODE)" --test tests/node/selftest-result.test.mjs
 
 # The core's tests and measuring tools moved to kubb-engine with the core.
 games realgames physfuzz mjref:
@@ -79,27 +80,7 @@ selftest: build
 	  start=$$(date +%s); \
 	  timeout -k 5 $(SIM_TIMEOUT) $(SIMRUN) "$(SIM)" "$(CURDIR)/$(PDX)" selftest=$$s out="$(OUT)" > "$(OUT)/$$s.log" 2>&1; \
 	  rc=$$?; secs=$$(( $$(date +%s) - start )); \
-	  if [ $$rc -eq 124 ] || [ $$rc -eq 137 ]; then \
-	    if grep -q '^DONE' "$(SIMDATA)/$$s.done" 2>/dev/null; then echo "selftest $$s: the Simulator hung after DONE (exit $$rc); counted by its marker"; \
-	    else echo "selftest $$s: TIMEOUT after $(SIM_TIMEOUT)s (log: build/selftest/$$s.log)"; fail=1; continue; fi; \
-	  fi; \
-	  if [ ! -f "$(SIMDATA)/$$s.done" ]; then echo "selftest $$s: no marker (Simulator exit $$rc; log: build/selftest/$$s.log)"; fail=1; continue; fi; \
-	  cp "$(SIMDATA)/$$s.done" "$(OUT)/$$s.done"; \
-	  status=$$(cat "$(OUT)/$$s.done"); \
-	  case "$$status" in DONE*) ;; *) echo "selftest $$s: $$status"; fail=1; continue;; esac; \
-	  n=$$(echo "$$status" | sed -n 's/.*frames=\([0-9]*\).*/\1/p'); \
-	  if [ -z "$$n" ] || [ "$$n" -lt 1 ]; then echo "selftest $$s: no frames saved"; fail=1; continue; fi; \
-	  for i in $$(seq -f %02g 1 $$n); do \
-	    for f in "$$s-$$i.png:400x240" "$$s-$$i@2x.png:800x480"; do \
-	      png=$${f%%:*}; want=$${f##*:}; \
-	      if [ ! -f "$(OUT)/$$png" ]; then echo "selftest $$s: missing $$png"; fail=1; continue; fi; \
-	      got=$$("$(NODE)" tools/pngsize.mjs "$(OUT)/$$png"); \
-	      if [ "$$got" != "$$want" ]; then echo "selftest $$s: $$png is $$got, want $$want"; fail=1; else echo "  $$png $$got"; fi; \
-	    done; \
-	  done; \
-	  echo "selftest $$s: $$status in $${secs}s"; \
-	  gf=$$(echo "$$status" | sed -n 's/.* file=\([^ ]*\).*/\1/p'); \
-	  if [ -n "$$gf" ]; then mkdir -p "$(OUT)/games"; cp "$(GAMEDATA)/$$gf" "$(OUT)/games/" || fail=1; fi; \
+	  "$(NODE)" tools/selftest-result.mjs "$$s" "$(GAMEDATA)" "$(OUT)" "$$rc" "$$secs" "$(SIM_TIMEOUT)" || fail=1; \
 	done; \
 	if [ -d "$(OUT)/games" ]; then "$(NODE)" tests/node/notation-gate.mjs "$(OUT)/games" || fail=1; fi; \
 	exit $$fail
