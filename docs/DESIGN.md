@@ -108,6 +108,13 @@ will use). They are sketches of framing and legibility, not of final art.
 
 ## 4. Controls
 
+**Since game 1.7.0 the throw is the timed throw**, the one throw on every client (Jamie,
+2026-12-04): crank back to wind (the arm stays where it is left), then the D-pad, A or B
+starts the swing and the same again on the solid mark releases it (docs/notes/throw.md
+"The timed throw"). The crank as a clock ("The throw: the crank as a clock" below) is kept
+behind `throw.tune.gesture = "clock"` and is the throw's history; aiming, standing and the
+plan below are unchanged.
+
 The throw (Jamie and Tyler, 2026-11-15, after play-testing the stop on the notch): one way
 to throw, modelled on how a real player throws, the same for batons and drilled kubbs.
 
