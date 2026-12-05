@@ -152,3 +152,37 @@ test("timedcrank: a flick to 12 o'clock is core/swing's sky ball", function()
 	expect.eq(timed.flick(sw, 90, 180), "release")
 	expect.eq(sw.result.how, "sky")
 end)
+
+-- Pinned from the web game's tests/fixtures/timed-throw.csv. The web has event
+-- timestamps; the Playdate judges a press at the midpoint of its frame.
+test("timedcrank: the web's reference releases", function()
+	local here = arg[0]:match("^(.*)/[^/]*$") or "."
+	local file <close> = assert(io.open(here .. "/../fixtures/timed-throw.csv"))
+	expect.eq(file:read("l"), "case,backDegrees,elapsedSeconds,outcome,stopDegrees")
+	local count = 0
+	for row in file:lines() do
+		local name, back, elapsed, outcome, stop = row:match("^([^,]+),([^,]+),([^,]+),([^,]+),([^,]*)$")
+		assert(name, "invalid timed-throw example: " .. row)
+		back, elapsed = assert(tonumber(back)), assert(tonumber(elapsed))
+		with("button", function(T)
+			wind(T, back, 1)
+			local event = timed.update(T, 0, DT, true)
+			if outcome ~= "pull" then
+				expect.eq(event, "start", name)
+				local dt = 1 / 64
+				expect.eq(timed.update(T, 0, elapsed - dt / 2, false), nil, name)
+				event = timed.update(T, 0, dt, true)
+			end
+			if outcome == "release" then
+				expect.eq(event, outcome, name)
+				expect.near(T.back, back, 1e-9, name)
+				expect.near(T.stop, assert(tonumber(stop)), 1e-9, name)
+			else
+				expect.eq(event, outcome == "late" and "late" or "letdown", name)
+				expect.eq(T.why, outcome, name)
+			end
+		end)
+		count = count + 1
+	end
+	expect.truthy(count > 0, "the reference gives at least one throw")
+end)
