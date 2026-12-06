@@ -17,6 +17,7 @@ import "core/save"
 import "core/match"
 import "core/matchopts"
 import "core/names"
+import "savedmatch"
 import "scenes/match"
 import "scenes/options"
 import "input"
@@ -75,11 +76,10 @@ tw.selftest.scenarios["set-save"] = {
 		end
 		if f == 2 then
 			-- read back as main.lua's resume does, its options passed on as they are
-			local r, opts = save.unpack(playdate.datastore.read(scene.saveKey()))
-			if not r then error("the save with a set did not read back: " .. tostring(opts)) end
-			if opts.set ~= "usa" then error("the save's set read back as " .. tostring(opts.set)) end
+			local opts, rematch = tw.savedmatch.resumeOptions(playdate.datastore.read(scene.saveKey()))
+			if opts.set ~= "usa" or rematch.set ~= "usa" then error("the saved set was lost") end
 			ctx.ms = scene.new(tw.input.scripted { { n = 3 }, { press = { "a" } }, { n = 400 } },
-				{ names = opts.names, set = opts.set, wind = opts.wind, resume = r })
+				opts)
 			scene.enter()
 			if ctx.ms.phase ~= "handoff" then error("resumed into " .. ctx.ms.phase) end
 			scene.draw(ctx.ms)

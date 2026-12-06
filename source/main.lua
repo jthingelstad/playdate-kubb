@@ -350,23 +350,10 @@ else
 	-- B RESUME (or a finish cut short at launch): the match saved in progress, as the
 	-- match scene left it (open, through savedmatch.open)
 	local function resumeMatch(saved)
-		local d = saved or playdate.datastore.read("match")
-		local m, opts = tw.save.unpack(d)
-		-- (1.1.0) the Playdate's own fields beside the save: saved during the throw
-		-- to go (it is thrown again), and THROW TO GO off for a rematch
-		local togoOn = not d.togoOff
-		-- a rematch keeps the resumed match's options (surface and opening
-		-- are the engine's own)
-		-- (and the computer's level, from its lineup entry: nil in a save from before 0.9;
-		-- and the rules, the game's own: "kid" in a Kid match, engine 0.15)
-		local cpu = opts.vs and m.lineup and m.lineup[opts.vs] and m.lineup[opts.vs][1]
-		lastMatch = { vs = opts.vs, names = opts.names, teams = opts.teams, autoSettle = opts.autoSettle, set = opts.set,
-			wind = opts.wind, surface = m.game.surface, opening = m.game.opening, computer = cpu and cpu.level,
-			rules = m.game.rules, togo = togoOn and m.game.rules ~= "kid" }
+		local opts
+		opts, lastMatch = tw.savedmatch.resumeOptions(saved or playdate.datastore.read("match"))
 		kind = "match"
-		current = match.new(device, { vs = opts.vs, names = opts.names, teams = opts.teams, autoSettle = opts.autoSettle,
-			set = opts.set, wind = opts.wind, autoRaise = opts.autoRaise, resume = m, togo = togoOn,
-			togoPending = d.togo == true, completion = d.completion })
+		current = match.new(device, opts)
 		match.enter()
 	end
 

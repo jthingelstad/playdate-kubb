@@ -93,8 +93,9 @@ tw.selftest.scenarios["old-save"] = {
 		-- 5: B RESUME through savedmatch.open, as main.lua opens it
 		local function resume()
 			local sd = playdate.datastore.read(KEY)
-			local m, opts = save.unpack(sd)
-			tw.scenes.match.new(tw.input.scripted({}), { names = opts.names, teams = opts.teams, resume = m, noSave = true })
+			local opts = savedmatch.resumeOptions(sd)
+			opts.noSave = true
+			tw.scenes.match.new(tw.input.scripted({}), opts)
 		end
 		write(tw.engine.version)
 		local opened, err = savedmatch.open(KEY, resume)

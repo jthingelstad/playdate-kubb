@@ -6,6 +6,21 @@ import "device/savetag"
 
 local savedmatch = {}
 
+-- Resume restores the scene and its pending work. A rematch uses the saved settings
+-- with a fresh engine, including the computer's level when its lineup records one.
+function savedmatch.resumeOptions(d)
+	local m, opts = tw.save.unpack(d)
+	local togoOn = not d.togoOff
+	local cpu = opts.vs and m.lineup and m.lineup[opts.vs] and m.lineup[opts.vs][1]
+	local resume = { vs = opts.vs, names = opts.names, teams = opts.teams, autoSettle = opts.autoSettle,
+		set = opts.set, wind = opts.wind, autoRaise = opts.autoRaise, resume = m, togo = togoOn,
+		togoPending = d.togo == true, completion = d.completion }
+	local rematch = { vs = opts.vs, names = opts.names, teams = opts.teams, autoSettle = opts.autoSettle,
+		set = opts.set, wind = opts.wind, surface = m.game.surface, opening = m.game.opening,
+		computer = cpu and cpu.level, rules = m.game.rules, togo = togoOn and m.game.rules ~= "kid" }
+	return resume, rematch
+end
+
 -- The save at key moved out of the way, to <key>-old (replacing an older one), so it
 -- is never resumed and its bytes are still there to read off the Data folder. The
 -- old builds' side file (<key>-raise, scenes/match) goes with it. If the move fails

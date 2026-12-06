@@ -11,7 +11,7 @@
 -- to its proof here: that engine's own engine-core.json (tests/fixtures/engine-core/)
 -- lists the same core/ files with the same sha256 as this build's.
 -- The settings a player keeps beside it do not depend on the engine and read back.
-import "device/savetag"
+import "savedmatch"
 import "core/matchopts"
 import "device/crank"
 import "core/history"
@@ -110,6 +110,25 @@ test("savetag: build 22's save is set aside, never resumed", function()
 end)
 
 local BUILD23 = "match-engine-1.11.0-build-23.json"
+
+test("savedmatch: a rematch keeps the opening, rules and computer from the saved game", function()
+	local d = fixture(BUILD23)
+	d.game.rules, d.lineup.B[1].level = "kid", "kid"
+	local resume, rematch = tw.savedmatch.resumeOptions(d)
+	expect.eq(resume.resume.game.turn, d.game.turn)
+	expect.eq(resume.autoSettle, true)
+	expect.eq(rematch.names.B, "Birch")
+	expect.eq(rematch.vs, "B")
+	expect.eq(rematch.autoSettle, true)
+	expect.eq(rematch.surface, "Grass")
+	expect.eq(rematch.opening, "2-4-6")
+	expect.eq(rematch.computer, "kid")
+	expect.eq(rematch.rules, "kid")
+	expect.eq(rematch.togo, false)
+	local _, legacy = tw.savedmatch.resumeOptions(fixture(BUILD23))
+	expect.eq(legacy.computer, nil, "a lineup without a level")
+	expect.eq(legacy.togo, true, "a standard match with no THROW TO GO preference")
+end)
 
 test("savetag: the second fixture is build 23's tagged save of a match in progress", function()
 	local d = fixture(BUILD23)

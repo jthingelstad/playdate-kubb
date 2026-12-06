@@ -30,6 +30,7 @@ import "core/tw"
 import "core/save"
 import "core/match"
 import "core/notation"
+import "savedmatch"
 import "scenes/match"
 import "input"
 
@@ -165,11 +166,10 @@ tw.selftest.scenarios["auto-raise"] = {
 				toTurn4(m.game)
 				tw.save.write(m, { teams = TEAMS, autoRaise = o.autoRaise },
 					function(d) playdate.datastore.write(d, scene.saveKey()) end)
-				local r, ro = save.unpack(playdate.datastore.read(scene.saveKey()))
-				ctx.hand = handCopy(r)
-				-- as main.lua's resume passes it on
+				local opts = tw.savedmatch.resumeOptions(playdate.datastore.read(scene.saveKey()))
+				ctx.hand = handCopy(opts.resume)
 				ctx.ms = scene.new(tw.input.scripted { { n = 40 }, B, { n = 3 }, A, { n = 3 }, A, { n = 3 }, A, { n = 3 }, A },
-					{ teams = TEAMS, autoRaise = ro.autoRaise, resume = r })
+					opts)
 				scene.enter()
 				if not ctx.ms.autoRaise.on then error("the resumed match forgot REST OF GAME") end
 				if ctx.ms.phase ~= "settle" or ctx.ms.settleCard then error("a pass card before the game's own raise") end
