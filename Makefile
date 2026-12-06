@@ -59,7 +59,8 @@ test-lua:
 test-node:
 	"$(NODE)" tests/node/notation-gate.mjs tests/fixtures/games
 	"$(NODE)" tests/node/gate-rejects.mjs
-	"$(NODE)" --test tests/node/selftest-result.test.mjs
+	"$(NODE)" --test tests/node/*.test.mjs
+	"$(NODE)" tools/check-selftest-imports.mjs $(SCENARIOS)
 
 # The core's tests and measuring tools moved to kubb-engine with the core.
 games realgames physfuzz mjref:
@@ -116,9 +117,5 @@ PKTAG ?= $(shell git -C "$(PKSCORE)" describe --tags --abbrev=0 2>/dev/null)
 PKVENDOR := tests/vendor/pk-kubb-score
 sync-notation:
 	@test -n "$(PKTAG)" || { echo "sync-notation: no release tag in $(PKSCORE) (set PKTAG)"; exit 1; }
-	git -C "$(PKSCORE)" show "$(PKTAG):site/assets/notation-parser.js" > $(PKVENDOR)/notation-parser.js
-	git -C "$(PKSCORE)" show "$(PKTAG):site/assets/canonical.js" > $(PKVENDOR)/canonical.js
-	git -C "$(PKSCORE)" show "$(PKTAG):site/assets/kubb.js" > $(PKVENDOR)/kubb.js
-	echo "$(PKTAG)" > $(PKVENDOR)/SOURCE
-	git -C "$(PKSCORE)" rev-parse "$(PKTAG)^{commit}" >> $(PKVENDOR)/SOURCE
+	"$(NODE)" tools/sync-notation.mjs "$(PKSCORE)" "$(PKTAG)" "$(PKVENDOR)"
 	git --no-pager diff --stat -- $(PKVENDOR)
