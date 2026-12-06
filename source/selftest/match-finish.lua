@@ -1,5 +1,6 @@
 -- Exercise the match scene's winning rest hold with real datastore files.
 -- Each injected interruption happens at a different durable boundary.
+import "savedmatch"
 import "scenes/match"
 import "core/lineup"
 
@@ -47,8 +48,8 @@ end
 
 local function restart()
 	local d = assert(store.read(key))
-	local m, opts = tw.save.unpack(d)
-	opts.resume, opts.completion, opts.saveKey = m, d.completion, key
+	local opts = tw.savedmatch.resumeOptions(d)
+	opts.saveKey = key
 	return scene.new(tw.input.scripted({}), opts)
 end
 

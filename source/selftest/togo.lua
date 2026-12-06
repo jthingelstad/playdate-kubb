@@ -13,12 +13,13 @@
 import "core/tw"
 import "input"
 import "core/save"
+import "savedmatch"
 import "scenes/match"
 import "core/match"
 import "core/togo"
 import "core/pitch"
 
-local scene, cmatch, save = tw.scenes.match, tw.match, tw.save
+local scene = tw.scenes.match
 local A = { press = { "a" } }
 
 local function feedA(r) r.p.steps, r.p.i, r.p.k = { { n = 1 }, A }, 1, 0 end
@@ -142,15 +143,17 @@ tw.selftest.scenarios.togo = {
 				local r3 = new { seed = 4, togo = true, saveKey = key, noFile = true, names = { A = "Ash", B = "Birch" } }
 				local d = playdate.datastore.read(key)
 				if not (type(d) == "table" and d.togo == true) then error("the save made during the throw to go is not marked") end
-				local m = save.unpack(d)
-				if not m then error("the save does not read back") end
-				local r4 = new { seed = 4, togo = true, saveKey = key, noFile = true, names = { A = "Ash", B = "Birch" },
-					resume = m, togoPending = d.togo }
+				local opts, rematch = tw.savedmatch.resumeOptions(d)
+				if not rematch.togo then error("rematch lost THROW TO GO") end
+				opts.seed, opts.saveKey, opts.noFile = 4, key, true
+				local r4 = new(opts)
 				if r4.ms.phase ~= "togo" or r4.ms.tg.round ~= 1 then error("the resume did not throw to go again") end
 				local r5 = new { seed = 4, togo = false, saveKey = key, noFile = true, names = { A = "Ash", B = "Birch" } }
 				if r5.ms.phase == "togo" then error("THROW TO GO OFF threw to go") end
 				d = playdate.datastore.read(key)
 				if not (type(d) == "table" and d.togoOff and not d.togo) then error("OFF was not saved as togoOff") end
+				opts, rematch = tw.savedmatch.resumeOptions(d)
+				if opts.togo or opts.togoPending or rematch.togo then error("OFF did not survive resume and rematch") end
 				playdate.datastore.delete(key)
 				ctx.note = ctx.note .. "; tie: throw again, round 2; a save mid-way throws again; file=" .. ctx.file
 				return true

@@ -13,6 +13,7 @@ import "core/tw"
 import "core/save"
 import "core/match"
 import "core/names"
+import "savedmatch"
 import "scenes/match"
 import "scenes/title"
 import "input"
@@ -39,15 +40,15 @@ tw.selftest.scenarios.resume = {
 		end
 		if f == 2 then
 			local d = playdate.datastore.read(scene.saveKey())
-			local m, opts = save.unpack(d)
-			if not m then error("no saved match") end
-			local g = m.game
+			local opts = tw.savedmatch.resumeOptions(d)
+			local g = opts.resume.game
 			if g.turn ~= ctx.want.turn or g.phase ~= ctx.want.phase then
 				error(string.format("resumed at turn %s %s, saved at %s %s", g.turn, g.phase, ctx.want.turn, ctx.want.phase))
 			end
 			if tw.notation.turnLine(g.sheet.turns[2]) ~= ctx.want.line then error("score sheet differs") end
 			if opts.names.B ~= "Birch" or g.teams.A.name ~= "Ash" then error("names lost") end
-			ctx.ms = scene.new(tw.input.scripted({}), { names = opts.names, resume = m, autoSettle = true, noSave = true })
+			opts.noSave = true
+			ctx.ms = scene.new(tw.input.scripted({}), opts)
 			scene.enter()
 			if ctx.ms.setup.side ~= "A" then error("resumed with " .. tostring(ctx.ms.setup.side) .. " to throw") end
 			scene.draw(ctx.ms)
