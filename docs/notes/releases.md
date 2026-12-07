@@ -77,6 +77,12 @@ https://playdate.thingelstad.xyz/throwing-wood/ (that site's repository).
   is now set aside (engine 1.13.3 changed the core). Not yet felt or timed on the
   device: the press timing (about 10 ms at 50 fps), the bar and the TV camera's frame time.
 
+- 1.7.1 (build 27), 2026-12-06, on Kubb Engine 1.13.3: the first release since 1.1.1,
+  carrying 1.2.0 to 1.7.0 (Jamie, 2026-12-06: "lets also get the newest Playdate build
+  out"). Beside 1.7.0 it skips drawing a flight frame whose picture holds (#200), so busy
+  throws settle 3 to 5% sooner; 40 ms flight frames kept. Benched on the device as build 26
+  (telemetry 2026-12-04 and 2026-12-05). A match saved by 1.7.0 (build 26) resumes.
+
 The bundle id changed on 2026-11-17 from `com.thingelstad.throwingwood` to
 `com.throwingwood.playdate`, so every id is rooted at the game's own domain (the iPhone app
 will be `com.throwingwood.app`). Saved data lives under `Data/<bundleID>`, so the old folder

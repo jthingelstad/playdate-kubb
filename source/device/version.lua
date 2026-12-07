@@ -11,8 +11,8 @@
 import "core/tw"
 import "engine/version"
 
-local VERSION <const> = "1.7.0"
-local BUILD <const> = 26
+local VERSION <const> = "1.7.1"
+local BUILD <const> = 27
 
 local engine = tw.engine and tw.engine.version or "?"
 tw.version = { version = VERSION, build = BUILD, engine = engine, text = VERSION .. " (" .. engine .. ")" }
