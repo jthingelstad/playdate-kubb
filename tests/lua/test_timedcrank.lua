@@ -186,3 +186,41 @@ test("timedcrank: the web's reference releases", function()
 	end
 	expect.truthy(count > 0, "the reference gives at least one throw")
 end)
+
+test("timedcrank: only Easy slows the forward sweep, set once per throw", function()
+	local T = timed.new()
+	for _, level in ipairs { "easy", "hard", "easy", "standard" } do
+		local speed = level == "easy" and 240 or 400
+		timed.update(T, -90, DT, false, level)
+		expect.near(T.back, 90)
+		expect.eq(timed.update(T, 0, DT, true, level), "start")
+		for _ = 1, 24 do timed.update(T, 0, DT, false) end
+		expect.near(T.arm, speed * 24 * DT - 90)
+		expect.eq(timed.update(T, 0, DT, true), "release")
+		expect.near(T.stop, speed * 24.5 * DT - 90)
+		timed.reset(T)
+	end
+end)
+
+-- Build 27 reference throws. Keep the crank's effect on elevation, its
+-- existing sideways pull and the neutral wrist spiral at SPIN 0.
+test("timedcrank: early, centred and late releases keep the Playdate trajectories", function()
+	import "core/throwplan"
+	local plan = tw.plan
+	for _, k in ipairs { "baton", "kubb" } do
+		local baton = k == "baton"
+		local sol = plan.solve({ projectile = k, px = 0, py = 0, tx = 0, ty = baton and 8 or 6,
+			release = baton and plan.arcFor("baton", 8) or plan.arcFor("drill"),
+			meter = plan.meter(), surface = "grass", spin = 0, aimZ = baton and plan.aimZFor("kubb") or nil }, {})
+		for delta = -1, 1 do
+			local sw = swing.new()
+			expect.eq(timed.flick(sw, sol.back, sol.release + 12 * delta), "release")
+			local l = plan.launch(sol, sw.result, { projectile = k, tilt = 0, spin = 0 }, {})
+			expect.eq(l.releaseV, delta)
+			expect.near(l.loft, baton and 22 + 2.5 * delta or 47 + 1.783333 * delta, 0.001)
+			expect.near(l.swivel, -delta * (baton and 0.034918 or 0.012378), 0.00001)
+			expect.near(l.speed, baton and 10.08767 or 7.18370, 0.001)
+			if not baton then expect.near(l.spin, 3) end
+		end
+	end
+end)

@@ -13,7 +13,7 @@
 --   5. (B RESUME, savedmatch.open) this engine's save opens in the match scene and stays;
 --      the same save damaged so core/save still unpacks it (a piece list gone, the turn
 --      a word) fails in the match scene, and is set aside instead of stopping the game.
--- Frame 1: the title as it opens after 1, with no B RESUME line.
+-- Frames: 1 no B RESUME line, 2 the explanation after a build 27 upgrade.
 -- Self-test keys only (selftest-match, selftest-match-old), deleted afterwards.
 import "core/tw"
 import "core/save"
@@ -85,6 +85,18 @@ tw.selftest.scenarios["old-save"] = {
 			if (playdate.datastore.read(KEY) or {}).engine ~= v then error("the " .. v .. " save did not stay") end
 			notes[#notes + 1] = v .. " kept (same core)"
 		end
+		-- A failed replacement loses neither the previous archive nor the new save.
+		write("1.13.3")
+		local rename = playdate.file.rename
+		playdate.file.rename = function() return false end
+		fin, what = savedmatch.atLaunch(KEY)
+		playdate.file.rename = rename
+		assert(what == "aside" and not fin and playdate.datastore.read(KEY).engine == "1.13.3")
+		assert(playdate.datastore.read(OLD).engine == "1.11.0")
+		fin, what = savedmatch.atLaunch(KEY)
+		assert(what == "aside" and not fin and playdate.datastore.read(OLD).engine == "1.13.3")
+		title.draw(title.new(tw.input.scripted({}), nil, true, what == "aside"))
+		ctx:capture()
 		-- 4: a finished match from build 22 whose commit was cut short
 		write(nil, true)
 		fin, what = savedmatch.atLaunch(KEY)

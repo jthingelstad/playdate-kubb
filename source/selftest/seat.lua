@@ -84,7 +84,7 @@ local function closeLook(s, it, dist, lens)
 	camera.lookAt(c, it.x - ly * dist, it.y + lx * dist, 0.15, it.x, it.y, 0.15)
 	c.f, c.cy = lens, 130
 	gfx.clear(gfx.kColorWhite)
-	render.advantageY, render.kidY = nil, nil
+	render.advantageY = nil
 	render.draw(c, s.items, s.nitems, nil)
 	gfx.setColor(gfx.kColorBlack)
 	local px = 0

@@ -288,7 +288,7 @@ drive at 1.7 m: 0.34 ms (the Mac's, for the shape only).
 
 The soak (`source/soak.lua`) is QA, not a benchmark: an empty file named `soak` in the same
 Data folder runs `soak.tune.matches` (3) whole scripted matches once at launch (after any
-autobench; since 0.12.0 the third, `soak.tune.kid`, a Kid match against the Kid computer), at a player's real pace through `scenes/match` (playback, slow motion, camera,
+autobench; since 3.2 the third, `soak.tune.beginner`, against Beginner), at a player's real pace through `scenes/match` (playback, slow motion, camera,
 bursts, raising and punishment by the engine's policies), bounded at `maxTurns` (24). It
 saves the match before every throw under its own key (`soak-match`, match option `saveKey`)
 and every `saveCheck` throws reads it back and unpacks it against the live engine; it

@@ -1,12 +1,4 @@
--- Shared by the scenarios "short-throw" and "short-over": the crank throw
--- at a field kubb a step away (engine 0.8, the hand at a short throw: flight.handAt; Jamie,
--- 2026-11-20: a kubb a step away is hit low and hard, and overpowering it
--- misses). A field kubb 1 m straight ahead of the stance, the circle on it.
--- "short-throw" is the plan's clean crank throw: the baton leaves the plan's
--- low hand and must topple the kubb. "short-over" winds three power bands
--- past the target and stops on the release: the overpowered bowl heaves up
--- and must leave the kubb standing. Frames: 1 aiming (the short arc from the
--- hand), 2 at rest.
+-- At one metre both a clean drive and an overpowered low drive hit.
 import "selftest/_throw"
 
 local st = tw.selftest

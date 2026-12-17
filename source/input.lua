@@ -147,7 +147,7 @@ function input.timedSteps(back, release, opts)
 	else
 		steps[#steps + 1] = { press = { "a" } }
 	end
-	local E = (back + release) / T.sweep
+	local E = (back + release) / tw.timedcrank.sweepFor(opts.throwLevel)
 	local n = math.max(0, math.ceil(E / d - 1e-9) - 1)
 	if n > 0 then steps[#steps + 1] = { n = n } end
 	steps[#steps + 1] = { press = { "a" }, dt = 2 * (E - n * d) }

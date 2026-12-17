@@ -1,8 +1,7 @@
 -- The match options (Jamie, 2026-11-14): after the names, before every match
 -- (PASS + PLAY and VS PLAYDATE): the opening, who stands the thrown-in kubbs
 -- up and the wind; against the Playdate also COMPUTER, its
--- throw level (a match option since core 0.9; KID first since engine 0.15, which
--- makes the match a Kid match: docs/DESIGN.md "Kid matches"). Rows from core/matchopts, which has no kubb set since 0.9
+-- throw level. Rows from core/matchopts, which has no kubb set since 0.9
 -- (sets are a look for the web and the iPhone only). A kept choice from an
 -- older build that still holds a set loads all the same (matchopts.valid).
 -- No SURFACE row since 1.5.0 (Kubb Engine 1.10: Black & White, the Playdate's
@@ -47,16 +46,13 @@ scene.notes = {
 	opening = "2-4-6: TEAM A OPENS WITH 2, B WITH 4, THEN 6",
 	raising = "WHO STANDS UP THE KUBBS THROWN IN",
 	wind = "WIND PUSHES BATONS AND KUBBS IN THE AIR",
-	computer = "HOW WELL THE PLAYDATE THROWS",
+	computer = "NEW? TRY BEGINNER WITH AN EASY THROW",
 	togo = "ONE BATON AT THE KING: CLOSEST THROWS FIRST",
 }
-scene.togoKid = "NO THROW TO GO IN A KID MATCH"
 
 -- THROW TO GO, the Playdate's own row (1.1.0)
 scene.togoRow = { key = "togo", label = "THROW TO GO" }
 scene.openingSix = "SIX: SIX BATONS A TURN FROM THE START"
--- KID: the Kid rules for both teams and the wide meter (kubb-engine docs/notes/kid-mode.md)
-scene.computerKid = "KID RULES: A CLOSER LINE, 3 BASE KUBBS"
 
 -- the rows shown in each mode: core/matchopts' rows that offer a choice (more
 -- than one value: not SURFACE, grass alone since engine 1.10), COMPUTER only
@@ -105,7 +101,7 @@ local function render(s)
 		local boxH = rowH - 6
 		ui.text(label, row.label, t.labelX, y + (boxH - 10) // 2, chosen)
 		local value
-		if row == scene.togoRow then value = scene.togoOn(s) and "ON" or "OFF"
+		if row == scene.togoRow then value = s.togo and "ON" or "OFF"
 		else value = matchopts.shown(s.choice, row.key) end
 		local f = (d16:getTextWidth(value) <= 400 - t.valueX - 40) and d16 or label
 		local vy = y + ((f == d16) and (boxH - 16) // 2 or (boxH - 10) // 2)
@@ -123,28 +119,15 @@ local function render(s)
 	local key = s.rows[s.row].key
 	local note = scene.notes[key]
 	if key == "opening" and matchopts.value(s.choice, "opening") == "six" then note = scene.openingSix end
-	if key == "computer" and matchopts.value(s.choice, "computer") == "kid" then note = scene.computerKid end
-	if key == "togo" and scene.isKid(s) then note = scene.togoKid end
 	ui.text(label, note, t.labelX, t.noteY)
 	ui.button("A", "START", t.labelX, t.buttonY)
 	ui.button("B", "TEAMS", t.labelX + 96, t.buttonY)
 end
 
--- The scenes/match options this screen makes, on top of `opts` (names, vs);
--- the computer's level only against the Playdate, and with it the rules: KID
--- (engine 0.15) makes a Kid match (opts.rules = "kid", core/matchopts), so PASS +
--- PLAY, which has no COMPUTER row, keeps the standard rules whatever was kept.
--- A Kid match (COMPUTER: KID against the Playdate)
-function scene.isKid(s)
-	return s.mode == "vs" and matchopts.value(s.choice, "computer") == "kid"
-end
--- THROW TO GO as it will be played: the choice, never in a Kid match
-function scene.togoOn(s) return s.togo and not scene.isKid(s) end
-
 function scene.apply(s, opts)
 	matchopts.apply(opts, s.choice)
-	if s.mode ~= "vs" then opts.computer, opts.rules = nil, nil end
-	opts.togo = scene.togoOn(s)
+	if s.mode ~= "vs" then opts.computer = nil end
+	opts.togo = s.togo
 	return opts
 end
 
@@ -158,7 +141,7 @@ function scene.update(s)
 	if d ~= 0 then
 		local row = s.rows[s.row]
 		if row == scene.togoRow then
-			if not scene.isKid(s) then s.togo = not s.togo end
+			s.togo = not s.togo
 		else
 			matchopts.step(s.choice, row.key, d)
 		end

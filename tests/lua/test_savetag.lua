@@ -1,6 +1,6 @@
--- device/savetag (since game 1.5.0; game 1.6.1 on Kubb Engine 1.13): what the game does
--- at launch with the match saved in progress. Two real saves, each written in the
--- Simulator by the match scene of its build:
+-- device/savetag: launch decisions, saved options and player data. The build 27
+-- fixtures at the end cover a hand-off and a result waiting to be written.
+-- Earlier saves made in the Simulator by the match scene of each build:
 --   tests/fixtures/saves/match-engine-1.8.0-build-22.json: game 1.4.0 build 22 (core
 --   1.8.0), a VS PLAYDATE match on sand with light wind at turn 4, with no engine tag;
 --   tests/fixtures/saves/match-engine-1.11.0-build-23.json: game 1.5.0 build 23 (core
@@ -111,9 +111,9 @@ end)
 
 local BUILD23 = "match-engine-1.11.0-build-23.json"
 
-test("savedmatch: a rematch keeps the opening, rules and computer from the saved game", function()
+test("savedmatch: a rematch keeps the opening, throw to go and computer from the saved game", function()
 	local d = fixture(BUILD23)
-	d.game.rules, d.lineup.B[1].level = "kid", "kid"
+	d.togoOff, d.lineup.B[1].level = true, "beginner"
 	local resume, rematch = tw.savedmatch.resumeOptions(d)
 	expect.eq(resume.resume.game.turn, d.game.turn)
 	expect.eq(resume.autoSettle, true)
@@ -122,8 +122,8 @@ test("savedmatch: a rematch keeps the opening, rules and computer from the saved
 	expect.eq(rematch.autoSettle, true)
 	expect.eq(rematch.surface, "Grass")
 	expect.eq(rematch.opening, "2-4-6")
-	expect.eq(rematch.computer, "kid")
-	expect.eq(rematch.rules, "kid")
+	expect.eq(rematch.computer, "beginner")
+	expect.eq(rematch.rules, nil)
 	expect.eq(rematch.togo, false)
 	local _, legacy = tw.savedmatch.resumeOptions(fixture(BUILD23))
 	expect.eq(legacy.computer, nil, "a lineup without a level")
@@ -162,7 +162,7 @@ test("savetag: the same save on this engine resumes; another line does not", fun
 	savetag.tag(d)
 	expect.eq(d.engine, tw.engine.version)
 	expect.eq(savetag.launch(d), "resume")
-	-- this engine's patch releases share a match (1.13.x)
+	-- this engine's patch releases share a match (3.2.x)
 	local line = savetag.line(tw.engine.version)
 	d.engine = line .. ".9"
 	expect.eq(savetag.launch(d), "resume", "a later patch")
@@ -243,4 +243,47 @@ test("savetag: what a player keeps beside the save reads back on this engine", f
 	expect.eq(#r.players, 2, "roster players")
 	local h = tw.history.valid { games = { { d = "2026-11-29 23:01", f = "2026-11-29-2301-jamie-v-backyard.txt" } } }
 	expect.eq(#h.games, 1, "history games")
+end)
+
+-- Written with save.write and savetag.tag by the build 27 Simulator after two misses.
+test("savetag: 1.7.1 passes the device to Birch but cannot resume on 3.2", function()
+	local d = fixture("match-engine-1.13.3-build-27.json")
+	expect.eq(d.engine, "1.13.3")
+	expect.eq(d.game.turn, 2)
+	expect.eq(d.game.teams.B.name, "Birch")
+	expect.eq(savetag.launch(d), "aside")
+end)
+
+-- A resignation saved with the 1.7.1 core and its own match.file output.
+test("savedmatch: an interrupted Kid result keeps its original sheet and rematches against Club", function()
+	import "core/gamefile"
+	local d = fixture("finish-kid-build-27.json")
+	expect.eq(savetag.launch(d), "finish")
+	local resume, rematch = tw.savedmatch.resumeOptions(d)
+	expect.eq(resume.resume.game.phase, "over")
+	expect.eq(resume.resume.lineup.B[1].level, "kid")
+	local bytes = resume.completion.bytes
+	expect.truthy(bytes:find('[Base kubbs "3"]', 1, true))
+	expect.eq(tw.gamefile.parse(bytes).winner, "B")
+	expect.eq(rematch.rules, nil)
+	expect.eq(rematch.computer, "club")
+end)
+
+test("practice: all seven drills keep earlier records after another run", function()
+	import "core/drills"
+	expect.eq(#tw.drills.list, 7)
+	local records = {}
+	for _, d in ipairs(tw.drills.list) do
+		records[d.id] = { best = 1, last = { 1 }, possible = d.of, points = 1, runs = 1 }
+		local run = tw.drills.newRun(d)
+		for i = 1, d.throws do
+			expect.truthy(tw.drills.setup(d, run))
+			expect.eq(tw.drills.tally(d, run, {}), i == d.throws)
+		end
+		local r = tw.drills.record(records, d, run)
+		expect.eq(r.best, 1)
+		expect.eq(r.runs, 2)
+		expect.eq(r.last[1], 1)
+		expect.eq(r.last[2], 0)
+	end
 end)

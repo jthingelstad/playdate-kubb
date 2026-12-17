@@ -120,24 +120,16 @@ to throw, modelled on how a real player throws, the same for batons and drilled 
 
 - The d-pad positions. A and B are modifiers of the d-pad. The crank throws.
 - **Point and throw.** A player who never presses A or B can play: the target starts on a
-  kubb, the player stands behind it, the arc is chosen for them; they only crank. A (moving
+  kubb, the player stands behind it, and the game chooses the arc. They wind,
+  press and press again. A (moving
   yourself) is the first level of control, B (the plan) the most advanced. Neither is
   needed.
-- **The meter.** Every person throws on one meter (Kubb Engine 0.13; the owner,
-  2026-11-21: "player level really should only mean for the computer opponent. It doesn't
-  mean anything for the human player."): the gauge's targets go by the throw's distance,
-  wide for a short throw and narrow for a long one, and a miss always reads SHORT, LONG,
-  LOW, HIGH, SHAKY or PULLED. A **throw level** (Kid, Beginner, Club, Pro) is the
-  computer's only: how wide its targets are and how much a miss costs it. Until 0.13 it
-  was the thrower's, a person's included (their roster entry's, else a System Menu
-  setting); from the game's 0.12.0 to 1.0.0 no screen showed a person's level. In a Kid match a
-  person throws on the wider Kid meter ("Kid matches" below).
-- **A person's throw level** (game 1.1.0, Kubb Engine 1.3: "the honest meter"): EASY,
-  STANDARD or HARD, set per player on TEAMS (A on a player's row steps it) and played as
-  `teams.<side>.players[i].throw`. The level is the width of the meter's bars, nothing
-  else: a person's throw has no nerves and no hidden miss at any level, so what the
-  crank does is what the baton does. Saved players keep their level; a guest's lasts for
-  the visit. Practice plays Standard. Detail: docs/notes/saved-players.md "Throw levels".
+- **The meter.** Targets narrow as distance increases. On TEAMS, tap A on a
+  player's row to select STANDARD, HARD or EASY. Easy has Standard's targets
+  and swings at 240°/s. Standard and Hard swing at 400°/s. Hard has the narrower
+  release mark. Crank travel sets power. The release still affects elevation
+  and the usual wrist spiral applies at neutral SPIN. A saved player keeps the
+  setting. A guest keeps it for the visit. Practice uses Standard.
 
 ### The three steps before the throw (in any order)
 
@@ -145,7 +137,7 @@ to throw, modelled on how a real player throws, the same for batons and drilled 
 |---|---|
 | D-pad | **Target.** Move a 0.5 m circle over the far half (a little past it: 3 m either side, 3.5 to 8.6 m out). For a baton it is where the throw goes: a clean throw comes down on its center, and with the circle on a standing kubb or the king its center goes through that piece at half the piece's height, so it meets the face instead of landing at the foot, bouncing and going over (a play test, 2026-11-16: "all of them went clean over the field kubb"); for a kubb, where it should come to rest. It starts on the nearest live target (standing field kubbs, else base kubbs, else the king), and stays wherever the d-pad leaves it: it never locks onto a kubb, so a player can aim off one to allow for the wind (Tyler's play test, 2026-11-15: the lock made 8 m too easy). A circle moved by hand stays put for the next throw. |
 | Hold A + d-pad | **Position.** Walk: left/right along the throwing line, down to step back (up to 3 m), up to come forward as far as the line allows (the advantage line in a match; king shots and kubbs from the baseline). The player always faces the target: the swivel is worked out, never set. Until A is used the player stands straight behind the target, as far forward as allowed (clamped inside the line's ends). |
-| Hold B + d-pad up/down | **Plan the arc.** Moves the release target on the gauge's forward side to any point in its range (Kubb Engine 0.9; Jamie, 2026-11-20: "allow the slider to select any value in a range"): a tap moves it one tick (5 degrees), held it slides a tick a frame. Since Kubb Engine 0.16 the range reaches down past half past 5 (the knee, a notch on the clock) to the throw's floor: under the knee is the **drive**, a baton thrown flat or down and hard that does not turn end over end (the owner, 2026-11-22: "We need a way to throw low and hard into a group"). The floor is the lowest the swing can make for that throw (a backswing of at most 140 degrees, and a line the hand can make): 6 o'clock at a kubb up to 1.5 m away, 9 degrees past it at 3 m, 12 at 4 m, the knee from about 6 m; a tap at the floor and back moves the throw at once. While B is held a chip says ARC 22° (the launch angle), or DRIVE -5° white on black under the knee, and a line says what a lower arc does. Until B is used the arc goes by the distance to the circle (Kubb Engine 0.10, lowered in 0.16): firm and low close in (a kubb 1.5 m away is a drive at about -5 degrees, 6.5 m/s, no turn), 4 o'clock at 8 m; half past 1 for a drilled kubb, which has no drive. |
+| Hold B + d-pad up/down | **Plan the arc.** Moves the release target on the gauge's forward side to any point in its range (Kubb Engine 0.9; Jamie, 2026-11-20: "allow the slider to select any value in a range"): a tap moves it one tick (5 degrees), held it slides a tick a frame. Since Kubb Engine 0.16 the range reaches down past half past 5 (the knee, a notch on the clock) to the throw's floor: under the knee is the **drive**, a baton thrown flat or down and hard that does not turn end over end (the owner, 2026-11-22: "We need a way to throw low and hard into a group"). The floor is the lowest the swing can make for that throw (a backswing of at most 140 degrees, and a line the hand can make): 6 o'clock at a kubb up to 1.5 m away, 9 degrees past it at 3 m, 12 at 4 m, the knee from about 6 m; a tap at the floor and back moves the throw at once. While B is held a chip says ARC 22° (the launch angle), or DRIVE -5° white on black under the knee, and a line says what a lower arc does. Until B is used the arc goes by the distance to the circle (Kubb Engine 0.10, lowered in 0.16): firm and low close in (a kubb 1.5 m away is a drive at about -5 degrees, 7 m/s, no turn), 4 o'clock at 8 m; half past 1 for a drilled kubb, which has no drive. |
 | Hold B + d-pad left/right | **Plan the tilt** (baton): a tap tilts the baton's spin plane one degree left or right, held it slides a degree a frame, up to 20 (Jamie, 2026-11-15), to steer it after the first kubb it hits in a group. **Plan the spin** (kubb): a tap adds a quarter of spin about the long axis left or right, held it slides, up to three; the spin is kept for the team's next kubb in the same turn and goes when the turn ends. It comes on top of the small spiral every drill gets from the wrist. Spin holds a drilled kubb steady in the air (a gyroscope), so it lands nose first about as it left the hand; once down it moves it only a little, either way (Jamie, 2026-11-16: "at most… one to three rotations"). Measured (2026-11-15, `tools/tiltgroups.lua`): tilt turns the baton after its first hit by only about 0.15 degrees per degree; spin is up to three taps of 22 rad/s each way. |
 
 Everything the plan sets shows on the gauge and the HUD while aiming.
@@ -223,7 +215,7 @@ starts.
   baton meets the kubb). The release sets how it leaves the hand: upright from a release at
   6 o'clock, leaning to flat by 4 o'clock, and the plan turns it so it comes in level, about
   one turn in 8 m. A late or early stop leaves it leaning wrong, so it arrives turned. The
-  Kid meter and the kid and beginner computers keep the upright release
+  Beginner computer keeps the upright release
   (docs/notes/throw.md "The square arrival").
 - **What goes wrong.** Stopping before 6 lets the wind-up down (no throw). Cranking on past
   12 is a sky ball: the highest launch, with a large error. The crank swinging back after a
@@ -243,9 +235,7 @@ How it plays (Jamie and Tyler's examples):
 
 The computer throws the same way: it plans a target and an arc and makes a swing with
 mistakes in it, and the gauge shows its arm going back and forward as it throws.
-Its level (kid, beginner, club or pro) is a match option, COMPUTER, chosen before each
-match against it (Kubb Engine 0.9; Kid first since 0.15, which makes a Kid match); a person's level no longer changes their throw (0.13: the
-meter). Since 0.9 it steps up to a kubb a step from the line (it stands as near as
+Choose Beginner, Club or Pro on the COMPUTER row before a match. Since 0.9 it steps up to a kubb a step from the line (it stands as near as
 0.25 m) and throws the low, hard point-blank baton, and its batons aim lower, at the kubb's
 body. Since Kubb Engine 0.18 the computer at club and pro throws every baton but the king
 shot on a person's default arc, so close in it drives (low, hard, no flip), and its king
@@ -296,21 +286,10 @@ a person throws on the meter (`plan.meters.standard`: power 2 and release 7.5 de
 either side at 8 m, 3.8 and 14.2 at 6 m, 5.6 and 21 at 4 m; a release past its bar pulls
 the baton 0.15 degrees a degree, late left, early right).
 
-### Kid matches
+### Starting out
 
-Kubb Engine 0.15 (kubb-engine docs/notes/kid-mode.md; the owner, 2026-11-21: "kid level is
-for kids to have fun with kubb"). One switch: KID on the COMPUTER row (first, before
-BEGINNER) makes the match a Kid match, for both sides: three base kubbs a side, every kubb
-and every baton at a kubb thrown from the Kid line 2 m in front of the thrower's baseline
-(or the advantage line when nearer the middle; the king from the baseline), a king knocked
-down early stood back up, no punishment kubbs (a kubb out twice is stood at a fair spot)
-and helicopters that count. A person throws on the Kid meter (bars about five times the
-standard's at 6 m); the Kid computer is gentle and a child beats it about three games in
-four. The Playdate draws the Kid line thin and solid on the pitch and the minimap, says
-KID LINE 2.0 M and, on the hand-off card, KID RULES, and its result flags never say a
-child lost or was punished when they were not (KING STOOD BACK UP, OUT TWICE: STOOD UP
-FAIR). PASS + PLAY keeps the standard rules (it has no COMPUTER row).
-docs/notes/match.md "A Kid match".
+Try Easy against Beginner. Everyone plays by the same rules. Engine 3.2 no
+longer offers Kid matches. Existing Kid score sheets stay in Games.
 
 ### Practice drills
 

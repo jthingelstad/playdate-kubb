@@ -20,8 +20,7 @@ The look is `docs/design/` (README and boards). What is built of it here:
   squares.
 - `render/ui.lua` (`tw.render.ui`): the fonts, `ui.text`, `ui.textDots` and `ui.button` (a
   filled disc with A or B and one word). Draw them into a cached image.
-- **Title** (`scenes/title.lua`, `boards/Title.png`): `images/title` (the wordmark, band and
-  THROWING WOOD, one pre-drawn image) with a menu of what works today (VS PLAYDATE, PASS +
+- **Title** (`scenes/title.lua`, `boards/Title.png`): `images/title` (the Throwing Wood logo and grass, one pre-drawn image) with a menu of what works today (VS PLAYDATE, PASS +
   PLAY, PRACTICE and, since 2026-11-15, PLAYERS, in two rows of two:
   docs/notes/saved-players.md "The title") and A START. The System Menu is as before.
 - **Cards**: `core/cards.lua` (pure, `test_cards.lua`) works out what the hand-off and winner
@@ -29,12 +28,15 @@ The look is `docs/design/` (README and boards). What is built of it here:
   took last turn (field and base), kubbs to throw in and batons, base kubbs standing, the
   pitch for the map in the receiving team's view, and for the winner the turns, minutes
   (start to finish by the clock: under a minute in the scripted self-tests) and the winner's
-  baton hit rate. `render/cards.lua` draws them (`images/winner` is the burst behind the
-  winner). Nothing is shown that the game does not know.
+  baton hit rate. `render/cards.lua` draws them with the `images/winner` burst scaled to leave
+  room for the verdict and two rows of player hit counts. Nothing is shown that the game does not know.
 - **Launcher** (`source/launcher/`, `imagePath=launcher` in `pdxinfo`): `card.png` 350 x 155,
-  `card-highlighted/1..4.png` with `animation.txt` (the last B tips 0, 5.3, 10.7, 16 degrees),
+  `card-highlighted/1..4.png` with `animation.txt` (the two kubbs glance at the king and he looks back),
   `icon.png` 32 x 32 (the king) and `launchImage.png` 400 x 240 (the title without its menu,
   the same picture as `images/title`, so the start has no jump).
+- **3.2 artwork**. `tools/art/wordmark.py` draws the one-bit paths for the
+  opening logo. The title leaves the version and both menu rows clear. The card
+  keeps its lettering still, and the icon uses only the crowned face.
 - **Regenerating**: `python3 tools/art/build.py` renders every one of these images and both
   fonts with headless Google Chrome (the SVG from the design boards, thresholded to pure
   black and white) and Python's standard library; `--preview DIR` also writes 4x previews of

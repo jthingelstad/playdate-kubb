@@ -5,6 +5,18 @@ distance, press the D-pad to start the swing and press again on the mark to let 
 go. Play a friend by passing the Playdate back and forth, or take on
 the Playdate itself. Every finished game is saved as a score sheet in Planet Kubb Notation.
 
+## Playdate 3.2
+
+Play offline on grass in Black & White. Choose Beginner, Club or Pro, or play with
+one to six people on each side. On TEAMS, tap A on a name to change that person's
+throw. Easy slows the swing, Standard keeps the familiar timing, and Hard narrows
+the release mark. Practice uses Standard. The crank still sets power.
+
+**Finish your match before updating from 1.7.1.** The game sets an unfinished
+match aside as `match-old` and keeps your players, histories, score sheets and drill
+records. The old Kid rules have retired. A saved Kid choice opens on Club. Try
+Easy against Beginner for a gentler start.
+
 Play it: test builds to sideload are at https://playdate.thingelstad.xyz/throwing-wood/.
 
 Design: `docs/DESIGN.md`. Working rules and commands: `AGENTS.md`.

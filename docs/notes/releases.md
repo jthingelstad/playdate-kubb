@@ -83,6 +83,17 @@ https://playdate.thingelstad.xyz/throwing-wood/ (that site's repository).
   throws settle 3 to 5% sooner; 40 ms flight frames kept. Benched on the device as build 26
   (telemetry 2026-12-04 and 2026-12-05). A match saved by 1.7.0 (build 26) resumes.
 
+- 3.2.0 (build 28), candidate on Kubb Engine 3.2.0. The crowned king and two kubbs
+  join the new Throwing Wood lettering on the title and launcher. Easy gives you
+  more time to release. Standard and Hard keep their timing. Close drives hit
+  harder. The crank still sets power and release timing still affects elevation.
+  Pass the Playdate between up to six people per side. Each player keeps their
+  own timing, even when someone else takes a baton. Long names shorten on the
+  pitch and stay whole on the score sheet. The computer plays Beginner, Club or
+  Pro under regular rules. Try Easy against Beginner in place of the old Kid mode.
+  **Finish your current match before updating.** Older games in progress cannot
+  resume. Players, histories, completed games and drill records carry over.
+
 The bundle id changed on 2026-11-17 from `com.thingelstad.throwingwood` to
 `com.throwingwood.playdate`, so every id is rooted at the game's own domain (the iPhone app
 will be `com.throwingwood.app`). Saved data lives under `Data/<bundleID>`, so the old folder

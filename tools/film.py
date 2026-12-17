@@ -13,13 +13,9 @@ FPS = 50
 
 REEL = [
     ('title', 1, 2.0, 'hold'),
-    ('howto-play', 1, 2.5, 'hold'),       # HOW TO PLAY's first card
-    ('match-opening', 1, 1.5, 'hold'),    # the hand-off card
-    ('match-opening', 30, 300),           # the first baton: wind-up, flight, TOK!, rest
-    ('field', 1, 181),                    # KLAK! two field kubbs with one baton
-    ('clock-drill', 1, 240),              # a drilled kubb with a tap of spin
-    ('king', 1, 160),                     # KING!
-    ('cards', 1811, 3.0, 'hold'),         # the winner card
+    ('match-opening', 1, 1.8, 'hold'),    # Ash takes the Playdate
+    ('match-opening', 2, 1500),           # two timed throws and the hand-off to Birch
+    ('title', 1, 1.5, 'hold'),
 ]
 
 SCENES = sorted({item[0] for item in REEL})

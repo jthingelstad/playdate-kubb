@@ -3,7 +3,7 @@
 -- shaped like input.swingSteps (a wind-up, a pause, a flick that stops) go
 -- through core/swing, the result through plan.launch against the plan, and the
 -- baton leaves from the plan's hand (scenes/throw's fire). A clean crank throw
--- at a kubb a step away topples it; overpowering it misses; from 2 m on the
+-- at a kubb a step away topples it; extra power on a higher arc misses; from 2 m on the
 -- hand is the feet, as before.
 import "core/swing"
 import "core/flight"
@@ -35,15 +35,15 @@ end
 
 -- the plan scenes/throw makes for a person's baton at a field kubb d m straight
 -- ahead: the default arc for the distance (engine 0.10) on the meter (0.13)
-local function solveAt(d)
+local function solveAt(d, release)
 	return plan.solve({ projectile = "baton", px = 0, py = 0, tx = 0, ty = d,
-		release = plan.arcFor("baton", d), meter = plan.meter(), surface = "grass", spin = 0,
+		release = release or plan.arcFor("baton", d), meter = plan.meter(), surface = "grass", spin = 0,
 		aimZ = plan.aimZFor("kubb") }, {})
 end
 
 -- the crank's swing thrown at a kubb d m away (turned yaw); true when it falls
-local function throwAt(d, back, stop, yaw)
-	local sol = solveAt(d)
+local function throwAt(d, back, stop, yaw, release)
+	local sol = solveAt(d, release)
 	local ev, r = swing.replay(samples(back, stop))
 	expect.eq(ev, "release", "the crank released a throw")
 	local L = plan.launch(sol, r, { projectile = "baton" }, {})   -- no level: the plan's meter
@@ -67,18 +67,16 @@ test("short throw: the crank's clean swing at a kubb a step away topples it", fu
 	end
 end)
 
-test("short throw: overpowering the crank at a kubb a step away misses", function()
-	-- wound well past the power target (three bands), stopped on the release
-	local d, n, of = 1.0, 0, 0
-	local sol = solveAt(d)
-	for _, extra in ipairs { 3, 3.5, 4 } do
-		local back = sol.back + extra * sol.level.powerHalf * 2
-		local fell, _, L = throwAt(d, back, sol.release)
-		expect.truthy(L.powerV > 0, "the gauge calls it long")
-		of = of + 1
-		if fell then n = n + 1 end
+test("short throw: excess power drives through at 1 m but lifts a higher bowl over the kubb", function()
+	for _, release in ipairs { plan.arcFor("baton", 1), 15 } do
+		local sol = solveAt(1, release)
+		for _, extra in ipairs { 3, 3.5, 4 } do
+			local back = sol.back + extra * sol.level.powerHalf * 2
+			local fell, _, L = throwAt(1, back, sol.release, 0, release)
+			expect.eq(L.powerV, 1, "LONG")
+			expect.eq(fell, release < 15, "release " .. release .. ", extra bands " .. extra)
+		end
 	end
-	expect.truthy(n == 0, "overpowered throws toppled " .. n .. " of " .. of)
 end)
 
 test("short throw: from 2 m on the baton leaves from the feet, as before", function()

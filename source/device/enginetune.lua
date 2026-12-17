@@ -30,7 +30,7 @@ local enginetune = {}
 -- removed none of the tune values below. 1.12 touched core/cpu (field.line's lane
 -- estimate reads autothrow.batonHand) and core/autothrow (batonHand, for core/togo's
 -- baton to go), not the code each switch stands in front of (cpu.raising, field.king's
--- step, raising.fairSpot, names.max, flight.speedForCarry), so each measurement still
+-- step, names.max, flight.speedForCarry), so each measurement still
 -- holds. autothrow.choose with eight field kubbs in a group costs the same on 1.11 and
 -- 1.12 in desktop Lua (beginner 0.047 to 0.048 ms, club 0.053 to 0.054, pro 0.091 to
 -- 0.098; docs/notes/performance.md "Engine 1.12"). None was dropped. Kubb Engine 1.13.0
@@ -72,30 +72,7 @@ import "core/namegen"
 enginetune.nameMax = tw.namegen.max.player
 tw.names.max = enginetune.nameMax
 
--- 4. The Kid rules' fair spot (raising.fairSpot, engine 0.15: where a kubb out twice
--- is stood instead of a punishment kubb) is searched on a 0.2 m grid, not the
--- engine's 0.1 m (raising.tune.punishGrid, which every other placement keeps). It
--- scans the whole half with no early exit: measured on the device (perfbench,
--- 2026-11-22, eight kubbs lying in the half) 125 ms a spot, made inside the settle at
--- the end of a turn, a frame already about 340 ms. On the coarser grid the spot is
--- still a valid one (in the half, a baton length from the king and the stakes, on no
--- kubb) and within about 0.15 m of the engine's; the Playdate shares no match with
--- another client, so nothing else needs the same spot.
-import "core/raising"
-enginetune.fairGrid = 0.2
-local engineFairSpot = tw.raising.fairSpot
-enginetune.engineFairSpot = engineFairSpot
-function tw.raising.fairSpot(ctx)
-	local t = tw.raising.tune
-	local g = t.punishGrid
-	t.punishGrid = enginetune.fairGrid
-	local ok, spot = pcall(engineFairSpot, ctx)
-	t.punishGrid = g
-	if not ok then error(spot, 0) end
-	return spot
-end
-
--- 5. field.king's stance search (engine 1.5.0, on at every level: cpu.tune.king) tries the
+-- 4. field.king's stance search (engine 1.5.0, on at every level: cpu.tune.king) tries the
 -- throwing line every 0.3 m, not the engine's 0.15. When a baton's line passes the king,
 -- the computer walks the line for a stance that clears it; at eight field kubbs that
 -- search took autothrow.choose from 0.049 to 0.185 ms on the desktop at kid, beginner and

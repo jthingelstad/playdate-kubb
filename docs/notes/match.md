@@ -200,7 +200,7 @@ scene at a time and rebuilds the System Menu for it (the scene's own item; until
   before), WIND (off, light, strong; "Wind"), since 1.1.0 THROW TO GO (on or off, below "Throw to
   go"; the Playdate's own row, last in PASS + PLAY, before COMPUTER against the Playdate;
   six rows are drawn 26 px apart) and, against the Playdate only, COMPUTER
-  (kid, beginner, club, pro; club by default; KID makes a Kid match, below). Until game
+  (Beginner, Club or Pro). Club is the default, including for a saved fourth choice. Until game
   1.5.0 SURFACE (grass, sand, snow) came first: from Kubb Engine 1.10 Black & White, the
   Playdate's scene, plays grass alone (the owner, 2026-12-01: "The scene, pitch surface,
   set are a single unit"), core/matchopts keeps the row with Grass its one value, and
@@ -251,11 +251,10 @@ scene at a time and rebuilds the System Menu for it (the scene's own item; until
   requirement until we get further along"). The match scene writes the engine's version
   into its save (`engine`, `device/savetag`, beside core/save's fields as `togo` and
   `completion` are), and at launch `savedmatch.atLaunch` (main.lua, on "match") sets a
-  save with no tag (every build to 1.4.0 build 22) or another major.minor (1.5.0 build 23
-  wrote "1.11.0"; game 1.6.1 plays 1.13) aside: it is
-  moved to "match-old" (replacing an older one; deleted if the move fails) with its
-  `match-raise` side file, and the title offers no resume (`savedLine` also asks
-  `savetag.fits`). The game always starts. One exception (game 1.6.1): an engine whose
+  save with no tag (every build to 1.4.0 build 22) or another major.minor
+  (including 1.7.1 build 27 on 1.13.3) aside as `match-old`. A failed move leaves
+  the original file in place. The title explains that older games cannot resume.
+  The game always starts. One exception (game 1.6.1): an engine whose
   vendored core is byte for byte this build's is listed in `savetag.sameCore` (1.12.0, build
   24's, from game 1.6.1, when Kubb Engine 1.13.0 changed nothing under `core/`, until
   game 1.7.0, whose 1.13.3 changed `core/howto` and added `core/watch`; empty today), and
@@ -266,7 +265,9 @@ scene at a time and rebuilds the System Menu for it (the scene's own item; until
   still finished whatever engine wrote it: finishing replays no throw. What does not
   depend on the engine stays: the roster, the players' histories, the game files, the
   practice records, the kept match options (a kept sand or snow reads as grass), the
-  crank, THROW TO GO and SPEED. `tests/lua/test_savetag.lua` reads two real saves written
+  crank, THROW TO GO and SPEED. `tests/lua/test_savetag.lua` also checks build 27 at a hand-off and a finished Kid
+  match whose saved bytes name the old rules. A rematch switches a retired
+  computer level to Club. Earlier fixtures include two real saves written
   in the Simulator: build 22's (`tests/fixtures/saves/match-engine-1.8.0-build-22.json`,
   VS PLAYDATE on sand, turn 4, untagged) and build 23's
   (`match-engine-1.11.0-build-23.json`, VS PLAYDATE on grass, turn 3, tagged "1.11.0");
@@ -309,9 +310,8 @@ scene at a time and rebuilds the System Menu for it (the scene's own item; until
   gives the same match: self-test `watch-skip` plays one seed watched (SPEED stepped to
   4X) and one skipped and needs the same game file (bar the clock tags).
 - **Throw to go** (game 1.1.0, Kubb Engine 1.4 `core/togo`; DESIGN Q1). The match option
-  THROW TO GO (ON by default, kept in `playdate.datastore` "togo", `{ on = bool }`; not
-  offered in a Kid match) decides who throws first with one baton a side at the king
-  before turn 1. It runs when the option is on, the match is not a Kid match, nothing has
+  THROW TO GO (ON by default, kept in `playdate.datastore` "togo", `{ on = bool }`) decides who throws first with one baton a side at the king
+  before turn 1. It runs when the option is on, nothing has
   been thrown and a person throws first on some side (`togoWanted` in `scenes/match`).
   The steps are CLIENTS.md's five: each side's set-up from `match.togoSetup(m, side)`
   thrown with the usual throw scene (a person's circle starts at
@@ -416,24 +416,9 @@ scene at a time and rebuilds the System Menu for it (the scene's own item; until
   once a throw, `s.advText`). The line is drawn on the pitch (2 px, dashed 2 on 2 off; the
   centerline is 6 on 4 off) and on the minimap. Self-test `match-whole` checks the start
   and the flag.
-- **A Kid match** (Kubb Engine 0.15; kubb-engine docs/notes/kid-mode.md): the options' COMPUTER
-  row offers KID first (`core/matchopts`), which sets `opts.rules = "kid"`; `scenes/options`
-  drops it in PASS + PLAY (no COMPUTER row there), `scenes/match` passes it to `match.new`
-  as `rules`, and the game keeps it (`g.rules`), so a resume and a rematch play Kid too.
-  The engine does the rules: three base kubbs a side (x = -1, 0, 1), every kubb and every
-  baton at a kubb thrown from the Kid line 2 m in front of the thrower's baseline (or the
-  advantage line when that is nearer the middle; the king from the baseline), an early
-  king stood back up, no punishment kubbs (a kubb out twice is stood at the fair spot) and
-  helicopters that count. The scene takes `setup.kid` and `setup.kidY`: the stance starts
-  on the line for kubbs too (`forwardLimit`), the flag says `KID LINE  2.0 M`
-  (`hud.kidLineText`), the line is drawn thin and solid on the pitch (`render.world.kidY`,
-  1 px, in the frame and layer keys) and as a solid row on the minimap, a person's throw is
-  on the Kid meter (docs/notes/throw.md "The Kid meter"), and in pass and play the hand-off
-  card says KID RULES. The result flag's words are the Kid rulings' (`hud.short`): KING STOOD BACK UP
-  (a kubb thrown in, or a baton that took nothing else), `2 DOWN: KING BACK UP`, OUT TWICE:
-  STOOD UP FAIR; never GAME OVER or PUNISHMENT in a Kid match. Self-tests `match-kid` (a
-  whole Kid match against the Kid computer, its game file gated), `kid-aim` and
-  `options-kid`.
+- **Kid matches retired in 3.2**. The setup, line, special rulings and meter
+  belonged to the old core. The `opponents` scenario checks all three current
+  opponents and the standard foul messages.
 - Camera: the aim camera frames the setup's `targets` (standing field kubbs, else base
   kubbs, else the king) and looks `camera.tune.aim.lookBeyond` past the nearest of them
   (`camera.lookDistFor`, never nearer than `lookMin`); base kubbs on the far baseline give
@@ -502,4 +487,4 @@ raise by hand, the throw to go's): there the Playdate itself changes hands, a pr
 the next person says they hold it, and the hand-off card's B is how another player of the
 team takes the turn. Still cards everywhere: HOW TO PLAY and HOW TO THROW, the System
 Menu's, the winner card and a file error. Self-tests `match-vs` (no hand-off card in a
-whole match), `togo` (no card, the verdict as turn 1's cue) and `match-kid`.
+whole match), `togo` (no card, the verdict as turn 1's cue) and `relay`.

@@ -16,7 +16,7 @@ rm -rf "$OUT"
 mkdir -p "$OUT"
 for s in $(python3 tools/film.py --scenes); do
 	rm -f "$DATA/$s.done"
-	timeout -k 5 150 "$SIM" "$PWD/build/ThrowingWood.pdx" selftest="$s" out="$OUT" film=1 >/dev/null 2>&1 || true
+	timeout -k 5 150 /usr/bin/sandbox-exec -f "$PWD/tools/selftest.sb" "$SIM" "$PWD/build/ThrowingWood.pdx" selftest="$s" out="$OUT" film=1 >/dev/null 2>&1 || true
 	# The Simulator often crashes as it quits; the scenario counts only by its marker.
 	if ! grep -q '^DONE' "$DATA/$s.done" 2>/dev/null; then
 		echo "film: $s did not finish ($(cat "$DATA/$s.done" 2>/dev/null || echo 'no marker')); no reel" >&2

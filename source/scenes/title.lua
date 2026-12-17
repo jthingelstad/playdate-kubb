@@ -1,10 +1,10 @@
--- Title screen (docs/design/boards/Title.png): the KUBB wordmark, THROWING
--- WOOD and the menu on black: VS PLAYDATE and PASS + PLAY (a match,
+-- Title screen (docs/design/boards/Title.png): the Throwing Wood mark
+-- above the menu on black: VS PLAYDATE and PASS + PLAY (a match,
 -- scenes/match), PRACTICE (the drills menu) and PLAYERS (the saved players,
 -- scenes/players), in two rows of two (four do not fit across at 16 px).
 -- Left/right go through them in reading order, up/down change row; A starts.
 --
--- The wordmark, the band and THROWING WOOD are one pre-drawn 1-bit image
+-- The wordmark and ground are one pre-drawn 1-bit image
 -- (images/title, made by tools/art/build.py; the launch image is the same
 -- picture). The menu is drawn over it once per choice into a cached image,
 -- so an idle title costs one image draw a frame.
@@ -28,7 +28,7 @@ title.choices = { { id = "vs", text = "VS PLAYDATE" }, { id = "match", text = "P
 title.perRow = 2
 
 title.tune = {
-	menuY = 166,      -- top of the first row of boxes (the board's band starts at 117, the rule at 162)
+	menuY = 166,      -- top of the first row of boxes
 	rowGap = 3,       -- between the two rows (the second ends where A START begins)
 	boxPadX = 6,      -- the chosen item's white box around its text
 	boxH = 24,
@@ -43,8 +43,8 @@ title.tune = {
 -- nil; with it, B resumes that match. hint: HOW TO THROW has not been seen
 -- yet, so the title says where HOW TO PLAY (whose last card leads into it) is (only when there is no match to
 -- resume: the line sits where B RESUME would).
-function title.new(provider, saved, hint)
-	return { input = provider, choice = 1, exit = nil, images = {}, saved = saved, hint = hint }
+function title.new(provider, saved, hint, aside)
+	return { input = provider, choice = 1, exit = nil, images = {}, saved = saved, hint = hint, aside = aside }
 end
 
 title.HINT = "NEW? PRACTICE > HOW TO PLAY"
@@ -73,7 +73,7 @@ end
 
 local background = nil
 
-local function render(choice, saved, hint)
+local function render(choice, saved, hint, aside)
 	local t = title.tune
 	background = background or gfx.image.new("images/title")
 	local img = gfx.image.new(400, 240, gfx.kColorBlack)
@@ -106,6 +106,8 @@ local function render(choice, saved, hint)
 	ui.button("A", "START", t.startRight - ui.buttonWidth("START"), t.startY, true)
 	if saved then
 		ui.button("B", title.resumeText(saved), 12, t.startY, true)
+	elseif aside then
+		ui.text(ui.label(), "CAN'T RESUME AN OLDER GAME", 12, t.startY + 2, true)
 	elseif hint then
 		ui.text(ui.label(), title.HINT, 12, t.startY + 2, true)
 	end
@@ -116,7 +118,7 @@ end
 function title.draw(s)
 	local img = s.images[s.choice]
 	if not img then
-		img = render(s.choice, s.saved, s.hint)
+		img = render(s.choice, s.saved, s.hint, s.aside)
 		s.images[s.choice] = img
 	end
 	img:draw(0, 0)

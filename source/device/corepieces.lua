@@ -64,8 +64,7 @@ end
 
 -- Is lv the computer's level table for name? From engine 1.7.0 (autothrow.tune.tiltApart)
 -- autothrow.choose plans on a copy of it with the level's nerves times tune.apart.nerves,
--- so the copy is matched by its fields, not by identity (the match-kid and match-vs
--- self-tests).
+-- so the copy is matched by its fields, not by identity (the match-vs self-test).
 function corepieces.isCpuLevel(lv, name)
 	local want = tw.autothrow.cpuLevel(name)
 	if lv == want then return true end

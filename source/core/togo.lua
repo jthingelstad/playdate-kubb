@@ -47,7 +47,7 @@ togo.tune = {
 	arc = true,                               -- a person's baton starts on togo.arc()
 	-- (1.12.0: beginner 1.25 -> 1.8 once its baton took the hand with its tilt apart, whose
 	-- steadier tilt sends its long batons into the king more often)
-	short = { kid = 1.4, beginner = 1.8, club = 1.25, pro = 1.4 }, -- m: the computer's aim by level
+	short = { beginner = 1.8, club = 1.25, pro = 1.4 }, -- m: the computer's aim by level
 }
 
 -- The release a baton to go is thrown at (degrees): the baton's arc at the far knot
@@ -123,15 +123,15 @@ function togo.cpuThrow(s, r, level, scale)
 	local tx, ty = togo.target(lname)
 	local q = { level = lv, surface = s.surface, law = s.law, projectile = "baton", aimZ = 0,
 		px = 0, py = s.lineY or 0, tx = tx, ty = ty, release = togo.arc() }
-	local sol = plan.solve(q, {})
+	local sol = at.solve(q)
 	local sw = at.swing(sol, r, scale, {})
 	local handTilt = nil
 	if apart then
 		handTilt = at.handTilt(r, lname, sw.pull)
 		if scale <= 0 then handTilt = 0 end
 	end
-	local L = plan.launch(sol, sw, { projectile = "baton", tilt = 0, nerves = scale > 0 and r or nil,
-		handTilt = handTilt }, {})
+	local L = at.release(q, sol, sw, { projectile = "baton", tilt = 0, nerves = scale > 0 and r or nil,
+		handTilt = handTilt })
 	return { x = q.px, y = q.py, swivel = L.swivel, loftDeg = L.loft, speed = L.speed, tumbleRate = L.tumble,
 		tilt = L.tilt, legal = L.legal, plan = sol, swing = sw, launch = L, on = nil, tx = tx, ty = ty, tip = L.tip }
 end

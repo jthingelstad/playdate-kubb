@@ -121,9 +121,9 @@ st.scenarios["drive"] = {
 			if err then fail(err) end
 			local sol = s.sol
 			-- firm and low with no turn (CLIENTS.md "0.16 on top": a release of 6, launch
-			-- loft -4.6 at 6.5 m/s at 1.5 m)
+			-- loft -4.6 at 7 m/s at 1.5 m)
 			if not (sol.loft < 0) then fail(fmt("1.5 m: the default launch loft %.1f is not under 0", sol.loft)) end
-			if not (sol.speed > 6 and sol.speed < 7) then fail(fmt("1.5 m: the default speed %.2f m/s", sol.speed)) end
+			if not (near(sol.speed, 7, 0.01)) then fail(fmt("1.5 m: the default speed %.2f m/s", sol.speed)) end
 			if (sol.tumble or 0) > 1e-6 then fail(fmt("1.5 m: the default turns end over end (%.2f rad/s)", sol.tumble)) end
 			if not throw.isDrive(s) then fail("1.5 m: the default is not a drive") end
 			ctx.d15 = fmt("1.5m rel=%.1f loft=%.1f v=%.2f", sol.release, sol.loft, sol.speed)

@@ -6,7 +6,8 @@
 -- ("THE KINGS"), 3 (1.5.0) a king knocked over too soon by a team with a 16-letter
 -- name: "AGREEABLE GINKGO HIT THE KING TOO SOON" breaks in two (rcards.howLines), each
 -- line clear of the burst; 4 the same over a six-player winner: every player still shown,
--- the team's hit rate giving way (rcards.winnerRows).
+-- the team's hit rate giving way (rcards.winnerRows). Frame 5 checks
+-- long names beside the reasons a player cannot take the baton.
 import "core/tw"
 import "render/cards"
 import "render/ui"
@@ -61,6 +62,13 @@ tw.selftest.scenarios["cards-fit"] = {
 			local _, left1 = rcards.winnerRows(card("Redwood Hammocks", SIX), "Redwood Hammocks toppled the king", true)
 			if left1 then error("frame 1's card lost players") end
 			rcards.winner(card("Redwood Hammocks", SIX), how, true):draw(0, 0)
+			ctx:capture()
+		elseif ctx.frame == 5 then
+			rcards.change({
+				{ name = "Crowned Mahogany", why = "distinct" },
+				{ name = "Agreeable Ginkgo", why = "cap" },
+				{ name = "Lucky Larch", current = true, ok = true },
+			}, 1, "baton 3"):draw(0, 0)
 			ctx:capture()
 			return true
 		end

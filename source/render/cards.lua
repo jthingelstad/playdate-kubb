@@ -106,15 +106,7 @@ function rcards.handoff(c)
 	local img = gfx.image.new(400, 240, gfx.kColorBlack)
 	local label, d16, d32 = ui.label(), ui.display(16), ui.display(32)
 	gfx.pushContext(img)
-	local pw = ui.text(label, "PASS THE PLAYDATE TO", t.left, 18, true)
-	-- a Kid match (engine 0.15): said once, on the card every turn begins with
-	if c.kid then
-		local kx = t.left + pw + 10
-		local kw = label:getTextWidth("KID RULES")
-		white()
-		gfx.fillRect(kx, 16, kw + 8, 16)
-		ui.text(label, "KID RULES", kx + 4, 18, false)
-	end
+	ui.text(label, "PASS THE PLAYDATE TO", t.left, 18, true)
 	-- a team of several: the first thrower's name (the team's on the throw line)
 	bigName(c.thrower or c.toName, t.nameTop, t.nameRoom)
 	white()
@@ -324,11 +316,20 @@ function rcards.change(list, chosen, what)
 		local on = i == chosen
 		if on then
 			white()
-			gfx.fillRect(t.left - 6, y - 4, 260, 24)
+			gfx.fillRect(t.left - 6, y - 4, t.right - t.left + 6, 24)
 		end
-		ui.text(d16, e.name, t.left, y, not on)
 		local note = e.current and "now" or ((not e.ok) and (rcards.WHY[e.why] or "not now") or nil)
-		if note then ui.text(label, note, t.left + 250, y + 3, not on, "right") end
+		local right = t.right - 6
+		local room = right - t.left
+		if note then
+			room = room - label:getTextWidth(string.upper(note)) - 12
+			ui.text(label, note, right, y + 3, not on, "right")
+		end
+		if d16:getTextWidth(string.upper(e.name)) <= room then
+			ui.text(d16, e.name, t.left, y, not on)
+		else
+			ui.text(label, ui.fitName(e.name, room), t.left, y + 3, not on)
+		end
 	end
 	local w = ui.button("A", "this one", t.left, t.buttonY, true)
 	ui.button("B", "back", t.left + w + t.buttonGap, t.buttonY, true)

@@ -77,20 +77,14 @@ the datastore part is `source/players.lua` (`tw.players`).
   `TEAM: PLAYER` for a team of several, or the player alone when both do not fit before the
   pips (and for a team of one whose team name does not fit; the pips' KUBBS / BATONS word
   goes first, `hud.railRoom`). The winner card gives each of the winning team's
-  players' hits over batons, three to a line. A finished match is folded into its saved
+  players' hits over batons, packed by width. A finished match is folded into its saved
   players' histories (`core/history.foldGame`, not for scripted matches). No pass card for
   the Playdate's team or with `skipHandoff`. Self-test `match-teams` (three against two,
   one baton handed over, `order.checkSheet` on the sheet).
 - **The save** is version 2 (`m.order`, `m.lineup`, `opts.teams`); a version 1 save is
   deleted at launch and never resumed (Jamie, 2026-11-15, decision 9).
-- **The throw level** is the thrower's (docs/PLAYERS.md section 6), but since Kubb Engine
-  0.13 it changes only the computer's throw: a person throws on the engine's one meter
-  whatever level they have (docs/notes/throw.md "The person's meter"), the Kid meter in a
-  Kid match. From game 0.12.0 to 1.0.0 a person's level was not shown anywhere (1.1.0 brings
-  a person's own throw level back, "Throw levels" below, as a separate field) (PLAYERS' LEVEL row,
-  the level beside each name on PLAYERS and TEAMS and the practice rail went); the roster
-  and the history still keep what they had, so nothing saved breaks, and the game file's
-  [Throw Levels] names the computer only (engine 0.13.2). The
+- **Computer level**. A roster's old `level` field stays separate from a
+  person's choice on TEAMS. The computer gets its level from COMPUTER. The
   System Menu's "Level" is gone (its datastore "level" is still read as the fallback).
   `throw.levelFor(s)` reads `s.level` before that fallback. The match sets `s.ts.level` from
   `setup.thrower.level` for every throw (and again when the thrower is changed); a player
@@ -100,7 +94,7 @@ the datastore part is `source/players.lua` (`tw.players`).
   choose who is practising (NO PLAYER, then the roster; kept in datastore `practice`),
   shown on the menu's rail; a drill run and OPEN PITCH throw on the meter, and the run's
   record goes to their history (`history.foldDrill`); NO PLAYER keeps the Playdate's own
-  `drills` records. Levels are the computer's: kid (0.15), beginner, club, pro.
+  `drills` records. The computer plays Beginner, Club or Pro.
 - **Throw levels** (game 1.1.0, Kubb Engine 1.3 "the honest meter"; kubb-engine docs/CLIENTS.md
   "1.4 on top"): each person throws on EASY, STANDARD or HARD, set on TEAMS. An A tap on a
   team's player (down and up with nothing moved; hold A + up/down still moves them in the
@@ -108,10 +102,10 @@ the datastore part is `source/players.lua` (`tw.players`).
   for STANDARD) and the foot line says `A THROW <LEVEL>` for the player under the cursor.
   `scenes/teams` gives it to `core/match` as `teams.<side>.players[i].throw` (`"easy"`,
   `"hard"`, absent for standard), and the match plays it as `ts.throwLevel` from
-  `setup.thrower.throw` (`plan.meter(level)`, docs/notes/throw.md "The person's meter"); a
-  Kid match plays the Kid meter whatever the level. The level is the width of the bars and
-  nothing else: no nerves and no hidden miss at any level (engine 1.3). At 8 m the bars are
-  easy 5 / 12 degrees (power / release half widths), standard 2 / 5, hard 2 / 3.5. A
+  `setup.thrower.throw` (`plan.meter(level)`, docs/notes/throw.md "The person's meter").
+  Easy and Standard share the same bars. Easy slows the forward swing to
+  240°/s. Standard and Hard use 400°/s. At 8 m the power half width is 2°
+  and the release half width is 5° on Easy and Standard, 3.5° on Hard. A
   saved player's level is kept in the datastore "teams" as `throws` (`{ [roster key] =
   "easy" | "hard" }`, cleaned on reading, one for both modes); a guest's lasts for the visit
   (`guestThrows`, by name). It is separate from the roster's old `level` (the computer's
@@ -119,8 +113,7 @@ the datastore part is `source/players.lua` (`tw.players`).
   and the game file's `[Throw Levels]` names it beside the computer's when it is not
   standard (core/match `fileLevels`). Practice throws on Standard. Self-test `teams`.
 - **The game file** writes `[Throw Levels "playdate club"]` after `[Mode]` when the
-  computer plays (engine 0.13.2, `match.fileLevels`: the computer's players only; none in
-  pass and play), each player by the id `[Team X Players]` gives them (since engine 0.7.1:
+  computer plays (engine 0.13.2, `match.fileLevels`: also includes people using Easy or Hard since engine 1.3), each player by the id `[Team X Players]` gives them (since engine 0.7.1:
   initials on a team of more than one, no prefix for a team of one; `notation.fileIds`); the vendored
   grammar and kubb.js accept the extra header. The games list's footer adds `3 V 2
   PLAYERS` for teams of several (`gamefile.parse`'s `players`). A player's page has a

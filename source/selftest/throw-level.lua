@@ -3,8 +3,7 @@
 -- with Ash on EASY: Ash's first baton aimed by hand. Frames: 1 the aim on HARD (the
 -- narrowest bars a person meets), 2 on EASY.
 -- The check: each throw is planned on its player's meter (plan.meter(level)), and at
--- the same throw HARD's release bar is narrower than STANDARD's and EASY's bars are
--- wider; the game file's [Throw Levels] names the level.
+-- the same throw HARD's release bar is narrower than STANDARD's and EASY's bars match STANDARD; the game file's [Throw Levels] names the level.
 import "core/tw"
 import "core/names"
 import "input"
@@ -53,7 +52,7 @@ tw.selftest.scenarios["throw-level"] = {
 			ctx:capture()
 		elseif f == 70 then
 			local lp, lr, sp, sr = check(ms, "easy")
-			if not (lp > sp and lr > sr) then error("EASY's bars are not wider") end
+			if not (lp == sp and lr == sr) then error("EASY must have STANDARD's bars") end
 			notes = notes .. string.format("; easy power %.1f release %.1f", lp, lr)
 			ctx:capture()
 			ctx.note = notes

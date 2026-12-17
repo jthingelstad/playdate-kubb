@@ -26,7 +26,9 @@ st.scenarios["match-group"] = st.matchScenario {
 	-- (seed 5 until 2026-11-16: any change to the physics plays a different
 	-- match, and that one ended before a turn of five came up; 6, 7 and 8 film both;
 	-- 6 until the computer's levels, 2026-11-17: then 7 and 8 film both, 9 does not)
-	opts = { seed = 7, instant = true, skipHandoff = true },
+	-- On 3.2 seed 5 gives groups of three and six. Seed 7 ends too soon.
+	opts = { seed = 5, instant = true, skipHandoff = true },
+	refreshRate = 0,
 	maxFrames = 6000,
 	step = function(ms, ctx, h)
 		local ts, s = ms.ts, ms.setup

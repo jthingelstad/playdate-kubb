@@ -59,11 +59,11 @@ tw.selftest.scenarios["names-fit"] = {
 					-- railName), and the PLAYERS list holds players only
 					if kind == "team" and (place == "rail" or place == "railKubbs" or place == "players") then lw = 0 end
 					-- TEAMS cuts the first word to its initial when the whole name is too wide
-					if place == "teams" then
+					if place == "teams" or (kind == "player" and (place == "rail" or place == "railKubbs")) then
 						for _, n in ipairs(namegen.all(kind)) do
-							local cut = tw.scenes.teams.fitName(n, room)
+							local cut = ui.fitName(n, room)
 							local cw = ui.label():getTextWidth(string.upper(cut))
-							if cw > room then error(string.format("TEAMS: %q is %d px cut, %d room", cut, cw, room)) end
+							if cw > room then error(string.format("%s: %q is %d px cut, %d room", place, cut, cw, room)) end
 						end
 						lw = 0
 					end
@@ -89,7 +89,7 @@ tw.selftest.scenarios["names-fit"] = {
 				for place, room in pairs(typedRooms) do
 					if w > room then error(string.format("typed %q is %d px in the label face; %s has %d", t, w, place, room)) end
 				end
-				local cut = tw.scenes.teams.fitName("2 " .. t, rooms.teams)
+				local cut = ui.fitName("2 " .. t, rooms.teams)
 				local cw = label:getTextWidth(string.upper(cut))
 				if cw > rooms.teams then error(string.format("TEAMS: typed %q is %d px, %d room", cut, cw, rooms.teams)) end
 				widest.typedCut = widest.typedCut or {}
@@ -102,17 +102,16 @@ tw.selftest.scenarios["names-fit"] = {
 				notes[#notes + 1] = "teamsCut=" .. table.concat(widest.typedCut, "|"):gsub(" ", "_")
 			end
 			ctx.note = table.concat(notes, " ") .. string.format(" rail=%d teams=%d", rooms.rail, rooms.teams)
-			hud.rail(string.upper(widest.player.label.name), "baton", 3, 6, "FIELD 2", "BASE 3")
+			hud.rail(string.upper(ui.fitName(widest.player.label.name, rooms.railKubbs)), "kubb", 3, 5, "FIELD 2", "BASE 3")
 			ctx:capture()
 		elseif ctx.frame == 2 then
 			local name = widest.team.d32.name
 			local m = tw.match.new { start = { year = 2026, month = 11, day = 22, hour = 12, min = 0 },
 				teams = { A = { name = name, players = { { name = widest.player.d32.name } } },
 					B = { name = "Playdate", players = { { name = "Playdate" } } } },
-				mode = "Vs Playdate", cpu = { "B" }, rules = "kid" }
+				mode = "Vs Playdate", cpu = { "B" } }
 			local setup = tw.match.setup(m)
 			local c = tw.cards.handoff(m, setup)
-			c.kid = true
 			tw.render.cards.handoff(c):draw(0, 0)
 			ctx:capture()
 		elseif ctx.frame == 3 then
