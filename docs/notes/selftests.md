@@ -101,14 +101,14 @@ Subsystem notes moved out of `AGENTS.md` (2026-11-17). The hard rules are also i
   room (`games.footParts` drops KING ON BATON, which ran past the screen's edge).
 - `options`: the match options driven by the d-pad (frames: the defaults, OPENING on SIX,
   the RAISING row); no SURFACE row (game 1.5.0: grass alone), a kept snow reads back as
-  grass, and A must give grass, six from the start, automatic raising and THROW TO GO on
+  grass, and A must give grass, six from the start, automatic raising and THROW FOR FIRST on
   (the default, 1.1.0).
 - `opponents` checks the old fourth computer choice falls back to Club, the
   selection cycles through all three levels, and regular foul messages appear.
 - `set-save`: saved data from a build with the kubb set (match.md "Kubb sets"): a kept
-  options choice with SET on USA shows four rows in PASS + PLAY (three and THROW TO GO since 1.1.0; no SURFACE
+  options choice with SET on USA shows four rows in PASS + PLAY (three and THROW FOR FIRST since 1.1.0; no SURFACE
   since 1.5.0, its kept sand read as grass) (frame 1), keeps its other
-  choices and gives the match no set and no computer level; VS PLAYDATE shows COMPUTER as
+  choices and gives the match no set and no computer level; VS PLAYDATE shows OPPONENT as
   the fifth row (club by default, pro after a tap); a match saved with `set = "usa"` resumes (frame 2, its hand-off
   card), plays (frame 3), saves again with the set untouched, and its game file, written
   when the team on turn resigns, is gated.
@@ -170,12 +170,15 @@ Subsystem notes moved out of `AGENTS.md` (2026-11-17). The hard rules are also i
   turned and no player's, and the Playdate's raises shown in the watched run and cut short
   in the skipped one (frames: its aim from the player's end with the plaque, its baton in
   flight, its raise watched, the SKIPPING card).
+- `interface` checks mid-turn resumes, rethrows, long names and six-player
+  orders, close first throws, both sides toppling the king, solo cues,
+  the on and off hints, ruling flags and verdict widths for both meters.
 - `togo` (1.1.0, match.md "Throw to go"): VS PLAYDATE (no card: the player's baton, the
   Playdate's from the player's end, the verdict, turn 1 on the side it gave with the verdict
   as its cue, a resign at
   turn 2 and a gated game file with `[Engine:first]`); PASS + PLAY with a tie forced on the
   verdict (TIE: THROW AGAIN, round 2's card passes the Playdate); a save during the throw
-  to go marked `togo` resumes into round 1, and THROW TO GO off saves `togoOff` (frames:
+  to go marked `togo` resumes into round 1, and THROW FOR FIRST off saves `togoOff` (frames:
   the player's baton thrown, the Playdate's baton aimed, the verdict, the tie, round 2's
   card).
 - `throw-level` (1.1.0, saved-players.md "Throw levels"): PASS + PLAY with the first player
@@ -216,7 +219,7 @@ Subsystem notes moved out of `AGENTS.md` (2026-11-17). The hard rules are also i
 - The timed throw (docs/notes/throw.md "The timed throw"; the default gesture since
   2026-12-04): `timed-throw` (wound into the power target, A starts the swing and A again
   releases it on the release target's centre: PRESS! then PRESS ON THE MARK!, a full steady
-  flick, ON ON, a base kubb down) and `timed-late` (no press: TOO LATE: PRESS SOONER; a
+  flick, POWER ON and ON TIME, a base kubb down) and `timed-late` (no press: TOO LATE: PRESS SOONER; a
   press before the bottom: TOO EARLY; nothing thrown) and `timed-aim` (the circle moved
   while the crank winds: starting the swing makes the solve the moving skipped, so the bar's
   targets are the ones the throw is judged against). Scenarios about the crank as a clock
@@ -229,7 +232,7 @@ Subsystem notes moved out of `AGENTS.md` (2026-11-17). The hard rules are also i
 - The throw ("The throw" below): `clock-throw` (point and throw, no A or B: the default
   target, stance and arc, wound into the power target and stopped on the release target,
   the default arc for 8 m, 4 o'clock since engine 0.10 (3 o'clock before); a base
-  kubb goes down, ON ON STEADY, the verdicts and dots on the next aim), `clock-plan` (A
+  kubb goes down, POWER ON, ON TIME, STEADY, the verdicts and dots on the next aim), `clock-plan` (A
   walks and the targets move, B moves the arc two ticks from the default arc for the
   distance and the release target is the person's meter's for that distance (engine 0.10
   and 0.13; until 0.13 it was 3 o'clock and club's half width), B tilts, a drill's spin and arc, the

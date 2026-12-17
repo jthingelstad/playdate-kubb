@@ -58,7 +58,8 @@ local function white() gfx.setColor(gfx.kColorWhite) end
 local function drawMap(c)
 	local m = rcards.tune.map
 	local label = ui.label()
-	if c.fromName then ui.text(label, c.fromName, m.cx, m.y - 16, true, "center") end
+	local width = 2 * (rcards.tune.right - m.cx)
+	if c.fromName then ui.text(label, ui.fitName(c.fromName, width), m.cx, m.y - 16, true, "center") end
 	white()
 	gfx.fillRect(m.x, m.y, m.w, m.h)
 	gfx.setColor(gfx.kColorBlack)
@@ -81,7 +82,7 @@ local function drawMap(c)
 			gfx.fillRect(x - 2, y - 2, 4, 4)
 		end
 	end
-	ui.text(label, c.toName, m.cx, m.y + m.h + 4, true, "center")
+	ui.text(label, ui.fitName(c.toName, width), m.cx, m.y + m.h + 4, true, "center")
 	ui.textDots(label, { "TURN " .. c.turn, c.baseText[1], c.baseText[2] }, rcards.tune.right,
 		rcards.tune.buttonY + 1, true, "right")
 end
@@ -101,6 +102,32 @@ local function bigName(text, top, room)
 	return ui.text(ui.label(), up, t.left, top + 14, true)
 end
 
+-- Keep the order left of the map caption. Shorten only the small row.
+-- If compact names collide or overflow, the big heading names the holder
+-- and the row can still give the next player their full name.
+function rcards.orderWords(c)
+	local label, order = ui.label(), c.order
+	local room = rcards.tune.nameRoom - 8
+	local function fit(compact)
+		local parts, seen, width = {}, {}, 0
+		for i, e in ipairs(order) do
+			local name = e.name
+			if compact then name = ui.fitName(name, 72) end
+			local up = name:upper()
+			if seen[up] and seen[up] ~= e.name then return nil end
+			seen[up] = e.name
+			parts[i] = up .. " " .. e.n
+			width = width + label:getTextWidth(parts[i]) + (i > 1 and 10 or 0)
+			if width > room then return nil end
+		end
+		return parts
+	end
+	local parts = fit(false) or fit(true)
+	if parts then return parts end
+	local nextUp = order[1].name == c.thrower and order[2] or order[1]
+	return { "NEXT " .. nextUp.name, plural(nextUp.n, "baton", "batons") }
+end
+
 function rcards.handoff(c)
 	local t = rcards.tune
 	local img = gfx.image.new(400, 240, gfx.kColorBlack)
@@ -118,11 +145,14 @@ function rcards.handoff(c)
 		if n == 0 then
 			ui.text(label, c.fromName .. " took none", t.left, t.tookY, true)
 		else
-			local x = t.left + ui.text(label, c.fromName .. " just took", t.left, t.tookY, true) + 10
+			local x = t.left
 			local parts = {}
 			if c.took.field > 0 then parts[#parts + 1] = c.took.field .. " field" end
 			if c.took.base > 0 then parts[#parts + 1] = c.took.base .. " base" end
 			local count = table.concat(parts, ", ")
+			local roomForName = t.tookRight - x - 14 - label:getTextWidth(count:upper()) - label:getTextWidth(" JUST TOOK")
+			local name = ui.fitName(c.fromName, roomForName)
+			x = x + ui.text(label, name .. " just took", x, t.tookY, true) + 10
 			-- The row must end before the map. Many kubbs: close the pips up;
 			-- too many even for that: the count alone says it.
 			local pip = t.tookPip
@@ -145,14 +175,17 @@ function rcards.handoff(c)
 	end
 
 	-- what this team throws
-	ui.text(label, c.thrower and (c.toName .. " throws") or "you throw", t.left, t.throwY, true)
+	local action = c.thrower and (c.toName .. " throws") or "you throw"
+	if c.rethrow or c.resumed then action = c.thrower and c.toName or "YOUR TURN" end
+	ui.text(label, action, t.left, t.throwY, true)
 	local lines = {}
 	if c.kubbs > 0 then
-		lines[#lines + 1] = { pip = t.kubbPip, n = c.kubbs, text = plural(c.kubbs, "kubb", "kubbs") .. " in"
-			.. ((c.inkaster and c.inkaster ~= c.thrower) and (": " .. c.inkaster) or "") }
+		local count = plural(c.kubbs, "kubb", "kubbs")
+		lines[#lines + 1] = { pip = t.kubbPip, n = c.kubbs,
+			text = c.rethrow and ("rethrow " .. count) or (count .. " in") }
 	end
 	lines[#lines + 1] = { pip = t.batonPip, n = c.batons,
-		text = (c.kubbs > 0 and "then " or "") .. plural(c.batons, "baton", "batons") }
+		text = (c.kubbs > 0 and "then " or "") .. plural(c.batons, "baton", "batons") .. (c.resumed and " left" or "") }
 	for i, l in ipairs(lines) do
 		local y = i == 1 and t.kubbLineY or t.batonLineY
 		local x = t.left
@@ -161,14 +194,12 @@ function rcards.handoff(c)
 			gfx.fillRect(x, y, l.pip.w, l.pip.h)
 			x = x + l.pip.step
 		end
-		-- display 16: the caps sit one row into the cell; line them up with the pips
-		ui.text(d16, l.text, x + 6, y - 1, true)
+		local big = x + 6 + d16:getTextWidth(l.text:upper()) <= t.tookRight
+		ui.text(big and d16 or label, l.text, x + 6, y + (big and -1 or 2), true)
 	end
 	-- who throws which batons, in order
 	if c.order then
-		local parts = {}
-		for i, e in ipairs(c.order) do parts[i] = e.name .. " " .. e.n end
-		ui.textDots(label, parts, t.left, t.orderY, true)
+		ui.textDots(label, rcards.orderWords(c), t.left, t.orderY, true)
 	end
 
 	local w = ui.button("A", "ready", t.left, t.buttonY, true)
@@ -231,7 +262,7 @@ function rcards.togo(c)
 	local img = gfx.image.new(400, 240, gfx.kColorBlack)
 	local label, d16 = ui.label(), ui.display(16)
 	gfx.pushContext(img)
-	local head = "THROW TO GO" .. ((c.round or 1) > 1 and (", ROUND " .. c.round) or "")
+	local head = "THROW FOR FIRST" .. ((c.round or 1) > 1 and (", ROUND " .. c.round) or "")
 	ui.text(label, c.pass and (head .. ": PASS THE PLAYDATE TO") or head, t.left, 18, true)
 	bigName(c.name, t.nameTop, 368)
 	white()
@@ -248,7 +279,7 @@ function rcards.togoVerdict(c)
 	local img = gfx.image.new(400, 240, gfx.kColorBlack)
 	local label, d16, d32 = ui.label(), ui.display(16), ui.display(32)
 	gfx.pushContext(img)
-	ui.text(label, "THROW TO GO", t.left, 18, true)
+	ui.text(label, "THROW FOR FIRST", t.left, 18, true)
 	local f = fitText({ d32, d16, label }, c.head, 368)
 	ui.text(f, c.head, t.left - 1, (f == d32) and (t.nameTop - 1) or (t.nameTop + 11), true)
 	white()
@@ -441,7 +472,7 @@ function rcards.winner(c, how, saved, saveError)
 	else
 		ui.text(label, name, t.left, t.winNameTop + 14, true)
 	end
-	ui.text(d32, "wins", t.left - 1, t.winsTop - 1, true)
+	ui.text(d32, name == "YOU" and "win" or "wins", t.left - 1, t.winsTop - 1, true)
 	white()
 	gfx.fillRect(t.left, t.winRuleY, t.winRuleW, 3)
 	local y = t.statsY

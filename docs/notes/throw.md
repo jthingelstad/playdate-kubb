@@ -172,8 +172,8 @@ this throw: "HOW TO THROW" below).
   come down through 6 first), nothing during the flick; `WATCH` for the Playdate. In flight
   and at rest the hand stays where the crank stopped. `s.promptText` keeps the prompt for
   self-tests.
-- **After a throw** `hud.verdicts(powerV, releaseV, steady, sideV)` (SHORT/ON/LONG,
-  LOW/ON/HIGH, STEADY/SHAKY, and the nerves' PULLED LEFT/STRAIGHT/PULLED RIGHT, all
+- **After a throw** `hud.verdicts(powerV, releaseV, steady, sideV)` (SHORT/POWER ON/LONG,
+  LOW/ON TIME/HIGH, STEADY/SHAKY, and the nerves' PULLED LEFT/STRAIGHT/PULLED RIGHT, all
   `plan.launch`'s; "Nerves") shows from rest until the next wind-up, the player's
   throws only (`s.showVerdicts`; a new team's turn clears them). The result flag and the
   slow motion flag sit left of the clock. A drilled kubb's rest distance from the circle (`18 CM AWAY`,
@@ -484,8 +484,9 @@ glue in `scenes/throw.lua` (`throw.showHowTo`, `throw.stopHowTo`, `throw.howtoFr
   arc (the release ON, or `tries`); 5 the d-pad moves the circle (`circleMove` m from where
   it was when the step began); 6 hold A to walk (`walkMove` m); 7 hold B to plan (the arc
   moved and a tilt or spin set); 8 that is the throw. Each step says what to do; once it is
-  done it says what it meant (after a throw, that throw's verdicts first: `THAT ONE: ON
-  HIGH STEADY`) and A goes on. A quick tap of B (let go within `throw.tune.howtoTap`, 0.3
+  done it shows the result. The guide shares `device/feedback` with the HUD
+  (`POWER ON  ON TIME  STEADY`). It explains that early flies low and late
+  flies high. A advances. A quick tap of B (let go within `throw.tune.howtoTap`, 0.3
   s, no d-pad while it was down, and not a press the throw took to start or release a
   swing) skips a step; the last step ends on A or a tap.
 - **The panel** (`render.howto.tune`): a black band under the rail (y 14, 64 px: it ends

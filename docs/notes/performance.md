@@ -722,8 +722,8 @@ and copying a full-screen image about 0.7 ms. So:
   places it at 351 207, r 30, under the prompt flag. Its calls (the `clock-gauge`
   self-test counts them): 13 a frame while the hand moves with a peak, 6 for an idle
   crank, 1 for a frame that repeats the last, about 66 once when the targets change.
-  `hud.verdicts(powerV, releaseV, steady)` (one plate, 73 222 180 15, misses white on
-  black) and `hud.planChip(kind, value)` (250 182, `TILT R 5°`, `SPIN L 2`, nothing at 0)
+  `hud.verdicts(powerV, releaseV, steady, sideV)` (cached separately for three
+  cells, four below the bar and four beside the clock, misses white on black) and `hud.planChip(kind, value)` (250 182, `TILT R 5°`, `SPIN L 2`, nothing at 0)
   are plates keyed on their arguments; `hud.cutFlag(text)` in the same place gives a
   drilled kubb's rest distance (never at the same time as the plan chip). The result flag
   (`hud.flag`, right edge 316, y 199) and the slow motion flag (y 182) sit left of the

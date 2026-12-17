@@ -67,8 +67,9 @@ the datastore part is `source/players.lua` (`tw.players`).
 - **In a match** (`core/match`, `scenes/match`): `m.lineup` (`match.lineupOf`) keeps each
   engine player's key, level and guest flag beside the engine's ids; `s.thrower` is
   `{ id, name, key, level }`. The hand-off card names the turn's first thrower (passed the
-  Playdate), the team on the throw line, the kubbs' inkaster when someone else, and the
-  turn's batons by player (`KIM 2 · MAX 2 · ALEX 1 · DANA 1`). Before a throw by another
+  Playdate), the team on the throw line and the remaining batons by player.
+  When even short names run into the map, the order row names the next player.
+  A change of thrower rebuilds the row from the remaining deal. Before a throw by another
   player of the same team the **pass card** (`cards.pass`, `rcards.pass`) says who takes
   the Playdate, for which batons (`BATONS 3 AND 4`) or the kubbs. On either
   card B opens the **change list** (`match.candidates`, `rcards.change`): the team's
@@ -84,12 +85,12 @@ the datastore part is `source/players.lua` (`tw.players`).
 - **The save** is version 2 (`m.order`, `m.lineup`, `opts.teams`); a version 1 save is
   deleted at launch and never resumed (Jamie, 2026-11-15, decision 9).
 - **Computer level**. A roster's old `level` field stays separate from a
-  person's choice on TEAMS. The computer gets its level from COMPUTER. The
+  person's choice on TEAMS. The computer gets its level from OPPONENT. The
   System Menu's "Level" is gone (its datastore "level" is still read as the fallback).
   `throw.levelFor(s)` reads `s.level` before that fallback. The match sets `s.ts.level` from
   `setup.thrower.level` for every throw (and again when the thrower is changed); a player
   without one (a guest at the default, a match without saved players: nil) falls back to
-  the old System Menu's kept level. The Playdate's player has the match option COMPUTER as its level since
+  the old System Menu's kept level. The Playdate's player has the match option OPPONENT as its level since
   0.10.0 (engine 0.9); a VS PLAYDATE match saved before that has none and falls back too. Practice: left/right on the drills menu
   choose who is practising (NO PLAYER, then the roster; kept in datastore `practice`),
   shown on the menu's rail; a drill run and OPEN PITCH throw on the meter, and the run's
@@ -99,7 +100,8 @@ the datastore part is `source/players.lua` (`tw.players`).
   "1.4 on top"): each person throws on EASY, STANDARD or HARD, set on TEAMS. An A tap on a
   team's player (down and up with nothing moved; hold A + up/down still moves them in the
   order) steps STANDARD -> HARD -> EASY; the row shows EASY or HARD on the right (nothing
-  for STANDARD) and the foot line says `A THROW <LEVEL>` for the player under the cursor.
+  for STANDARD) and the footer shows `A LEVEL` and the selected player's current level.
+  That player's column explains the slower swing and narrower mark.
   `scenes/teams` gives it to `core/match` as `teams.<side>.players[i].throw` (`"easy"`,
   `"hard"`, absent for standard), and the match plays it as `ts.throwLevel` from
   `setup.thrower.throw` (`plan.meter(level)`, docs/notes/throw.md "The person's meter").

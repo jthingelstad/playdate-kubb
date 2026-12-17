@@ -10,7 +10,14 @@ the Playdate itself. Every finished game is saved as a score sheet in Planet Kub
 Play offline on grass in Black & White. Choose Beginner, Club or Pro, or play with
 one to six people on each side. On TEAMS, tap A on a name to change that person's
 throw. Easy slows the swing, Standard keeps the familiar timing, and Hard narrows
-the release mark. Practice uses Standard. The crank still sets power.
+the release mark. Practice uses Standard. POWER ON means you wound the crank
+the right distance. ON TIME means you pressed on the release mark. If you
+release early the throw flies low. A late release sends it high.
+
+With Throw for First on, each team throws one baton. The closest to the
+king without knocking it over goes first. With it off, Team A starts.
+In a 2-4-6 opening the first team gets two batons, the other team gets
+four, then both get six. Resume shows the throws left in the turn.
 
 **Finish your match before updating from 1.7.1.** The game sets an unfinished
 match aside as `match-old` and keeps your players, histories, score sheets and drill

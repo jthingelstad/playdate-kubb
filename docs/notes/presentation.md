@@ -29,7 +29,9 @@ The look is `docs/design/` (README and boards). What is built of it here:
   pitch for the map in the receiving team's view, and for the winner the turns, minutes
   (start to finish by the clock: under a minute in the scripted self-tests) and the winner's
   baton hit rate. `render/cards.lua` draws them with the `images/winner` burst scaled to leave
-  room for the verdict and two rows of player hit counts. Nothing is shown that the game does not know.
+  room for the verdict and two rows of player hit counts. The heading reads YOU WIN for You and WINS for a named side.
+  Map labels use the available width on either side of the map centre.
+  The order line keeps clear of the lower label even for six players.
 - **Launcher** (`source/launcher/`, `imagePath=launcher` in `pdxinfo`): `card.png` 350 x 155,
   `card-highlighted/1..4.png` with `animation.txt` (the two kubbs glance at the king and he looks back),
   `icon.png` 32 x 32 (the king) and `launchImage.png` 400 x 240 (the title without its menu,

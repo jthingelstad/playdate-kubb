@@ -64,7 +64,7 @@ st.scenarios.howto = st.throwScenario {
 		end,
 		function(s)
 			if not at(s, 2, "after") then return false end
-			seen.verdict = tw.howto.verdictLine(s.howto)
+			seen.verdict = select(2, tw.render.howto.lines(s.howto))
 			feed(s, { { press = { "a" } }, { n = 3 } })
 			return true
 		end,
@@ -171,7 +171,7 @@ st.scenarios.howto = st.throwScenario {
 			return "HOW TO THROW left the scene on " .. tostring(seen.gestureAfter)
 		end
 		if seen.target ~= "b3" then return "point and throw did not start on b3: " .. tostring(seen.target) end
-		if not (seen.verdict and seen.verdict:find("^THAT ONE: ON  ON")) then
+		if not (seen.verdict and seen.verdict:find("^POWER ON  ON TIME")) then
 			return "the first throw's verdicts: " .. tostring(seen.verdict)
 		end
 		if not seen.powerOn then return "the power step's clean throw was not ON" end

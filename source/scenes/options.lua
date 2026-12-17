@@ -43,15 +43,17 @@ scene.tune = {
 
 -- what each row is for, under the rows
 scene.notes = {
-	opening = "2-4-6: TEAM A OPENS WITH 2, B WITH 4, THEN 6",
+	opening = "FIRST TEAM 2, NEXT TEAM 4, THEN 6 EACH",
 	raising = "WHO STANDS UP THE KUBBS THROWN IN",
 	wind = "WIND PUSHES BATONS AND KUBBS IN THE AIR",
-	computer = "NEW? TRY BEGINNER WITH AN EASY THROW",
-	togo = "ONE BATON AT THE KING: CLOSEST THROWS FIRST",
+	computer = "TRY BEGINNER. ON TEAMS, TAP A ON YOUR NAME",
+	togo = "CLOSEST WINS. KEEP THE KING STANDING.",
+	togoOff = "TEAM A THROWS FIRST",
 }
 
 -- THROW TO GO, the Playdate's own row (1.1.0)
-scene.togoRow = { key = "togo", label = "THROW TO GO" }
+scene.togoRow = { key = "togo", label = "THROW FOR FIRST" }
+scene.labels = { opening = "FIRST TURNS", raising = "RAISE KUBBS", computer = "OPPONENT" }
 scene.openingSix = "SIX: SIX BATONS A TURN FROM THE START"
 
 -- the rows shown in each mode: core/matchopts' rows that offer a choice (more
@@ -99,7 +101,7 @@ local function render(s)
 			gfx.fillRect(0, y, 400, rowH - 6)
 		end
 		local boxH = rowH - 6
-		ui.text(label, row.label, t.labelX, y + (boxH - 10) // 2, chosen)
+		ui.text(label, scene.labels[row.key] or row.label, t.labelX, y + (boxH - 10) // 2, chosen)
 		local value
 		if row == scene.togoRow then value = s.togo and "ON" or "OFF"
 		else value = matchopts.shown(s.choice, row.key) end
@@ -119,6 +121,10 @@ local function render(s)
 	local key = s.rows[s.row].key
 	local note = scene.notes[key]
 	if key == "opening" and matchopts.value(s.choice, "opening") == "six" then note = scene.openingSix end
+	if key == "togo" and not s.togo then note = scene.notes.togoOff end
+	if key == "computer" then
+		ui.text(label, "TO CHOOSE EASY FOR YOUR THROW.", t.labelX, t.noteY + 15)
+	end
 	ui.text(label, note, t.labelX, t.noteY)
 	ui.button("A", "START", t.labelX, t.buttonY)
 	ui.button("B", "TEAMS", t.labelX + 96, t.buttonY)
