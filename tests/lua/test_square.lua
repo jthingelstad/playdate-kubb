@@ -4,7 +4,7 @@
 --
 -- The square arrival (kubb-engine docs/notes/throw.md "The square arrival"): on for a
 -- person's Easy, Standard and Hard meters and the club and pro computers, off for the
--- Kid meter and the kid and beginner computers. Its baton leaves the hand leaning
+-- beginner computer. Its baton leaves the hand leaning
 -- (plan.launch's L.tip, an action's tip) and the plan turns it so it arrives level;
 -- launched upright, it would arrive mid-turn.
 import "device/enginetune"
@@ -45,15 +45,13 @@ local function arrival(d, m, upright)
 	return math.abs(b.r33), sol, L
 end
 
-test("square: on for a person's Easy, Standard and Hard meters, off for the Kid meter", function()
+test("square: on for a person's Easy, Standard and Hard meters", function()
 	for _, m in ipairs { "easy", "standard", "hard" } do
 		expect.eq(plan.squareFor(plan.meter(m)), true, m)
 	end
-	expect.eq(plan.squareFor(plan.meter("kid")), false, "kid meter")
 	expect.eq(plan.squareFor(plan.levels.club), true, "club computer")
 	expect.eq(plan.squareFor(plan.levels.pro), true, "pro computer")
 	expect.eq(plan.squareFor(plan.levels.beginner), false, "beginner computer")
-	expect.eq(plan.squareFor(plan.levels.kid), false, "kid computer")
 end)
 
 test("square: the hand takes the launch's lean, else the plan's own", function()
@@ -97,19 +95,9 @@ test("square: the arc's range is the solved launch's carry, short of the target"
 	end
 end)
 
-test("square: the Kid meter's baton leaves as before 1.5", function()
-	for _, d in ipairs { 3, 6 } do
-		local _, sol, L = arrival(d, "kid")
-		expect.eq(sol.square, nil, "no square plan at " .. d)
-		expect.eq(L.tip, nil, "no lean at " .. d)
-		local _, _, tip = batonhand.of(sol, L)
-		expect.eq(tip, sol.handTip, "the plan's own hand at " .. d)
-	end
-end)
-
-test("square: the club and pro computers' batons carry their lean; kid and beginner none", function()
+test("square: the club and pro computers' batons carry their lean, beginner none", function()
 	local st = tw.bench.matchSetup("baton")
-	for _, lv in ipairs { "kid", "beginner", "club", "pro" } do
+	for _, lv in ipairs { "beginner", "club", "pro" } do
 		local a = autothrow.choose(st, autothrow.rng(7), 1, lv)
 		if a.plan and a.plan.square then
 			expect.truthy(type(a.tip) == "number", lv .. ": a square plan's action has its tip")

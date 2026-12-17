@@ -24,8 +24,7 @@ usually in 1 to 3 weeks; a title they pass on can be changed and sent again.
 
 - **Build**: 1.1.1 (build 19) on Kubb Engine 1.4.1, tag `v1.1.1`, the zip from
   `make release` (`ThrowingWood-1.1.1.pdx.zip`).
-  The current game is 1.7.0 (build 26) on Kubb Engine 1.13.3, the timed throw, not yet
-  released (docs/notes/releases.md).
+  The 3.2.0 candidate (build 28) uses Kubb Engine 3.2.0. See docs/notes/releases.md.
   Panic is reviewing 1.1.1, and the build sent after acceptance is chosen then.
 - **Screenshots** (three, 400x240, from `make selftest` on that build):
   `match-opening-02` (aiming a baton, WIND BACK on the clock), `burst-02` (TOK! in slow
@@ -89,15 +88,16 @@ All 1-bit, from the Simulator with Device Appearance off.
 
 A draft of the facts for the listing (the words to be the developer's own):
 
-- **Inputs**: the crank throws (wind back and flick); the d-pad moves the target circle;
-  A held walks the thrower, B held shows the plan view and with up/down or left/right
-  sets the arc, tilt or spin. No accelerometer, no microphone.
-- **Held buttons**: A and B are held to walk and to plan; never needed during the throw.
-- **Timing and precision**: no time limit and no quick reactions; turns wait for the
-  player. Where the crank stops sets the arc, so a throw takes a steady hand on the
-  crank; what counts as on is wide for a short throw and narrow for a long one, and a
-  match against the KID computer plays the Kid rules on a much wider meter (bars about
-  five times as wide at 6 m), with throws from 2 m nearer and nothing called a foul.
+- **Inputs**. Aim with the D-pad and wind the crank back for power. Press any
+  D-pad direction, A or B to start the forward swing. Press again on the release
+  mark. The System Menu can reverse the crank direction. No microphone or
+  accelerometer is needed.
+- **Held buttons**. Hold A and use the D-pad to walk. Hold B and use the D-pad
+  to adjust arc, tilt or spin. Both adjustments are optional.
+- **Timing and precision**. Take as long as you like to aim. Once the swing
+  starts, timing the second press matters. Easy gives 0.75 seconds for a half
+  turn. Standard and Hard take 0.45 seconds. Hard has a narrower release mark.
+  Each player can select their own level on TEAMS. Practice uses Standard.
 - **Text entry**: optional. A name (a player, a guest, a team) is either chosen from word
   lists with the crank or the d-pad, or typed with the Playdate's system keyboard (up to
   10 letters); nothing has to be typed to play. Names stay on the device.

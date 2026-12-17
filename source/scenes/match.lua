@@ -30,7 +30,7 @@
 --            are only raises to make. Against the Playdate its own raises are
 --            shown too (1.1.0: scenes/settle's watch, from the player's end)
 --   togo     (1.1.0) the throw to go, before turn 1 (core/togo; match option THROW
---            TO GO, on by default; never in a Kid match): each team's first player
+--            TO GO, on by default): each team's first player
 --            throws one baton from its own baseline at the king, A's then B's
 --            (against the Playdate the player's, then the Playdate's, seen from
 --            the player's end), each on a world of its own (throw.prepare from
@@ -319,7 +319,7 @@ local function railName(s, setup)
 	local room = hud.railRoom(setup.projectile, setup.of)
 	local f = hud.labelFont()
 	if setup.thrower then
-		local who = string.upper(setup.thrower.name)
+		local who = string.upper(tw.render.ui.fitName(setup.thrower.name, room))
 		if #s.m.game.teams[setup.side].players > 1 then
 			local both = name .. ": " .. who
 			name = (f:getTextWidth(both) <= room) and both or who
@@ -344,13 +344,6 @@ local function settleCard(s)
 	if s.cpu or s.settleCarded or not s.settle or s.settle.done then return end
 	if s.autoRaise.on and s.settle.mode == "raise" then return end
 	s.settleCard, s.settleCarded, s.settleImg = cards.settle(s.m.game), true, nil
-end
-
--- The hand-off card (core/cards), saying KID RULES in a Kid match (engine 0.15).
-local function handoffCard(m, setup)
-	local c = cards.handoff(m, setup)
-	c.kid = m.game.rules == "kid" or nil
-	return c
 end
 
 -- The cue for the player's turn against the Playdate (throw.setCue), in place of the
@@ -413,12 +406,13 @@ local function nextThrow(s)
 	s.ts.turned = cpuThrow
 	s.ts.watchBar = cpuThrow
 	s.ts.speed = s.watch.skipping and scene.tune.skipSpeed or s.watch.speed
-	throw.prepare(s.ts, setup)
 	-- the thrower's own throw level (docs/PLAYERS.md section 6); nil (a
 	-- match without saved players) is the System Menu's
 	s.ts.level = setup.thrower and setup.thrower.level or nil
-	-- and a person's throw level (engine 1.3: the meter's bars; nil standard)
+	-- A person’s throw level controls the forward sweep and meter.
 	s.ts.throwLevel = setup.thrower and setup.thrower.throw or nil
+	s.ts.watching = cpuThrow
+	throw.prepare(s.ts, setup)
 	s.ts.instant = s.opts.instant or (cpuThrow and s.watch.skipping) or (not cpuThrow and s.opts.instantPlayer) or nil
 	-- the wind (match option WIND): a direction and speed for each turn, a
 	-- gust of it for each throw, in this side's view frame
@@ -458,7 +452,7 @@ local function nextThrow(s)
 		s.phase = (s.opts.skipHandoff or s.cpu ~= nil) and "play" or "handoff"
 		if s.cpu and setup.side ~= s.cpu and not s.opts.skipHandoff then throw.setCue(s.ts, scene.cueFor(setup)) end
 		if s.phase == "handoff" then
-			s.handoff = handoffCard(m, setup)
+			s.handoff = cards.handoff(m, setup)
 			s.card = nil
 		end
 	else
@@ -474,7 +468,6 @@ local function nextThrow(s)
 	end
 	s.lastThrower = th and th.id
 	s.cpuWait, s.cpuAim = 0, nil
-	s.ts.watching = s.cpu ~= nil and setup.side == s.cpu
 end
 
 local watchInput   -- (below, with the System Menu's)
@@ -482,8 +475,8 @@ local watchInput   -- (below, with the System Menu's)
 -- ---------- the throw to go (1.1.0) ----------
 
 -- Whether this match starts with one: THROW TO GO on (the options give true or
--- false; scripted matches give nothing, and have none unless asked), never in a Kid
--- match, and only when a person throws one of the batons (each team's first
+-- false; scripted matches give nothing, and have none unless asked),
+-- and only when a person throws one of the batons (each team's first
 -- player, match.togoThrower). A resumed match only when it was saved during one.
 local function togoWanted(s)
 	if s.opts.resume then
@@ -492,7 +485,6 @@ local function togoWanted(s)
 		return false
 	end
 	local m = s.m
-	if m.game.rules == "kid" then return false end
 	if m.game.turn ~= 1 or (m.tossed or 0) > 0 then return false end
 	for _, side in ipairs { "A", "B" } do
 		if side ~= s.cpu and not cmatch.togoThrower(m, side).cpu then return true end
@@ -557,15 +549,13 @@ togoNext = function(s)
 	ts.turned = cpu and s.cpu ~= nil
 	ts.watchBar = cpu and s.cpu ~= nil
 	ts.speed = s.watch.skipping and scene.tune.skipSpeed or s.watch.speed
+	ts.level, ts.throwLevel, ts.watching = setup.thrower.level, setup.thrower.throw, cpu
 	throw.prepare(ts, setup)
-	ts.level = setup.thrower.level
-	ts.throwLevel = setup.thrower.throw
 	ts.instant = s.opts.instant or (cpu and s.watch.skipping) or (not cpu and s.opts.instantPlayer) or nil
 	-- no wind: the two batons are judged against each other
 	throw.setWind(ts, 0, 0, nil)
 	if not cpu then throw.setTogo(ts) end
 	throw.setRail(ts, string.upper(setup.thrower.name or cmatch.teamName(side, m.game)), "baton", 1, 1, "TO GO", nil)
-	ts.watching = cpu
 	s.cpuWait, s.cpuAim = 0, nil
 	s.setup = nil
 	-- a card before each person's baton (PASS + PLAY: the Playdate changes hands); against
@@ -688,11 +678,9 @@ function scene.new(provider, opts)
 		s.m.raising = personRaising(s)
 	else
 		-- the surface and opening from the match options (scenes/options)
-		-- opts.rules: "kid" for a Kid match (the KID computer, scenes/options; engine 0.15),
-		-- else nil, the standard rules. The game keeps it (g.rules), so a resume does too
 		s.m = cmatch.new { start = now(), surface = s.opts.surface or "Grass", opening = s.opts.opening,
 			teams = cpuLevel(teams(s.opts), s.cpu, s.opts.computer), mode = s.cpu and "Vs Playdate" or nil,
-			cpu = cpuSides(s.cpu), raising = personRaising(s), rules = s.opts.rules }
+			cpu = cpuSides(s.cpu), raising = personRaising(s) }
 	end
 	if s.opts.seed then s.rng = autothrow.rng(s.opts.seed) end
 	-- a resumed match raising for itself goes on doing so: the save's autoRaise
@@ -853,8 +841,9 @@ function scene.update(s)
 				s.lastThrower = setup.thrower.id
 				s.ts.level = setup.thrower.level
 				s.ts.throwLevel = setup.thrower.throw
+				throw.replan(s.ts)
 				throw.setRail(s.ts, railName(s, setup), setup.projectile, setup.n, setup.of, s.rail[1], s.rail[2])
-				if s.phase == "handoff" then s.handoff = handoffCard(s.m, setup)
+				if s.phase == "handoff" then s.handoff = cards.handoff(s.m, setup)
 				else s.pass = cards.pass(s.m, setup) end
 				persist(s)
 				s.changing, s.card = nil, nil

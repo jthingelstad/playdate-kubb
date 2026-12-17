@@ -28,6 +28,7 @@
 -- image (the title's and the cards' do) and copy that.
 import "CoreLibs/graphics"
 import "core/tw"
+import "core/namegen"
 
 local gfx <const> = playdate.graphics
 
@@ -113,6 +114,29 @@ end
 
 function ui.buttonWidth(word)
 	return 2 * ui.tune.buttonR + ui.tune.buttonGap + ui.label():getTextWidth(string.upper(word))
+end
+
+-- A name for a column `w` px wide: as it is, or with its first word cut to its
+-- initial ("N. REDWOOD"), or without its "The", when even the label face is too wide (generated names run
+-- to 16 letters; the widest is about 140 px in the label face, the column 133). A typed
+-- name (up to 10 letters, the Names screen's typedMax) fits unless it is all the widest
+-- letters, and then loses its last letters to a full stop.
+function ui.fitName(text, w)
+	local label = ui.label()
+	if label:getTextWidth(string.upper(text)) <= w then return text end
+	-- (a player's row starts with their place in the order: "2 Agreeable Ginkgo")
+	local n, name = text:match("^(%d+ )(.+)$")
+	n, name = n or "", name or text
+	local first, rest = name:match("^(%S+) (.+)$")
+	local out = text
+	if first == "The" then out = n .. rest
+	elseif first and (tw.namegen.valid("player", name) or tw.namegen.valid("team", name)) then out = n .. first:sub(1, 1) .. ". " .. rest end
+	-- still too wide (only a typed name of the widest letters, "WWWWWWWWWW", is): its last
+	-- letters give way to a full stop, so it is cut, never run into the next column
+	while label:getTextWidth(string.upper(out)) > w and #out > #n + 2 do
+		out = out:gsub("%.$", ""):sub(1, -2) .. "."
+	end
+	return out
 end
 
 tw.render.ui = ui

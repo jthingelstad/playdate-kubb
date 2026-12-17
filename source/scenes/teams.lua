@@ -12,8 +12,7 @@
 --   hold A + up/down on a team's player: move them up or down the order
 --                    (the order is who throws first, core/order)
 --   A (a tap)        on a team's player: their throw level, STANDARD -> HARD ->
---                    EASY (engine 1.3: the width of the meter's bars, never a
---                    hidden miss; kubb-engine docs/CLIENTS.md "1.4 on top"). The
+--                    EASY (slower swing, same targets as Standard). The
 --                    row shows EASY or HARD on the right, nothing for STANDARD;
 --                    the line at the foot says the level of the player under the
 --                    cursor. Kept per saved player in the "teams" file (`throws`,
@@ -40,13 +39,11 @@ import "core/notation"
 import "render/ui"
 import "scenes/names"
 import "players"
-import "core/namegen"
 
 local gfx <const> = playdate.graphics
 local roster, lineup, ui = tw.roster, tw.lineup, tw.render.ui
 local names, players = tw.scenes.names, tw.players
 local floor = math.floor
-local np = { valid = function(n) return tw.namegen.valid("player", n) or tw.namegen.valid("team", n) end }
 local BLACK <const>, WHITE <const> = gfx.kColorBlack, gfx.kColorWhite
 
 tw.scenes = tw.scenes or {}
@@ -283,29 +280,6 @@ local function fitText(font, small, text, w)
 	return (font:getTextWidth(string.upper(text)) <= w) and font or small
 end
 
--- A name for a column `w` px wide: as it is, or with its first word cut to its
--- initial ("N. REDWOOD"), or without its "The", when even the label face is too wide (generated names run
--- to 16 letters; the widest is about 140 px in the label face, the column 133). A typed
--- name (up to 10 letters, the Names screen's typedMax) fits unless it is all the widest
--- letters, and then loses its last letters to a full stop.
-function scene.fitName(text, w)
-	local label = ui.label()
-	if label:getTextWidth(string.upper(text)) <= w then return text end
-	-- (a player's row starts with their place in the order: "2 Agreeable Ginkgo")
-	local n, name = text:match("^(%d+ )(.+)$")
-	n, name = n or "", name or text
-	local first, rest = name:match("^(%S+) (.+)$")
-	local out = text
-	if first == "The" then out = n .. rest
-	elseif first and np.valid(name) then out = n .. first:sub(1, 1) .. ". " .. rest end
-	-- still too wide (only a typed name of the widest letters, "WWWWWWWWWW", is): its last
-	-- letters give way to a full stop, so it is cut, never run into the next column
-	while label:getTextWidth(string.upper(out)) > w and #out > #n + 2 do
-		out = out:gsub("%.$", ""):sub(1, -2) .. "."
-	end
-	return out
-end
-
 local function render(s)
 	local t = scene.tune
 	local big, label = ui.display(16), ui.label()
@@ -352,7 +326,7 @@ local function render(s)
 			end
 			local room = t.colW - (right and 44 or 14)
 			local f = fitText(big, label, text, room)
-			if f == label then text = scene.fitName(text, room) end
+			if f == label then text = ui.fitName(text, room) end
 			ui.text(f, text, x0 + 8, y + ((f == big) and 0 or 3), ink)
 			if right then ui.text(label, right, x0 + t.colW - 8, y + 3, ink, "right") end
 			if row.kind == "name" and not on then

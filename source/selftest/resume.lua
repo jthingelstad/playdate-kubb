@@ -26,7 +26,9 @@ tw.selftest.scenarios.resume = {
 		local f = ctx.frame
 		if f == 1 then
 			local names = { A = "Ash", B = "Birch" }
-			local ms = scene.new(tw.input.scripted({}), { names = names, autoSettle = true })
+			local teams = tw.names.teams(names)
+			teams.A.players[1].throw = "easy"
+			local ms = scene.new(tw.input.scripted({}), { names = names, teams = teams, autoSettle = true })
 			local g = ms.m.game
 			g:throwBaton(MISS); g:throwBaton(MISS)
 			g:throwBaton({ toppled = { "a1" } }); g:throwBaton({ toppled = { "a2" } }); g:throwBaton(MISS); g:throwBaton(MISS)
@@ -51,6 +53,7 @@ tw.selftest.scenarios.resume = {
 			ctx.ms = scene.new(tw.input.scripted({}), opts)
 			scene.enter()
 			if ctx.ms.setup.side ~= "A" then error("resumed with " .. tostring(ctx.ms.setup.side) .. " to throw") end
+			assert(ctx.ms.setup.kind == "toss" and ctx.ms.ts.throwLevel == "easy")
 			scene.draw(ctx.ms)
 			ctx:capture()
 			playdate.datastore.delete(scene.saveKey())

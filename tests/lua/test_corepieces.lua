@@ -53,10 +53,10 @@ end)
 
 test("core pieces: the computer's plan is at its level, through autothrow.choose", function()
 	local st = tw.bench.matchSetup("baton")
-	for _, lv in ipairs { "kid", "beginner", "club", "pro" } do
+	for _, lv in ipairs { "beginner", "club", "pro" } do
 		local a = tw.autothrow.choose(st, tw.autothrow.rng(5), 1, lv)
 		expect.eq(corepieces.isCpuLevel(a.plan.level, lv), true, lv)
-		for _, other in ipairs { "kid", "beginner", "club", "pro" } do
+		for _, other in ipairs { "beginner", "club", "pro" } do
 			if other ~= lv then expect.eq(corepieces.isCpuLevel(a.plan.level, other), false, lv .. " is not " .. other) end
 		end
 	end

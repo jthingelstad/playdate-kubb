@@ -48,7 +48,7 @@ stands, the listing assets and the accessibility disclosure).
   `source/pdxinfo` for each one (a Playdate keeps the higher build), and the same pair in
   `source/device/version.lua` (`tw.version`). pdxinfo is the source of truth;
   `test_version.lua` fails when the two disagree, and `make release` runs it first. The
-  title shows the game's version with the Kubb Engine's in parentheses, `1.7.0 (1.13.3)`
+  title shows the game's version with the Kubb Engine's in parentheses, `3.2.0 (3.2.0)`
   (`tw.version.text`; the engine's from `source/engine/version.lua`). The build number is
   not in the label: it stays in pdxinfo and `tw.version.build`, and the bench logs print it
   on its own as `build 17`.
@@ -78,7 +78,7 @@ nothing else without asking. On Linux (the cloud environment) the Makefile uses
 - `source/core/` is the Kubb Engine's `core/` (`jthingelstad/kubb-engine`) at the release
   tag in `engine-core.json`, byte for byte, and `source/engine/version.lua` is the engine's
   `version.lua` at the same tag (`tw.engine.version`, the version the title shows). Today:
-  v1.13.3. Never edit `source/core` or `source/engine`. Fix behaviour in
+  v3.2.0. Never edit `source/core` or `source/engine`. Fix behaviour in
   kubb-engine, release it there as a tag, then `make vendor-sync TAG=vX.Y.Z` here (it
   reads the tag from the checkout `../kubb-engine` or `$KUBB_ENGINE` through git, never
   its working tree, and refuses files that disagree with the tag's `engine.json`). Never
@@ -107,8 +107,7 @@ nothing else without asking. On Linux (the cloud environment) the Makefile uses
   fn)`, `expect.eq`, `expect.near`, `expect.truthy`. The runner picks up every
   `test_*.lua`.
 - Notation gate: every game file the game writes is Planet Kubb Notation 2 in its
-  canonical form (since engine 0.13.1; a Kid match's file says `[Base kubbs "3"]` and its
-  rules in words, engine 0.15) and must pass the pk-kubb-score grammar's canonical form,
+  canonical form (since engine 0.13.1) and must pass the pk-kubb-score grammar's canonical form,
   be unchanged by its canonical writer, give zero `kubb.js` warnings and the same winner
   as `[Win]` (`make selftest` runs it over the self-tests' matches). The gate, its
   rejects and `tests/fixtures/games` and `bad` are kubb-engine's at the vendored tag;

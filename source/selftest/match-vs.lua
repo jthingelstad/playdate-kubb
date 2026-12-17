@@ -28,6 +28,7 @@ st.scenarios["match-vs"] = st.matchScenario {
 			error("the computer ignored its match option level")
 		end
 		if not shot and ms.phase == "play" and s and s.side == "B" and ts.mode == "aim" and ms.cpuWait > 0.05 then
+			assert(ts.cueT == 0, "player cue on the Playdate's turn")
 			ctx:capture()
 			shot = true
 		end

@@ -12,12 +12,8 @@
 -- tools/replay_traces) only while the "debug" file is there (Jamie's
 -- Settings sheet, 2026-11-20: "yes this is debug info, move it.");
 -- self-tests leave it off.
---   (No "Level" since Kubb Engine 0.13: a person throws on the engine's one
---              meter, whatever their level, so a person's throw level changes
---              nothing; the computer's is the match option COMPUTER. The choice an
---              older build kept in the datastore "level" is still read, as
---              throw.level: a VS PLAYDATE match saved before engine 0.9 has no
---              level on the Playdate's player and goes on at it.)
+--   Each person's throw level is set on TEAMS. COMPUTER sets the opponent's
+--   level. Only the old computer fallback still reads the "level" datastore.
 --   "Pitch"    practice only: play (nothing) / how to (HOW TO THROW over the
 --              pitch, core/howto; chosen while it runs, it ends it) / crank
 --              (see below) / reset (stand every piece back
@@ -88,8 +84,9 @@ import "selftest/corepieces"
 import "selftest/names"
 import "selftest/names-fit"
 import "selftest/options"
-import "selftest/options-kid"
+import "selftest/opponents"
 import "selftest/set-save"
+import "selftest/relay"
 import "selftest/resume"
 import "selftest/match-finish"
 import "selftest/old-save"
@@ -128,8 +125,6 @@ import "selftest/match-sheet"
 import "selftest/match-wind"
 import "selftest/match-vs"
 import "selftest/match-debris"
-import "selftest/match-kid"
-import "selftest/kid-aim"
 import "selftest/cards"
 import "selftest/cards-fit"
 import "selftest/drawcalls"
@@ -323,12 +318,12 @@ else
 	-- A match saved by a build before teams of several players (save
 	-- version 1) is not resumed: it is deleted at launch (Jamie, 2026-11-15,
 	-- docs/PLAYERS.md decision 9). One saved on another Kubb Engine major.minor
-	-- (since game 1.5.0; on 1.6.1, engine 1.13: every save from 1.5.0 build 23 and
-	-- before; 1.6.0 build 24's, on 1.12.0's identical core, resumes) is set aside as "match-old" and never resumed; a finished match whose commit
+	-- (including build 27 on 1.13.3) is set aside as "match-old" and never
+	-- resumed. A finished match whose commit
 	-- was cut short is finished whatever engine wrote it (device/savetag).
-	local interruptedFinish
+	local interruptedFinish, saveAction
 	pcall(function()
-		interruptedFinish = tw.savedmatch.atLaunch("match")
+		interruptedFinish, saveAction = tw.savedmatch.atLaunch("match")
 	end)
 
 	-- A line about the match saved in progress ("ASH V BIRCH, TURN 7"), or
@@ -422,7 +417,8 @@ else
 			end
 		else
 			kind = "title"
-			current = title.new(device, savedMatch(), not drillsScene.howtoSeen())
+			current = title.new(device, savedMatch(), not drillsScene.howtoSeen(), saveAction == "aside")
+			saveAction = nil
 			title.enter()
 		end
 		local ts = throwScene()

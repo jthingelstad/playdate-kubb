@@ -34,8 +34,10 @@ Subsystem notes moved out of `AGENTS.md` (2026-11-17). The hard rules are also i
   `<out>/<name>-f00001.png` and on, 50 to a second of shown time (the scripted input's
   pace). `sh tools/film.sh` builds the game, films the scenarios in `tools/film.py`'s
   `REEL`, cuts them into one reel (plays and held stills, in order) and encodes
-  `build/film/throwing-wood-<version>.mp4` (800 x 480, 50 fps, H.264, about 0.8 MB for 26
-  s) and `.gif` (400 x 240, 25 fps, two colours, about 0.5 MB), with ffmpeg. The same
+  `build/film/throwing-wood-<version>.mp4` (800 x 480, 50 fps, H.264)
+  and `.gif` (400 x 240, 25 fps, two colours), with ffmpeg. The title opens and
+  closes the reel. In between, Ash throws two batons and hands off to Birch.
+  The same
   build gives the same files. For the sites (thingelstad.xyz shows a GIF inline; an MP4
   artifact there downloads).
 - Files in `source/selftest/` whose names start with `_` are helpers, not scenarios (the
@@ -70,23 +72,24 @@ Subsystem notes moved out of `AGENTS.md` (2026-11-17). The hard rules are also i
   fits (frame 2); (1.5.0) frame 3 a king knocked over too soon by a team with a 16-letter
   name: the line breaks in two (`rcards.howLines`), each clear of the burst; frame 4 the
   same over a six-player winner: every player still shown, the team's hit rate giving way
-  (`rcards.winnerRows`).
+  (`rcards.winnerRows`). Frame 5 shows long names beside the reasons
+  a player cannot take another baton.
 - `names-fit`: every generated name (both kinds) measured in the label face, display 16
   and display 32 (the widest in its note), each fitting the rail, TEAMS (cut), PLAYERS and
   the Names screen in the label face; then the widest typed names (ten of the widest
   capitals, with a space and marks) fitting every place whole but TEAMS, which cuts them to
   a full stop; frames: the rail with the widest player name, the hand-off card with the
-  widest team name and KID RULES, the hand-off card and the rail with the widest typed
+  widest team name, the hand-off card and the rail with the widest typed
   name.
-- `soak`: the device soak for one short match (soak.lua), a Kid match against the Kid
-  computer (`soak.tune.kid`), the save read back after every throw; `soak.txt` must end with `soak done`, no error and no failed save check.
+- `soak`: the device soak for one short match (soak.lua), against Beginner
+  (`soak.tune.beginner`), the save read back after every throw; `soak.txt` must end with `soak done`, no error and no failed save check.
 - `resume`: a match driven to turn 3, saved by the scene, read back through the
   datastore and resumed (frames: the title's B RESUME line, the resumed hand-off card).
 - `old-save` (game 1.5.0, match.md "Saves from another engine"): `savedmatch.atLaunch`
   on the self-test key sets aside a save as build 22 wrote it (no engine tag) and one
-  tagged 1.10.0 as `selftest-match-old`, its side file with it, keeps one tagged with
-  this engine, and hands back an untagged finished match cut short (frame: the title with
-  no B RESUME line); then `savedmatch.open`, B RESUME's path: this engine's save opens in
+  tagged 1.11.0 as `selftest-match-old`. It checks a failed move and a retry
+  from 1.13.3, keeps a save tagged with this engine, and hands back an untagged
+  finished match cut short (title frames without RESUME and with the upgrade notice); then `savedmatch.open`, B RESUME's path: this engine's save opens in
   the match scene and stays, and the same save with its kubbs gone or its turn a word fails
   there and is set aside.
 - `match-finish` resolves a winning throw during the rest hold, then repeats with
@@ -100,9 +103,8 @@ Subsystem notes moved out of `AGENTS.md` (2026-11-17). The hard rules are also i
   the RAISING row); no SURFACE row (game 1.5.0: grass alone), a kept snow reads back as
   grass, and A must give grass, six from the start, automatic raising and THROW TO GO on
   (the default, 1.1.0).
-- `options-kid`: VS PLAYDATE's COMPUTER stepped left from CLUB to BEGINNER then KID
-  (frame: KID with its line); A must give a Kid match (`computer` and `rules` kid, scene
-  `bw`) and no throw to go.
+- `opponents` checks the old fourth computer choice falls back to Club, the
+  selection cycles through all three levels, and regular foul messages appear.
 - `set-save`: saved data from a build with the kubb set (match.md "Kubb sets"): a kept
   options choice with SET on USA shows four rows in PASS + PLAY (three and THROW TO GO since 1.1.0; no SURFACE
   since 1.5.0, its kept sand read as grass) (frame 1), keeps its other
@@ -132,15 +134,9 @@ Subsystem notes moved out of `AGENTS.md` (2026-11-17). The hard rules are also i
 - `match-teams`: three against two in pass and play, a baton handed over through the
   change list; a person's throw on the meter (no level) and no `[Throw Levels]` in the game
   file (engine 0.13.2).
-- `match-kid`: a whole Kid match against the Kid computer from the options' KID (frames:
-  the player's first turn with its cue, no hand-off card, the player's baton and kubb from the Kid line, the
-  score sheet, the winner card): three base kubbs a side, every kubb and baton at a kubb
-  from the Kid line and the king from the baseline, a person's throw on the Kid meter, the
-  computer at kid, the Kid rulings' flag words, and the game file's `[Base kubbs "3"]`, Kid
-  `[Rules]` and `[Throw Levels]` naming the computer only; the file is gated.
-- `kid-aim`: the player's first baton of a Kid match by hand (frames: first person, the
-  plan view): the stance on the Kid line, the flag, three base kubbs a side, the Kid meter's
-  bars wider than the standard's at the same throw.
+- `relay` plays six against six with mixed levels. Two substitutions on the
+  first card must leave the turn and score intact and change the meter. Check
+  the inkasts, throwing order, winner, score sheet and A for rematch.
 - `settle`: raising a kubb and placing a punishment kubb by hand, on an engine driven to
   turn 3 (frames: the held raise view on the engine's end, after right and left on the
   d-pad (each picks the end on that side; since 1.1.0 the d-pad no longer turns or zooms
@@ -185,7 +181,7 @@ Subsystem notes moved out of `AGENTS.md` (2026-11-17). The hard rules are also i
 - `throw-level` (1.1.0, saved-players.md "Throw levels"): PASS + PLAY with the first player
   on HARD, then on EASY (frames: the clock on HARD, the narrowest bars a person meets, and
   on EASY); each aim must be planned on that meter, HARD's release bar narrower than
-  STANDARD's at the same throw and EASY's bars wider, and `[Throw Levels]` must name it.
+  STANDARD's at the same throw and EASY's bars equal to STANDARD's, and `[Throw Levels]` must name it.
 - `settle-crank`: the same raise with the crank turned forward (frame: half way up on the
   right-hand end); all the way up must stand it on that end's footprint.
 - `seat` (core 1.0, `docs/notes/match.md` "The seat"): a new match's first throw on grass
@@ -199,11 +195,11 @@ Subsystem notes moved out of `AGENTS.md` (2026-11-17). The hard rules are also i
   plumb where the world would seat it.
 - Physics scenarios: `hit` (b3 knocked over, stays down, reset), `miss`, `field` (a
   group of field kubbs), `skid` (the kick after landing on grass; `skid-sand` and
-  `skid-snow` went in game 1.5.0), `king`, `low-hard` (the arc planned down to half past 5: a low throw
+  `skid-snow` went in game 1.5.0), `king` (Reduce Flashing enabled), `low-hard` (the arc planned down to half past 5: a low throw
   takes a field kubb 6.5 m out), `short-throw` and `short-over` (a field kubb 1 m ahead
   of the stance, engine 0.8's short throw: the plan's clean crank throw leaves the plan's
-  low hand and topples it; wound three power bands long it heaves up and leaves it
-  standing; helpers in `_short.lua`), `burst`, `burst-reset`, `layer`, `knocks`, `drawcalls`,
+  low hand and topples it. Wound three power bands long, the 3.2 drive
+  reads LONG and still knocks it down. See the helpers in `_short.lua`), `burst`, `burst-reset`, `layer`, `knocks`, `drawcalls`,
   `autoreset`, and `bench` (the Bench screen; its note has the Simulator's figures, which
   are the Mac's, not the device's). They set the target circle (and the arc) in `setup`
   and throw the plan's clean swing (`planned`): the default aim is the circle on b3.

@@ -37,9 +37,12 @@ tw.selftest.scenarios.togo = {
 		local f = ctx.frame
 		if f == 1 then
 			ctx.part = 1
-			ctx.r = new { vs = "B", seed = 5, cpuSeed = 7, instant = true, cpuThink = 0.12, togo = true, maxTurns = 1,
+			local teams = tw.names.teams { A = "Ash", B = "Playdate" }
+			teams.A.players[1].throw = "easy"
+			ctx.r = new { vs = "B", teams = teams, seed = 5, cpuSeed = 7, instant = true, cpuThink = 0.12, togo = true, maxTurns = 1,
 				computer = "club" }
 			local ms = ctx.r.ms
+			assert(ms.ts.throwLevel == "easy")
 			-- against the Playdate no card to press (Jamie, 2026-12-04): a cue
 			if ms.phase ~= "togo" or ms.tg.mode ~= "throw" or ms.tg.side ~= "A" then
 				error("VS PLAYDATE: the player's baton to go is not up at once")

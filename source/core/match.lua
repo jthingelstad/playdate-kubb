@@ -91,7 +91,7 @@ function match.new(opts)
 			B = { name = "Team B", players = { { name = "Player B", id = "b" } } },
 		},
 		surface = opts.surface or "Grass", opening = opts.opening or "2-4-6", first = opts.first or "A",
-		rules = opts.rules,   -- "kid": the Kid rules (core/rules rules.kid); nil: the standard rules
+		rules = opts.rules,   -- nil: the standard rules, the only ones (Kid's went in 2.1.1)
 	}
 	local m = {
 		game = g, scene = opts.scene,
@@ -192,7 +192,7 @@ function match.people(m, side)
 end
 
 -- The levels in order of strength.
-match.LEVEL_RANK = { kid = 1, beginner = 2, club = 3, pro = 4 }
+match.LEVEL_RANK = { beginner = 2, club = 3, pro = 4 }   -- (Kid's 1 went in 2.1.1)
 
 -- The strongest level among `side`'s computer players in a team (lineup entries that
 -- say cpu), or nil when it has none: the level a team of computers makes its team
@@ -341,6 +341,7 @@ end
 
 local function poseCopy(p)
 	if not p then return nil end
+	p = tw.raising.flat(p)
 	return { x = p.x, y = p.y, standing = p.standing and true or false, angle = p.angle or 0 }
 end
 
@@ -421,10 +422,6 @@ end
 --   forwardY    how far forward the thrower may stand: the advantage line
 --               for batons at kubbs when there is one, else the baseline
 --   advY        the advantage line to draw (view frame), or nil
---   kid         true in a Kid game (core/rules rules.kid), else nil
---   kidY        a Kid game's Kid line (view frame: rules.kid.line), which every kubb and
---               every baton at a kubb is thrown from unless the advantage line is
---               nearer the middle; nil in a standard game
 --   targets     ids to frame: standing field kubbs, else base kubbs, else
 --               the king (batons); nil for a toss
 --   n, of       this throw's number and the throws of its kind this turn (a toss: kubbs
@@ -484,12 +481,6 @@ function match.setup(m)
 		end
 	end
 	if g.advantageY then s.advY = frame.y(side, g.advantageY) end
-	if g.rules == "kid" then
-		-- the Kid rules: the thrower stands up to the Kid line (or the advantage line
-		-- beyond it) for kubbs and batons at kubbs; the king from the baseline
-		s.kid, s.kidY = true, frame.y(side, g:kidLineY(side))
-		if not n.kingShot then s.forwardY = frame.y(side, n.throwY) end
-	end
 	if n.kind == "toss" then
 		s.projectile, s.kubb = "kubb", n.kubb
 		s.rethrow = n.rethrow
@@ -503,7 +494,7 @@ function match.setup(m)
 	else
 		s.projectile = "baton"
 		s.kingShot = n.kingShot
-		if n.advantageY and not n.kingShot and not s.kid then s.forwardY = frame.y(side, n.advantageY) end
+		if n.advantageY and not n.kingShot then s.forwardY = frame.y(side, n.advantageY) end
 		s.targets = n.targets
 		s.n, s.of = n.n, n.of
 		s.batonId = "baton" .. n.n
@@ -547,12 +538,19 @@ function match.settleStanding(m, s)
 	local wake = nil
 	for _, p in ipairs(s.pieces) do
 		local e, k = d.exact[p.id], body.kinds[p.kind]
-		if e and e.standing and not p.toppled and p.z and k then
+		if e and p.pose.lean and p.toppled and p.z then
+			-- A rethrow or a lowering may have taken away the prop.
+			wake = wake or {}
+			wake[#wake + 1] = p.id
+		elseif e and e.standing and not p.toppled and p.z and k then
 			local cosTol = p.kind == "kubb" and cosKubb or cosTol
-			-- the long axis (column 3 of the rotation) and the lowest corner
+			-- Height of the lowest point along the local vertical. Preserve
+			-- the control's square corner even on the old cut profile.
 			local qw, qx, qy, qz = p.qw, p.qx, p.qy, p.qz
 			local r31, r32, r33 = 2 * (qx * qz - qw * qy), 2 * (qy * qz + qw * qx), 1 - 2 * (qx * qx + qy * qy)
-			local gap = p.z - (k.hx * math.abs(r31) + k.hy * math.abs(r32) + k.hz * math.abs(r33))
+			local extent = body.tune.rounded > 0 and tw.piece.extent(k, r31, r32, r33)
+				or (k.hx * math.abs(r31) + k.hy * math.abs(r32) + k.hz * math.abs(r33))
+			local gap = p.z - extent
 			if math.abs(r33) < cosTol or gap > gapTol then
 				wake = wake or {}
 				wake[#wake + 1] = p.id
@@ -573,7 +571,10 @@ function match.settleStanding(m, s)
 	local eps = debris.tune.matchEps
 	for _, p in ipairs(s.pieces) do
 		local rb = res.bodies[p.id]
-		if rb and not p.toppled then
+		if rb and p.toppled and p.role == "field" and tw.outcome.tune.inkastLean > 0
+			and (p.pose.lean or rb.touched) then
+			g.kubbs[p.id].pose = outcome.inkastPose(side,rb)
+		elseif rb and not p.toppled then
 			local piece = p.id == "king" and g.king or g.kubbs[p.id]
 			local wp = frame.pose(side, (outcome.poseOf(rb.x, rb.y, rb.z, rb.qw, rb.qx, rb.qy, rb.qz)))
 			local old = piece.pose
@@ -651,13 +652,6 @@ local function batonText(g, token, notes, from)
 	if hasNote(notes, from, "II.B.7") then
 		parts[#parts + 1] = "pushed out: put back"; codes[#codes + 1] = { code = "pushedOut" }
 	end
-	-- the Kid rules (0.15.0): the king knocked down early is stood back up; a helicopter counts
-	if hasNote(notes, from, "king down early; stood back up") then
-		parts[#parts + 1] = "king down early: stood back up"; codes[#codes + 1] = { code = "kingUp" }
-	end
-	if hasNote(notes, from, "helicopter; counted") then
-		parts[#parts + 1] = "helicopter: counted"; codes[#codes + 1] = { code = "helicopterCounts" }
-	end
 	return table.concat(parts, "; "), codes
 end
 
@@ -695,18 +689,15 @@ function match.resolve(m, res, illegal)
 		end
 		local fouled = hasNote(sheetTurn.notes, nn + 1, "II.C.4b")
 		local j = g.judgment
-		local kingUp = hasNote(sheetTurn.notes, nn + 1, "knocked the king down; stood back up")
 		if g.phase == "over" then
 			say("king down: " .. wins(g), "kingKubb")
 		elseif not j then
-			if kingUp then say("king down: stood back up", "kingUp") end
 			-- more kubbs to throw in this round: only where it lies now
 			if fouled then say("own half hit: kubb out", "ownHalfOut")
 			elseif g:liesNow(s.kubb) == "out" then say("kubb out for now", "outForNow")
 			else say("kubb in for now", "inForNow") end
 		else
 			-- the last throw of the round: the judgment
-			if kingUp then say("king down: stood back up", "kingUp") end
 			if fouled then say("own half hit", "ownHalf") end
 			if j.rethrow == 0 and j.punish == 0 and j.rescue == 0 and not fouled then
 				say(j.thrown == 1 and "kubb in" or "all in", "in", j.thrown)
@@ -714,11 +705,7 @@ function match.resolve(m, res, illegal)
 			if j.rethrow > 0 then
 				say(j.rethrow == 1 and "kubb out: rethrown" or (j.rethrow .. " out: rethrown"), "rethrow", j.rethrow)
 			end
-			if j.punish > 0 and g.rules == "kid" then
-				-- the Kid rules: no punishment kubb; the engine stands it at the fair spot
-				say(j.punish == 1 and "out twice: stood at the fair spot" or (j.punish .. " out twice: stood at the fair spot"),
-					"placed", j.punish)
-			elseif j.punish > 0 then
+			if j.punish > 0 then
 				say(j.punish == 1 and "out twice: punishment kubb" or (j.punish .. " punishment kubbs"), "punish", j.punish)
 			end
 			if inkCount("N") > before.N then say("on a kubb: lowered", "lowered") end
@@ -741,6 +728,134 @@ function match.resolve(m, res, illegal)
 	return o
 end
 
+-- A put-back is a placement by hand, outside the solver. Test the
+-- actual shapes, including tilted pieces, in a scratch world. A contact
+-- already within the ordinary rest tolerance is not an obstruction.
+local function reach(b, x, y)
+	if b.shape == 1 then return tw.collide.extent(b, x, y, 0) end
+	local u = math.abs(x*b.r13 + y*b.r23)
+	if b.rim == 0 then return b.hl*u + b.r end
+	return b.ec*u + b.rc*math.sqrt(math.max(0, 1-u*u)) + b.rim
+end
+
+local function replaceLoose(w, b, e, stayIn)
+	local function blocker()
+		for _, other in ipairs(w.bodies) do
+			if tw.collide.depth(b,other) > 0 then return other end
+		end
+	end
+	b.z = b.z - body.lowestZ(b)
+	local first = blocker()
+	if first then
+		-- A separating plane gives a clear placement in one step. If
+		-- that would hit another piece, pass its support plane too.
+		-- Never move a neighbour to make room. Test the shortest
+		-- translation first on ties by keeping the search order fixed.
+		local n, best = tw.raising.tune.searchDirections, math.huge
+		local x, y = e.x, e.y
+		for i = 0, n-1 do
+			if tw.raising.probe then tw.raising.probe() end
+			local angle = 2*math.pi*i/n
+			local u, v = math.cos(angle), math.sin(angle)
+			local r = reach(b,u,v)
+			local other = first
+			for _ = 1, #w.bodies do
+				local d = (other.x-x)*u + (other.y-y)*v + r + reach(other,u,v) + tw.rect.eps
+				if d >= best then break end
+				b.x, b.y = x+d*u, y+d*v
+				if stayIn and not pitch.onPitch(b.x,b.y) then break end
+				other = blocker()
+				if not other then
+					best, e.x, e.y = d, b.x, b.y
+					break
+				end
+			end
+		end
+	end
+	b.x, b.y, e.z = e.x, e.y, b.z
+end
+
+local function clearPutBack(m, s, res, annulled)
+	local d, g = m.debris, m.game
+	local toss = s.kind == "toss"
+	if annulled and #d.list == 0 then return end
+	-- II.B.7 and II.B.4a can return a standing piece to a place
+	-- now occupied by fallen wood. On Z only the new baton is new.
+	local returned = {}
+	if not annulled then
+		for _, p in ipairs(s.pieces) do
+			local rb = res.bodies[p.id]
+			local k = g.kubbs[p.id]
+			if toss then
+				if rb and rb.touched and k and (k.kind == "base" or k.half == s.side) then
+					returned[#returned+1] = p.id
+				end
+			elseif rb and (p.id == "king" or (k and k.where == "pitch"))
+				and (rb.toppled or not pitch.onPitch(rb.x, rb.y)) then
+				returned[#returned+1] = p.id
+			end
+		end
+		if #returned == 0 then return end
+	end
+	local pieces = outcome.pieces(g, "A")
+	debris.applyExact(d, pieces, "A")
+	local w = world.new{surface=match.surfaceName(g), ground=m.ground, scene=m.scene,
+		side="A", pieces=match.worldPieces{pieces=pieces, debris=debris.pieces(d, "A")}}
+	local function blocked(b)
+		if annulled then
+			if b.id ~= s.batonId then return false end
+			for _, other in ipairs(w.bodies) do
+				if tw.collide.depth(b,other) > world.tune.slop then return true end
+			end
+		else
+			for _, id in ipairs(returned) do
+				if tw.collide.depth(b,w.byId[id]) > world.tune.slop then return true end
+			end
+		end
+		return false
+	end
+	if toss then
+		-- II.C.4b restores the home Kubb immediately. A fouled drill
+		-- stays out for scoring but is still wood on the field until
+		-- the round ends. Do not start the next throw inside the prop.
+		for _, k in ipairs(g:onPitch()) do
+			local e = d.exact[k.id]
+			if k.kind == "field" and k.half ~= s.side and e and blocked(w.byId[k.id]) then
+				replaceLoose(w, w.byId[k.id], e)
+				k.pose.x, k.pose.y = e.x, e.y
+				e.ex, e.ey = e.x, e.y
+			end
+		end
+		return
+	end
+	if not annulled then
+		-- A pushed Kubb can have a standing neighbor slide into
+		-- its old footprint. Keep the returned piece fixed. Move a
+		-- displaced neighbor only as far as needed to stand clear,
+		-- without taking it off the pitch or replanting its foot.
+		local fixed = {}
+		for _,id in ipairs(returned) do fixed[id]=true end
+		for _,k in ipairs(g:onPitch()) do
+			local e, b = d.exact[k.id], w.byId[k.id]
+			if e and e.standing and not fixed[k.id] and blocked(b) then
+				replaceLoose(w,b,e,true)
+				k.pose.x,k.pose.y = e.x,e.y
+				e.ex,e.ey = e.x,e.y
+				if e.seatAnchor then e.seatAnchor=false end
+			end
+		end
+	end
+	for _, e in ipairs(d.list) do
+		local b = w.byId[e.id]
+		if blocked(b) then
+			-- Keep the ruling, score, and all unobstructed wood fixed.
+			-- Put the loose piece back on the ground at the nearest
+			-- available spot, in deterministic list and search order.
+			replaceLoose(w, b, e)
+		end
+	end
+end
+
 -- After the engine has ruled on a throw: what stays lying on the pitch for
 -- the next throw of this turn. The thrown baton lies where it came to rest;
 -- every kubb this throw toppled that the engine took off the pitch (into a
@@ -751,6 +866,10 @@ end
 -- exact poses (core/debris); the game over: nothing.
 function match.carryDebris(m, s, res, turn, batonRec)
 	local g, d = m.game, m.debris
+	local putBack = batonRec and batonRec.token == "Z"
+	-- An annulled blow does not dislodge planted wood, even if a
+	-- piece returned to its initial location before the ruling.
+	local restoreGrip = putBack and world.tune.seatHistory > 0
 	if g.phase == "over" then
 		debris.clear(d)
 		return
@@ -758,8 +877,11 @@ function match.carryDebris(m, s, res, turn, batonRec)
 	if g.turn ~= turn then
 		-- the turn is over: its debris is picked up, but the standing
 		-- pieces stay as this throw left them
-		debris.recordExact(d, g, res, s.side)
+		if not restoreGrip then debris.recordExact(d, g, res, s.side) end
 		debris.begin(d, g.turn)
+		if not putBack and s.kind=="baton" and tw.raising.tune.clearPlacements>0 then
+			clearPutBack(m,s,res,false)
+		end
 		return
 	end
 	if s.kind == "toss" then
@@ -767,8 +889,14 @@ function match.carryDebris(m, s, res, turn, batonRec)
 		-- judged (out ones too), and any it struck: only their exact rest
 		-- poses are carried. A kubb whose support was picked up at the
 		-- judgment lies flat where it is, not floating at its old height.
-		debris.recordExact(d, g, res, s.side)
+		debris.recordExact(d, g, res, s.side, world.tune.seatHistory > 0)
 		local j = g.judgment
+		-- Lowering changes the height even when the footprint did
+		-- not move. Never restore the old elevated pose at that XY.
+		for _, id in ipairs(j and j.loweredIds or {}) do
+			d.exact[id] = nil
+			d.settle = true
+		end
 		for _, id in ipairs(j and j.lifted or {}) do
 			d.exact[id] = nil
 			d.settle = true
@@ -778,9 +906,9 @@ function match.carryDebris(m, s, res, turn, batonRec)
 		if j and ((j.rethrow or 0) > 0 or (j.rescue or 0) > 0 or (j.punish or 0) > 0) then
 			d.settle = true
 		end
+		if tw.raising.tune.clearPlacements > 0 then clearPutBack(m, s, res, false) end
 		return
 	end
-	local putBack = batonRec and batonRec.token == "Z"
 	if not putBack then
 		debris.carry(d, res, s.side)
 		for _, id in ipairs(res.toppled or {}) do
@@ -789,7 +917,8 @@ function match.carryDebris(m, s, res, turn, batonRec)
 		end
 	end
 	if s.batonId then debris.add(d, s.batonId, "baton", res, s.side) end
-	debris.recordExact(d, g, res, s.side)
+	if not restoreGrip then debris.recordExact(d, g, res, s.side) end
+	if tw.raising.tune.clearPlacements > 0 then clearPutBack(m, s, res, putBack) end
 end
 
 -- Resign: the team on turn gives up (DESIGN 7: `G` on its own turn).
@@ -830,18 +959,16 @@ end
 -- partner reads as it played. Since 1.3.0 a person who threw on a player level other
 -- than standard (their lineup entry's `throw`: easy or hard) is listed too, with that
 -- level, so the file says which meter they threw on; a person on standard is not
--- listed, and in a Kid match no person is (every person throws on the Kid meter). The
--- words never meet: a computer's level is beginner, club, pro or kid, a person's easy or
--- hard.
+-- listed. The words never meet: a computer's level is beginner, club or pro, a person's
+-- easy or hard.
 function match.fileLevels(m)
 	local levels = {}
-	local kid = m.game.rules == "kid"
 	for _, side in ipairs { "A", "B" } do
 		for _, p in ipairs(m.game.teams[side].players) do
 			local e = match.member(m, side, p.id)
 			if match.isComputer(m, side, p.id) then
 				levels[#levels + 1] = p.id .. " " .. tw.cpu.levelName { thrower = e }
-			elseif e and e.throw and not kid then
+			elseif e and e.throw then
 				levels[#levels + 1] = p.id .. " " .. e.throw
 			end
 		end

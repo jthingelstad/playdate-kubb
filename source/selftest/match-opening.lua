@@ -21,10 +21,17 @@ local shots, stage = 0, 1
 local restAt = nil
 
 st.scenarios["match-opening"] = st.matchScenario {
-	opts = {},
+	opts = { teams = {
+		A = { name = "Team A", players = { { name = "Ash", throw = "easy" } } },
+		B = { name = "Team B", players = { { name = "Birch", throw = "hard" } } },
+	} },
 	maxFrames = 1500,
 	step = function(ms, ctx, h)
 		local ts = ms.ts
+		if ts.timed.phase == "swinging" then
+			assert(ts.timed.sweep == (ms.side == "A" and 240 or 400))
+			ctx[ms.side] = true
+		end
 		local function shot() ctx:capture(); shots = shots + 1 end
 		if stage == 1 then
 			-- Team A's card
@@ -63,7 +70,8 @@ st.scenarios["match-opening"] = st.matchScenario {
 			local err = st.pitchMatchesEngine(ms)
 			if err then error(err) end
 			shot()
-			h.pressA()
+			-- Give the second hand-off time to read in the reel.
+			if ctx.film then h.feed { { n = 110 }, { press = { "a" } } } else h.pressA() end
 			stage = 6
 		elseif stage == 6 and ms.phase == "play" and ts.mode == "aim" and h.idle() then
 			-- a new team's turn: the stance follows the circle again (straight behind it)
@@ -93,6 +101,7 @@ st.scenarios["match-opening"] = st.matchScenario {
 			if ts.mode == "rest" and not restAt then restAt = ctx.frame end
 			if restAt and ctx.frame == restAt + 20 then
 				shot()
+				assert(ctx.A and ctx.B, "both swings must use the current player's tempo")
 				if ms.throws ~= 3 then error(ms.throws .. " throws resolved") end
 				if ms.m.game.turn ~= 2 or ms.m.game.attacker ~= "B" then error("not Team B's turn 2") end
 				return true

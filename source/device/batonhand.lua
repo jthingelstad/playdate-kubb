@@ -9,7 +9,7 @@
 -- (plan.squareFor: a person's Easy, Standard and Hard meters, the club and pro
 -- computers) lets the baton go leaning with the release (plan.launch's L.tip, the
 -- action's tip: autothrow.choose's a.tip), and the plan turns it so it arrives level.
--- Without one (the Kid meter, the kid and beginner computers, a hand-made throw) it
+-- Without one (the beginner computer, a hand-made throw) it
 -- is the plan's own hand (sol.handTip: a short throw's bowl, else upright), as
 -- before 1.5. The engine's session (throw.fire) and autothrow.launch choose the same
 -- way; a baton launched upright on a square plan arrives mid-turn, as the plan did

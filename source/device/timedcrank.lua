@@ -1,10 +1,9 @@
--- The timed throw on the crank (the one throw, 2026-12-04: the web's src/game/timed.js and
--- the iPhone's TimedThrow.swift, number for number). Pure: no playdate.*.
+-- The timed throw on the crank (the one throw, 2026-12-04: the web sweep rates, manual power). Pure: no playdate.*.
 --
 -- Three moments: the crank turned back winds the arm (one crank degree, one arm degree; the
 -- arm stays where it is left), the swing starts, and a press of the D-pad, A or B releases.
--- Once started the arm sweeps forward at one tempo (tune.sweep, 400 degrees a second, every
--- throw level) whatever the crank does. At the press the throw is a clean full flick from
+-- Once started the arm sweeps forward at the thrower’s tempo (240°/s on Easy,
+-- 400°/s otherwise) whatever the crank does. At the press the throw is a clean full flick from
 -- the wound arm to where the sweep had reached (timedcrank.flick), fed to core/swing as
 -- crank samples, so the throw scene launches swing.result as it always has and the
 -- release's error is the player's timing alone.
@@ -23,7 +22,7 @@
 -- swing.tune.forwardSign (forward positive).
 --
 --   T = timedcrank.new()
---   ev = timedcrank.update(T, fwd, dt, press)   once a frame; press: a release button went
+--   ev = timedcrank.update(T, fwd, dt, press, level)   once a frame; press: a release button went
 --        down this frame. ev is nil, "start", "release", "letdown" or "late" (T.why says
 --        why nothing was thrown: "pull", "early" or "late").
 --   After "release": T.back, T.stop (degrees) for timedcrank.flick.
@@ -42,7 +41,8 @@ local ceil, max, min, abs = math.ceil, math.max, math.min, math.abs
 local timedcrank = {}
 
 timedcrank.tune = {
-	sweep = 400,       -- degrees a second through the release, every throw level
+	sweep = 400,       -- Standard and Hard, degrees a second
+	easySweep = 240,
 	maxBack = 175,
 	minBack = 20,      -- a smaller wind lets the piece down instead of swinging
 	cap = 180,         -- swept past 12 o'clock: let down (too late)
@@ -55,6 +55,10 @@ timedcrank.tune = {
 	stillDps = 20,     -- "stop": slower than this is still
 }
 
+function timedcrank.sweepFor(level)
+	return level == "easy" and timedcrank.tune.easySweep or timedcrank.tune.sweep
+end
+
 function timedcrank.new()
 	return { phase = "idle", arm = 0, back = 0, run = 0, runFrom = 0, still = 0, t = 0, stop = nil, why = nil }
 end
@@ -64,26 +68,27 @@ function timedcrank.reset(T)
 end
 
 -- The swing starts from the arm as wound (or a short wind is let down).
-local function start(T)
+local function start(T, level)
 	if T.back < timedcrank.tune.minBack then
 		timedcrank.reset(T)
 		T.why = "pull"
 		return "letdown"
 	end
+	T.sweep = timedcrank.sweepFor(level)
 	T.phase, T.t, T.arm, T.why = "swinging", 0, -T.back, nil
 	return "start"
 end
 
-function timedcrank.update(T, fwd, dt, press)
+function timedcrank.update(T, fwd, dt, press, level)
 	local t = timedcrank.tune
 	if dt <= 0 then return nil end
 	local ph = T.phase
 	if ph == "swinging" then
 		T.t = T.t + dt
-		local arm = -T.back + t.sweep * T.t
+		local arm = -T.back + T.sweep * T.t
 		T.arm = arm
 		if press then
-			local stop = -T.back + t.sweep * (T.t - dt / 2)
+			local stop = -T.back + T.sweep * (T.t - dt / 2)
 			if stop > t.cap then
 				timedcrank.reset(T)
 				T.why = "late"
@@ -117,7 +122,7 @@ function timedcrank.update(T, fwd, dt, press)
 		return nil
 	end
 	-- winding
-	if t.start == "button" and press then return start(T) end
+	if t.start == "button" and press then return start(T, level) end
 	if fwd < 0 then
 		T.back = min(t.maxBack, T.back - fwd)
 		T.run = 0
@@ -126,13 +131,13 @@ function timedcrank.update(T, fwd, dt, press)
 		T.run = T.run + fwd
 		if t.start == "forward" and T.run >= t.startDeg then
 			T.back = T.runFrom   -- the turn that starts the swing does not ease the arm off
-			return start(T)
+			return start(T, level)
 		end
 		T.back = max(0, T.back - fwd)
 	end
 	if t.start == "stop" then
 		if abs(fwd) / dt < t.stillDps then T.still = T.still + dt else T.still = 0 end
-		if T.still >= t.stopS and T.back >= t.minBack then return start(T) end
+		if T.still >= t.stopS and T.back >= t.minBack then return start(T, level) end
 	end
 	T.arm = -T.back
 	if T.back <= 0 then

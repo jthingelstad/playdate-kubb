@@ -69,10 +69,10 @@ this throw: "HOW TO THROW" below).
   `setup.thrower.throw`; docs/notes/saved-players.md "Throw levels"); `plan.solve` keeps the meter's table
   for the throw's distance as `s.sol.level`, and `launch` gives `plan.launch` no level, so
   it reads that table. The bars go by the distance and the level (at 8 m, power and release half
-  widths: easy 5 and 12 degrees, standard 2 and 5 since engine 1.3, was 7.5, hard 2 and
+  widths: Easy and Standard 2 and 5 degrees, hard 2 and
   3.5; the release bar widens 0.45 a metre closer in; a kubb's the same since engine
   0.16, 1.35 times before). Since engine 1.3 a person's throw has no nerves at any level:
-  inside both bars and steady it goes where it is aimed, the level is the bars' width only.
+  inside both bars and steady it goes where it is aimed, Easy gives more time to press.
   The crank dial draws whatever bars the plan gives; at hard's 3.5 degrees at 8 m the
   release bar is the narrowest a person meets (to check on the device): every solve may move them,
   and the clock reads `powerLo..powerHi` and `releaseLo..releaseHi` from the plan each
@@ -81,7 +81,7 @@ this throw: "HOW TO THROW" below).
   (`plan.releasePull`): HIGH with PULLED LEFT, LOW with PULLED RIGHT, in the verdicts'
   side cell (`hud.verdicts`' fourth cell, `L.sideV`). The Playdate's throws (`s.watching`)
   keep their level: its own plan comes from `core/autothrow`.
-- **The Kid meter** (Kubb Engine 0.15; kubb-engine's docs/notes/throw.md "The Kid meter",
+- **The Kid meter (retired in 3.2)** (Kubb Engine 0.15; kubb-engine's docs/notes/throw.md "The Kid meter",
   docs/notes/kid-mode.md). In a Kid match (`s.kid`, from the setup) `throw.planBy` plans a
   person's throw on `plan.meter("kid")`: bars about five times the standard's at 6 m
   (17.6 and 48 degrees either side; 27.5 and 75 at 3 m and under), an error inside them
@@ -247,14 +247,15 @@ default; `"clock"` keeps the crank as a clock below while the timed throw is tri
   `timedcrank.tune.start` (`"button"`); `"forward"` (a forward turn of `startDeg`) and
   `"stop"` (the crank held still `stopS`) were built to try and are not chosen. A forward
   turn eases the arm off.
-- **Release**: once started the arm sweeps forward at `sweep` (400 degrees a second, every
-  throw level; Easy and Hard change only the engine's bars) whatever the crank does, and a
+- **Release**: `timedcrank.sweepFor` reads the thrower at the start of the swing.
+  Easy uses 240°/s, Standard and Hard use 400°/s. Drawing and judging the press
+  use the same speed until release, whatever the crank does. A
   press of the D-pad, A or B releases it. While it sweeps those buttons do nothing else.
   Before the bottom of the turn is TOO EARLY, past 12 o'clock (`cap`, 180) TOO LATE: PRESS
   SOONER; both throw nothing and say so in the hint for `timedNoteS`.
 - **The press's time**: the Playdate has no time stamp on a button, so a press is seen at
   the start of the frame after it; it is judged at the middle of that frame (`t - dt / 2`),
-  unbiased and within half a frame (10 ms at 50 fps, 8 degrees of sweep a frame). The web
+  unbiased and within half a frame (10 ms at 50 fps, 4.8° a frame on Easy, 8° otherwise). The web
   and the iPhone judge on the event's own time.
 - **To the engine**: nothing new. At the release the throw is a clean full flick from the
   wound arm to where the sweep had reached (`timedcrank.flick`: `flickDps` 1300 in steps
@@ -402,7 +403,7 @@ the frame its aim is shown), and the core now does three things a player notices
 
 - **It drives at club and pro.** Every baton but the king shot is planned on the person's
   default line (`plan.arcFor` by the distance: a drive close in, the line before from 8 m),
-  where it threw the line before (`plan.sharedArcFor`). Beginner and Kid throw as before.
+  where it threw the line before (`plan.sharedArcFor`). Beginner keeps its arc.
   From an advantage line at a group 1.7 m away its baton leaves at about -3 to -5 degrees,
   7 m/s, upright, with no end over end turn (the `cpu-drive` self-test: release 6.6, a
   launch loft of -3.3 at 7.3 m/s, a turn of 1.2 rad/s from its nerves, its axis 0.87 up or
@@ -576,7 +577,7 @@ From Kubb Engine 1.5.0 (game 1.2.0, build 20) a baton planned from `flight.tune.
 (2 m) out by a thrower with the square arrival on leaves the hand leaning with the release
 and is turned so it arrives level and end on (kubb-engine docs/notes/throw.md "The square
 arrival"; `plan.squareFor`). On for a person's EASY, STANDARD and HARD meters and the club
-and pro computers; off for the Kid meter and the kid and beginner computers, whose batons
+and pro computers; off for the Beginner computer, whose batons
 leave upright as on 1.4. Nothing about the crank changes: the wind-up and the stop are read
 as before, and the stop now also sets the lean (`plan.releaseTip`: upright at 6 o'clock,
 flat at 4 o'clock and past it), so a late or early release shows up in how the baton
@@ -607,7 +608,7 @@ from the physics' poses, so the baton is seen leaning as it goes.
 
 `tests/lua/test_square.lua` holds it: the switch per meter and level, `batonhand`, a clean
 crank throw on STANDARD at 5, 6 and 8 m arriving within 6 degrees of level (and over 23
-off without the lean), EASY and HARD at 6 m, the Kid meter's baton as before, and the
+off without the lean), EASY and HARD at 6 m, and the
 computer's lean at each level. It also pins the 1.5 core's real pieces off
 (docs/notes/performance.md "Engine 1.5").
 
@@ -727,7 +728,7 @@ Every number that is a guess lives in one table per module, with a comment:
   limit, the shake's tilt and pull, overpower, STEADY, the baton's tumble (`tumbleTurns`,
   `armR`, `wristShare`, `tumbleMin`: "The baton's tumble"), the height a clean baton's
   centre goes through a standing piece (`aimHeightShare` 0.5: "Aimed through the piece");
-  `tw.plan.levels` (kid, beginner, club, pro: the targets' half widths, the error inside a
+  `tw.plan.levels` (beginner, club, pro: the targets' half widths, the error inside a
   target, the shake and overpower costs, the nerves and `tumbleSd`; `plan.LEVELS` in menu
   order).
 - `tw.flight.tune` (`source/core/flight.lua`): gravity, hand height, loft range (5 to 55) and step,

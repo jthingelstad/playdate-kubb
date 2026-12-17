@@ -449,7 +449,7 @@ end
 local function raiseView(s)
 	local side = viewOf(s)
 	local c = s.cam
-	render.advantageY, render.kidY = nil, nil
+	render.advantageY = nil
 	render.setTurned(false)
 	render.draw(c, s.items, s.nitems, nil)
 	-- the footprints on the ground: every choice, the chosen one dotted

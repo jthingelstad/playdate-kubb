@@ -15,23 +15,24 @@ function savedmatch.resumeOptions(d)
 	local resume = { vs = opts.vs, names = opts.names, teams = opts.teams, autoSettle = opts.autoSettle,
 		set = opts.set, wind = opts.wind, autoRaise = opts.autoRaise, resume = m, togo = togoOn,
 		togoPending = d.togo == true, completion = d.completion }
+	-- An interrupted result can still name the former Kid computer.
+	-- Change only the next game. The checkpoint keeps its original bytes.
+	local computer = cpu and cpu.level
+	if computer == "kid" then computer = "club" end
 	local rematch = { vs = opts.vs, names = opts.names, teams = opts.teams, autoSettle = opts.autoSettle,
 		set = opts.set, wind = opts.wind, surface = m.game.surface, opening = m.game.opening,
-		computer = cpu and cpu.level, rules = m.game.rules, togo = togoOn and m.game.rules ~= "kid" }
+		computer = computer, togo = togoOn }
 	return resume, rematch
 end
 
 -- The save at key moved out of the way, to <key>-old (replacing an older one), so it
 -- is never resumed and its bytes are still there to read off the Data folder. The
 -- old builds' side file (<key>-raise, scenes/match) goes with it. If the move fails
--- the save is deleted: either way the title offers no resume.
+-- keep the original for the next launch. savetag.fits still refuses it.
 function savedmatch.setAside(key)
 	local file = playdate.file
 	local from, to = key .. ".json", key .. "-old.json"
-	if file.exists(from) then
-		if file.exists(to) then file.delete(to) end
-		if not file.rename(from, to) then playdate.datastore.delete(key) end
-	end
+	if file.exists(from) and not file.rename(from, to) then return end
 	if file.exists(key .. "-raise.json") then file.delete(key .. "-raise.json") end
 end
 

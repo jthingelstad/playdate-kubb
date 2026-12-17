@@ -20,8 +20,8 @@ A rendering is a Modified Version under the OFL, and "Londrina Solid" is a
 Reserved Font Name, so the bitmap fonts are named Throwing Wood Display and
 ship with the licence (source/fonts/OFL.txt).
 
-The shapes are the SVG of docs/design/src/*.html (Title, Launcher, Winner) in
-screen pixels. Every pixel is thresholded: darker than half is black.
+The title and launcher use wordmark.py. The winner and bursts use the
+SVG of docs/design/src/*.html. Every pixel is thresholded: darker than half is black.
 --preview DIR also writes each font's glyphs and a sample line at 4x there
 (for the hand check), never into the repo.
 """
@@ -34,6 +34,8 @@ import subprocess
 import sys
 import tempfile
 import zlib
+
+import wordmark
 
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -70,67 +72,6 @@ OVERRIDES = {16: {
 
 # --------------------------------------------------------------------------
 # Shapes (docs/design/src), screen pixels.
-
-def wordmark_title(b_angle=16):
-    """KUBB as on the title board (src/Title.html), the last B tipped b_angle."""
-    k = "58,40 76,40 76,68 94,40 114,40 92,76 114,116 94,116 76,88 76,116 58,116"
-    u = "126,40 144,40 144,98 164,98 164,40 182,40 182,116 126,116"
-    b = "194,40 242,40 250,48 250,72 244,78 250,84 250,108 242,116 194,116"
-    return f'''
-<path d="M22 116l-3 -6M22 116v-7M22 116l3 -6M40 116l-2 -4M40 116v-5M40 116l2 -4M352 116l-2 -4M352 116v-5M352 116l2 -4M376 116l-3 -6M376 116v-7M376 116l3 -6" stroke="#000" stroke-width="2" fill="none"/>
-<g transform="translate(6 0)">
-<polygon points="{k}" fill="#000" stroke="#000" stroke-width="3"/>
-<polygon points="{u}" fill="#000" stroke="#000" stroke-width="3"/>
-<polygon points="{b}" fill="#000" stroke="#000" stroke-width="3"/>
-</g>
-<polygon points="{k}" fill="#fff" stroke="#000" stroke-width="3"/>
-<path d="M64 48v60M70 56v52M100 46l-14 22M98 104l-10 -18" stroke="#000" stroke-width="1"/>
-<polygon points="{u}" fill="#fff" stroke="#000" stroke-width="3"/>
-<path d="M132 48v58M138 60v44M170 48v58M176 56v44" stroke="#000" stroke-width="1"/>
-<polygon points="{b}" fill="#fff" stroke="#000" stroke-width="3"/>
-<rect x="212" y="54" width="20" height="14" fill="#000"/><rect x="212" y="86" width="20" height="16" fill="#000"/>
-<path d="M200 48v60M206 58v44" stroke="#000" stroke-width="1"/>
-<polygon points="318,116 326,112 368,112 360,116" fill="#000"/>
-<g transform="rotate({b_angle} 318 116)">
-<polygon points="268,40 316,40 324,48 324,72 318,78 324,84 324,108 316,116 268,116" fill="#000" stroke="#000" stroke-width="3"/>
-<polygon points="262,40 310,40 318,48 318,72 312,78 318,84 318,108 310,116 262,116" fill="#fff" stroke="#000" stroke-width="3"/>
-<rect x="280" y="54" width="20" height="14" fill="#000"/><rect x="280" y="86" width="20" height="16" fill="#000"/>
-<path d="M268 48v60M274 58v44" stroke="#000" stroke-width="1"/>
-</g>
-<path d="M196 18h30M206 26h24M212 10h20" stroke="#000" stroke-width="2"/>
-<g transform="rotate(-18 258 22)">
-<rect x="236" y="17" width="44" height="10" rx="2" fill="#fff" stroke="#000" stroke-width="2"/>
-<rect x="242" y="17" width="5" height="10" fill="#000"/><rect x="269" y="17" width="5" height="10" fill="#000"/>
-</g>
-<polygon points="300,26 292,29 296,37 288,34 284,42 280,34 272,38 276,30 268,26 277,23 274,15 282,19 286,11 290,20 298,16 294,24" fill="#000"/>
-'''
-
-
-def wordmark_card(b_angle=16):
-    """The launcher card's wordmark (src/Launcher.html #wm), the last B tipped b_angle."""
-    k = "58,40 76,40 76,68 94,40 114,40 92,76 114,116 94,116 76,88 76,116 58,116"
-    u = "126,40 144,40 144,98 164,98 164,40 182,40 182,116 126,116"
-    b = "194,40 242,40 250,48 250,72 244,78 250,84 250,108 242,116 194,116"
-    lb = "262,40 310,40 318,48 318,72 312,78 318,84 318,108 310,116 262,116"
-    rot = f"rotate({b_angle} 318 116)"
-    return f'''
-<g fill="#000" transform="translate(6,0)">
-<polygon points="{k}"/><polygon points="{u}"/><polygon points="{b}"/>
-<polygon transform="{rot}" points="{lb}"/>
-</g>
-<g fill="#fff" stroke="#000" stroke-width="2">
-<polygon points="{k}"/><polygon points="{u}"/><polygon points="{b}"/>
-<polygon transform="{rot}" points="{lb}"/>
-</g>
-<rect x="212" y="54" width="20" height="16" fill="#000"/><rect x="212" y="86" width="20" height="16" fill="#000"/>
-<g transform="{rot}"><rect x="280" y="54" width="20" height="16" fill="#000"/><rect x="280" y="86" width="20" height="16" fill="#000"/></g>
-<g transform="rotate(-38 300 30)">
-<rect x="262" y="24" width="64" height="12" rx="3" fill="#fff" stroke="#000" stroke-width="2"/>
-<rect x="274" y="24" width="4" height="12" fill="#000"/><rect x="310" y="24" width="4" height="12" fill="#000"/>
-</g>
-<polygon points="286,36 279,39 284,45 276,43 275,51 269,46 264,51 262,43 255,45 259,39 252,36 259,33 255,26 262,29 264,21 269,27 275,21 276,29 284,26 279,33" fill="#000"/>
-'''
-
 
 def svg(w, h, body, bg="#fff"):
     back = f'<rect width="{w}" height="{h}" fill="{bg}"/>' if bg else ""
@@ -201,34 +142,21 @@ def burst_images():
     return out
 
 
-# The title without its menu (src/Title.html): the wordmark, the black band
-# from y 117, THROWING WOOD and the rule under it. The menu and the A START
-# line are drawn by scenes/title over this image. The launch image is this
-# same picture, so loading ends with no jump.
-TITLE_BODY = wordmark_title() + '<rect x="0" y="117" width="400" height="123" fill="#000"/>' \
-    '<rect x="58" y="162" width="284" height="2" fill="#fff"/>'
-TITLE_TEXT = [{"text": "THROWING WOOD", "x": 200, "y": 152, "size": 30, "spacing": 4, "fill": "#fff"}]
+# A white sky above the menu. Keep the same mark on the launch image
+# and the title, with room for the version at top right.
+TITLE_BODY = '''
+<path d="M0 130H400V240H0Z M12 131l-4 -6 5 3 2 -5 1 6 6 -4 -5 6Z
+ M37 131l-3 -4 5 2 2 -3v5Z M377 130l-6 -6 7 3 2 -6 2 6 5 -3 -5 6Z"/>
+''' + wordmark.mark(34, 10, 0.278)
+
+def card(frame):
+    return {"w": 350, "h": 155, "svg": svg(350, 155, wordmark.mark(9, -7, 0.283, frame)), "texts": []}
 
 
-def card(angle):
-    body = f'<g transform="translate(4,-22) scale(0.9)">{wordmark_card(angle)}</g>' \
-        '<rect x="0" y="108" width="350" height="47" fill="#000"/>'
-    return {"w": 350, "h": 155, "svg": svg(350, 155, body),
-            "texts": [{"text": "THROWING WOOD", "x": 175, "y": 141, "size": 28, "spacing": 4, "fill": "#fff"}]}
-
-
-ICON = '''
-<polygon points="9,13 9,4 13,8 16,3 19,8 23,4 23,13" fill="#fff"/>
-<rect x="9" y="14" width="14" height="2" fill="#000"/>
-<rect x="9" y="16" width="14" height="13" fill="#fff"/>
-<rect x="20" y="16" width="3" height="13" fill="#000"/><rect x="20" y="16" width="1" height="13" fill="#fff"/>
-<rect x="9" y="19" width="11" height="1" fill="#000"/>
-<polygon points="14,24 16,22 18,24 16,26" fill="#000"/>
-<rect x="6" y="29" width="20" height="1" fill="#fff"/>
-'''
-
-# The winner card's burst with the toppled king (src/Winner.html), on black.
+# Leave the full width of the lower rows for six players' hit counts,
+# and keep the point at the lower left clear of the verdict.
 WINNER = '''
+<g transform="translate(46 0) scale(.86)">
 <polygon points="382,104 350,117 371,145 337,141 341,175 313,154 300,186 287,154 259,175 263,141 229,145 250,117 218,104 250,91 229,63 263,67 259,33 287,54 300,22 313,54 341,33 337,67 371,63 350,91" fill="#fff"/>
 <g transform="rotate(72 300 104) translate(109 20)">
 <polygon points="202,58 208,52 208,118 202,124" fill="#000"/>
@@ -239,24 +167,22 @@ WINNER = '''
 <path d="M186 84l5 6l5 -6l-5 -6z" fill="#000"/><path d="M185 96v22M191 100v20M197 96v24" stroke="#000" stroke-width="1"/>
 </g>
 <rect x="262" y="122" width="78" height="3" fill="#000"/>
+</g>
 '''
 
-# B tipping 0 to 16 degrees over four frames
-HIGHLIGHT_ANGLES = [0, 16 / 3, 32 / 3, 16]
-# the B stands, tips over in three frames, then holds tipped (SDK: card-highlighted/animation.txt)
-ANIMATION_TXT = "frames = 1x8, 2, 3, 4x30\n"
+ANIMATION_TXT = "frames = 1x8, 2x3, 3x5, 4x30\n"
 
 
 def images():
     out = {
-        "images/title": {"w": 400, "h": 240, "svg": svg(400, 240, TITLE_BODY), "texts": TITLE_TEXT},
-        "launcher/launchImage": {"w": 400, "h": 240, "svg": svg(400, 240, TITLE_BODY), "texts": TITLE_TEXT},
+        "images/title": {"w": 400, "h": 240, "svg": svg(400, 240, TITLE_BODY), "texts": []},
+        "launcher/launchImage": {"w": 400, "h": 240, "svg": svg(400, 240, TITLE_BODY), "texts": []},
         "images/winner": {"w": 400, "h": 240, "svg": svg(400, 240, WINNER, bg="#000"), "texts": []},
-        "launcher/icon": {"w": 32, "h": 32, "svg": svg(32, 32, ICON, bg="#000"), "texts": []},
-        "launcher/card": card(16),
+        "launcher/icon": {"w": 32, "h": 32, "svg": svg(32, 32, wordmark.ICON, bg="#000"), "texts": []},
+        "launcher/card": card(0),
     }
-    for i, a in enumerate(HIGHLIGHT_ANGLES):
-        out[f"launcher/card-highlighted/{i + 1}"] = card(a)
+    for i in range(len(wordmark.LOOKS)):
+        out[f"launcher/card-highlighted/{i + 1}"] = card(i)
     out.update(burst_images())
     return out
 
