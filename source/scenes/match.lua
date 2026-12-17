@@ -316,7 +316,7 @@ end
 -- two do not fit before the pips (generated names run to 16 letters), who throws.
 local function railName(s, setup)
 	local name = string.upper(cmatch.teamName(setup.side, s.m.game))
-	local room = hud.railRoom(setup.projectile, setup.of)
+	local room = hud.railRoom(setup.projectile, setup.roundOf or setup.of)
 	local f = hud.labelFont()
 	if setup.thrower then
 		local who = string.upper(tw.render.ui.fitName(setup.thrower.name, room))
@@ -350,12 +350,40 @@ end
 -- hand-off card (Jamie, 2026-12-04: "too many of these confirmation style things you
 -- have to click on"). Pass and play keeps its cards: the Playdate changes hands there, and
 -- the hand-off card's B is how another player takes the turn.
-scene.cueWords = { kubbs = "YOUR TURN: %d KUBBS IN", batons = "YOUR TURN: %d BATONS", baton = "YOUR TURN: 1 BATON" }
+local function remaining(setup)
+	return (setup.roundOf or setup.of) - (setup.roundN or setup.n) + 1
+end
+
 function scene.cueFor(setup)
-	local W = scene.cueWords
-	if setup.kind == "toss" then return string.format(W.kubbs, setup.of or 0) end
-	local n = (setup.of or 6) - (setup.n or 1) + 1
-	return n == 1 and W.baton or string.format(W.batons, n)
+	local n = remaining(setup)
+	if setup.kind == "toss" then
+		local kubbs = n .. (n == 1 and " KUBB" or " KUBBS")
+		return setup.rethrow and ("RETHROW " .. kubbs) or ("THROW " .. kubbs .. " IN")
+	end
+	local batons = n .. (n == 1 and " BATON" or " BATONS")
+	return setup.n > 1 and (batons .. " LEFT") or ("YOUR TURN: " .. batons)
+end
+
+-- The core card describes a whole turn. On resume (or a change of thrower)
+-- trim only the display copy, including runs already used in the rotation.
+local function handoff(m, setup)
+	local c = cards.handoff(m, setup)
+	if setup.kind == "toss" then
+		c.kubbs, c.rethrow = remaining(setup), setup.rethrow
+	elseif setup.n > 1 then
+		c.batons, c.resumed = remaining(setup), true
+		local used = setup.n - 1
+		while c.order and used > 0 and #c.order > 0 do
+			local first = c.order[1]
+			if first.n > used then
+				first.n = first.n - used
+				break
+			end
+			used = used - first.n
+			table.remove(c.order, 1)
+		end
+	end
+	return c
 end
 
 -- Set the next throw up (or end the match).
@@ -442,7 +470,7 @@ local function nextThrow(s)
 		if not r1 then r1, r2 = r2, nil end
 	end
 	s.rail = { r1, r2 }
-	throw.setRail(s.ts, railName(s, setup), setup.projectile, setup.n, setup.of, r1, r2)
+	throw.setRail(s.ts, railName(s, setup), setup.projectile, setup.roundN or setup.n, setup.roundOf or setup.of, r1, r2)
 	if setup.side ~= s.side then
 		-- a new turn: the other team takes the Playdate
 		s.side = setup.side
@@ -452,7 +480,7 @@ local function nextThrow(s)
 		s.phase = (s.opts.skipHandoff or s.cpu ~= nil) and "play" or "handoff"
 		if s.cpu and setup.side ~= s.cpu and not s.opts.skipHandoff then throw.setCue(s.ts, scene.cueFor(setup)) end
 		if s.phase == "handoff" then
-			s.handoff = cards.handoff(m, setup)
+			s.handoff = handoff(m, setup)
 			s.card = nil
 		end
 	else
@@ -503,9 +531,10 @@ scene.togoWords = {
 	closer = "%.2f M AGAINST %.2f M",
 	king = "%s FELLED THE KING",
 	tie = "TIE: THROW AGAIN",
-	bothKing = "BOTH KINGS DOWN: THROW AGAIN",
-	cue = "THROW TO GO: NEAREST THE KING",   -- (against the Playdate: cues, not cards)
-	again = "THROW TO GO AGAIN",
+	bothKing = "BOTH TOPPLED THE KING. THROW AGAIN",
+	cue = "CLOSEST WINS. KEEP THE KING UP",
+	again = "THROW AGAIN. KEEP THE KING UP",
+	firstCpu = "PLAYDATE GOES FIRST",
 }
 
 -- The next baton to go, or the verdict once both are in.
@@ -526,10 +555,17 @@ local function togoVerdict(s)
 	if v.how == "king" then
 		line = string.format(W.king, string.upper(cmatch.teamName(other, m.game)))
 	else
-		line = string.format(W.closer, togo.mm(tg.e[v.first].gap) / 1000, togo.mm(tg.e[other].gap) / 1000)
+		local a, b = togo.mm(tg.e[v.first].gap) / 1000, togo.mm(tg.e[other].gap) / 1000
+		-- Only a real tie gets a replay. Keep the deciding millimetres visible.
+		local same = string.format("%.2f", a) == string.format("%.2f", b)
+		line = string.format(same and "%.3f M AGAINST %.3f M" or W.closer, a, b)
 	end
 	tg.card = { head = (first == "YOU") and W.firstYou or string.format(W.first, first), line = line }
-	s.result = tg.card.head .. ": " .. line
+	if s.cpu then
+		s.result = v.first == s.cpu and W.firstCpu or W.firstYou
+	else
+		s.result = tg.card.head .. ": " .. line
+	end
 	tg.how = togo.text(tg.e, v, tg.round)
 end
 
@@ -555,7 +591,7 @@ togoNext = function(s)
 	-- no wind: the two batons are judged against each other
 	throw.setWind(ts, 0, 0, nil)
 	if not cpu then throw.setTogo(ts) end
-	throw.setRail(ts, string.upper(setup.thrower.name or cmatch.teamName(side, m.game)), "baton", 1, 1, "TO GO", nil)
+	throw.setRail(ts, string.upper(setup.thrower.name or cmatch.teamName(side, m.game)), "baton", 1, 1, "FOR FIRST", nil)
 	s.cpuWait, s.cpuAim = 0, nil
 	s.setup = nil
 	-- a card before each person's baton (PASS + PLAY: the Playdate changes hands); against
@@ -597,7 +633,7 @@ local function togoUpdate(s)
 		s.card = nil
 		if tg.v.how == "again" then
 			togoBegin(s, tg.round + 1)
-			if s.cpu then throw.setCue(ts, tg.card.head) end
+			if s.cpu then throw.setCue(ts, tg.v.why == "both king" and "BOTH TOPPLED IT. THROW AGAIN" or tg.card.head) end
 			return false
 		end
 		cmatch.setFirst(s.m, tg.v.first, tg.how)
@@ -842,8 +878,8 @@ function scene.update(s)
 				s.ts.level = setup.thrower.level
 				s.ts.throwLevel = setup.thrower.throw
 				throw.replan(s.ts)
-				throw.setRail(s.ts, railName(s, setup), setup.projectile, setup.n, setup.of, s.rail[1], s.rail[2])
-				if s.phase == "handoff" then s.handoff = cards.handoff(s.m, setup)
+				throw.setRail(s.ts, railName(s, setup), setup.projectile, setup.roundN or setup.n, setup.roundOf or setup.of, s.rail[1], s.rail[2])
+				if s.phase == "handoff" then s.handoff = handoff(s.m, setup)
 				else s.pass = cards.pass(s.m, setup) end
 				persist(s)
 				s.changing, s.card = nil, nil
@@ -939,7 +975,7 @@ function scene.update(s)
 		s.savedAtRest = true
 		s.resolved = true
 		s.result = s.m.text
-		throw.setFlag(ts, hud.short(s.result))
+		throw.setFlag(ts, hud.short(s.result, s.m.ruling))
 		s.throws = s.throws + 1
 	end
 	if ts.mode == "done" then nextThrow(s) end
@@ -949,6 +985,9 @@ function scene.draw(s)
 	if s.sheet then return sheet.draw(s.sheet) end
 	s.ts.covered = not (s.phase == "play" or s.phase == "togo" and s.tg.mode == "throw")
 	if s.phase == "togo" and s.tg.mode ~= "throw" then
+		-- A solo verdict advances next update. Keep the pitch for that frame
+		-- instead of flashing a pass-and-play button that cannot be pressed.
+		if s.cpu and s.tg.mode == "verdict" then return throw.draw(s.ts) end
 		if not s.card then
 			s.card = (s.tg.mode == "card") and rcards.togo(s.tg.card) or rcards.togoVerdict(s.tg.card)
 		end

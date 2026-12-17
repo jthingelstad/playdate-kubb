@@ -35,6 +35,7 @@
 import "CoreLibs/graphics"
 import "CoreLibs/ui"
 import "core/tw"
+import "device/feedback"
 import "core/camera"
 import "render/world"
 
@@ -91,7 +92,7 @@ hud.tune = {
 	-- With the nerves' sideways verdict (2026-11-16) a fourth cell: each cell
 	-- is as wide as its longest word plus pad, so the plate grows to the
 	-- right, short of the clock.
-	verdicts = { x = 73, y = 222, w = 180, h = 15, pad = 4 },   -- w: STEADY needs room in its third (it touched at 158)
+	verdicts = { x = 65, y = 222, h = 15, pad = 8 },
 	-- While aiming (hud.planChip): the tilt or spin B has set, in the cut
 	-- flag's place (widening to the left)
 	planChip = { x = 250, y = 182, w = 62, h = 15 },
@@ -597,7 +598,21 @@ local SHORT = {
 	{ "^(%d+) out: rethrown", "%1 OUT: THROW AGAIN" }, { "^out twice", "OUT TWICE: PUNISHMENT" },
 	{ "^(%d+) punishment", "%1 PUNISHMENT KUBBS" }, { "^on a kubb", "ON A KUBB: LOWERED" }, { "rescue", "RESCUE" },
 }
-function hud.short(s)
+function hud.short(s, ruling)
+	-- A later part can explain why a toppled piece stood back up or
+	-- what to do next. The core gives us these separately from the text.
+	local reason
+	for _, part in ipairs(ruling and ruling.parts or {}) do
+		local code = part.code
+		if code == "rethrow" then
+			return part.n == 1 and "OUT. THROW AGAIN" or (part.n .. " OUT. THROW AGAIN")
+		elseif code == "punish" then
+			return part.n == 1 and "OUT TWICE: PUNISHMENT" or (part.n .. " PUNISHMENT KUBBS")
+		elseif code == "baseEarly" then reason = "FIELD FIRST"
+		elseif code == "pushedOut" and not reason then reason = "PUSHED OUT. PUT BACK"
+		elseif code == "kingKubb" then reason = "KUBB FELLED KING. GAME OVER" end
+	end
+	if reason then return reason end
 	if not s then return nil end
 	local first = s:match("^[^;]*")
 	for _, r in ipairs(SHORT) do
@@ -992,75 +1007,55 @@ end
 
 -- ---------- after the throw: the verdicts; while aiming: the plan chip ----------
 
-local verdictPlate, sidePlate
-local POWER_V <const> = { [-2] = "SLOW", [-1] = "SHORT", [0] = "ON", [1] = "LONG" }
-local RELEASE_V <const> = { [-1] = "LOW", [0] = "ON", [1] = "HIGH" }
+-- The timed bar leaves room for four full captions. The older clock
+-- needs a shorter direction. Cache each layout separately.
+local layouts = {}
 local SIDE_V <const> = { [-1] = "PULLED LEFT", [0] = "STRAIGHT", [1] = "PULLED RIGHT" }
-local CELL_WORDS <const> = { POWER_V, RELEASE_V, { "STEADY", "SHAKY" }, SIDE_V }
-local sideCells
-
--- The four cells' widths: each its longest word plus the pad.
-local function cellWidths(f, pad)
-	if sideCells then return sideCells end
-	sideCells = { total = 4 }
-	for i, words in ipairs(CELL_WORDS) do
+local CLOCK_V <const> = { [-1] = "LEFT", [0] = "STRAIGHT", [1] = "RIGHT" }
+local function verdictLayout(side, bar)
+	local key = side and (bar and "bar" or "clock") or "three"
+	if layouts[key] then return layouts[key] end
+	local t, f = hud.tune.verdicts, hud.labelFont()
+	local words = { tw.feedback.power, tw.feedback.release, { "STEADY", "SHAKY" } }
+	if side then words[4] = bar and SIDE_V or CLOCK_V end
+	local cells, total = {}, 4
+	for i, row in ipairs(words) do
 		local w = 0
-		for _, word in pairs(words) do w = math.max(w, f:getTextWidth(word)) end
-		sideCells[i] = w + pad
-		sideCells.total = sideCells.total + w + pad + (i > 1 and 2 or 0)
+		for _, word in pairs(row) do w = max(w, f:getTextWidth(word)) end
+		cells[i] = w + (side and not bar and 2 or t.pad)
+		total = total + cells[i] + (i > 1 and 2 or 0)
 	end
-	return sideCells
+	local sh = hud.tune.shadow
+	local plate = newPlate(side and not bar and 58 or t.x, t.y, total + sh, t.h + sh)
+	plate.cells, plate.directions = cells, words[4]
+	layouts[key] = plate
+	return plate
 end
 
--- powerV, releaseV: -1 | 0 | 1 (short / on / long, low / on / high; powerV -2: slow flick);
--- steady: true for STEADY, false for SHAKY; sideV (optional): -1 | 0 | 1
--- (pulled left / straight / pulled right, the nerves: plan.launch's sideV).
--- One plate of three cells in a row (four with sideV), a miss white on
--- black; drawn again only when a verdict changes.
 function hud.verdicts(powerV, releaseV, steady, sideV)
-	local t = hud.tune.verdicts
-	local sh = hud.tune.shadow
-	steady = steady and true or false
-	local f = hud.labelFont()
-	local P
-	if sideV == nil then
-		verdictPlate = verdictPlate or newPlate(t.x, t.y, t.w + sh, t.h + sh)
-		P = verdictPlate
-		if plateBegin(P, powerV, releaseV, steady) then
-			plaque(0, 0, t.w, t.h)
-			local cw = floor((t.w - 4 - 4) / 3)   -- three cells inside the frame, 2 px rules between
-			for i = 1, 3 do
-				local x = 2 + (i - 1) * (cw + 2)
-				local w = (i == 3) and (t.w - 2 - x) or cw
-				hud.verdictCell(f, i, x, w, t.h, powerV, releaseV, steady)
-			end
-			plateEnd(P)
+	local t, f = hud.tune.verdicts, hud.labelFont()
+	local P = verdictLayout(sideV ~= nil, hud.barShown)
+	if plateBegin(P, powerV, releaseV, steady, sideV) then
+		plaque(0, 0, P.w - hud.tune.shadow, t.h)
+		local x = 2
+		for i, w in ipairs(P.cells) do
+			hud.verdictCell(f, i, x, w, t.h, powerV, releaseV, steady, sideV, P.directions)
+			x = x + w + 2
 		end
-	else
-		local cells = cellWidths(f, t.pad)
-		sidePlate = sidePlate or newPlate(t.x, t.y, cells.total + sh, t.h + sh)
-		P = sidePlate
-		if plateBegin(P, powerV, releaseV, steady, sideV) then
-			plaque(0, 0, cells.total, t.h)
-			local x = 2
-			for i = 1, 4 do
-				hud.verdictCell(f, i, x, cells[i], t.h, powerV, releaseV, steady, sideV)
-				x = x + cells[i] + 2
-			end
-			plateEnd(P)
-		end
+		plateEnd(P)
 	end
 	P.img:draw(t.x, t.y)
+	return P.x + P.w
 end
 
 -- One verdict cell i (1 power, 2 release, 3 steadiness, 4 sideways) at x,
 -- w wide, inside a verdicts plate.
-function hud.verdictCell(f, i, x, w, h, powerV, releaseV, steady, sideV)
+function hud.verdictCell(f, i, x, w, h, powerV, releaseV, steady, sideV, directions)
 	local s, miss
-	if i == 1 then s, miss = POWER_V[powerV] or "?", powerV ~= 0
-	elseif i == 2 then s, miss = RELEASE_V[releaseV] or "?", releaseV ~= 0
+	if i == 1 then s, miss = tw.feedback.power[powerV] or "?", powerV ~= 0
+	elseif i == 2 then s, miss = tw.feedback.release[releaseV] or "?", releaseV ~= 0
 	elseif i == 3 then s, miss = steady and "STEADY" or "SHAKY", not steady
-	else s, miss = SIDE_V[sideV] or "?", sideV ~= 0 end
+	else s, miss = directions[sideV] or "?", sideV ~= 0 end
 	if i > 1 then gfx.setColor(BLACK); gfx.fillRect(x - 2, 0, 2, h) end
 	if miss then gfx.setColor(BLACK); gfx.fillRect(x, 2, w, h - 4) end
 	text(f, s, x + floor((w - f:getTextWidth(s)) / 2), hud.tune.labelTop, miss)

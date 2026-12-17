@@ -194,24 +194,22 @@ scene at a time and rebuilds the System Menu for it (the scene's own item; until
   (scripted, no keyboard: `names.type`, `ok`, `back`).
 - Match options (Jamie, 2026-11-14: "the game options for the match you are starting";
   `scenes/options.lua`, pure rows in `core/matchopts.lua`, tested): after TEAMS, before
-  every match (PASS + PLAY and VS PLAYDATE). The rows: OPENING (2-4-6, or six from the
-  start), RAISING (by hand, or automatic: the engine's
+  every match (PASS + PLAY and VS PLAYDATE). The rows are FIRST TURNS (2-4-6, or six from the
+  start), RAISE KUBBS (by hand, or automatic: the engine's
   policies, `autoSettle`; against the Playdate "by hand" is the player's side only, as
-  before), WIND (off, light, strong; "Wind"), since 1.1.0 THROW TO GO (on or off, below "Throw to
-  go"; the Playdate's own row, last in PASS + PLAY, before COMPUTER against the Playdate;
-  six rows are drawn 26 px apart) and, against the Playdate only, COMPUTER
+  before), WIND (off, light, strong), THROW FOR FIRST (on or off) and,
+  against the Playdate only, OPPONENT
   (Beginner, Club or Pro). Club is the default, including for a saved fourth choice. Until game
   1.5.0 SURFACE (grass, sand, snow) came first: from Kubb Engine 1.10 Black & White, the
   Playdate's scene, plays grass alone (the owner, 2026-12-01: "The scene, pitch surface,
   set are a single unit"), core/matchopts keeps the row with Grass its one value, and
   `scenes/options` shows no row with one value (`rowsFor`); a kept sand or snow reads back
-  as grass (`matchopts.valid`). COMPUTER is the Playdate's throw level, a match option since
+  as grass (`matchopts.valid`). OPPONENT is the Playdate's throw level, a match option since
   engine 0.9 (Jamie, 2026-11-20: "yes this should be a real per game setting"). The level
   goes on the Playdate's player in the lineup (`cpuLevel` in `scenes/match`), so its throws
   (`throw.levelFor`), its raising (engine 0.12), the game file's [Throw Levels] and a
-  resume carry it. A person's level no longer changes their throw (engine 0.13: every
-  person throws on the one meter, docs/notes/throw.md "The person's meter"); it is still
-  their roster entry's and the game file still names it. A match saved before 0.10.0 has
+  resume carry it. Each person's Easy, Standard or Hard choice is separate from the
+  computer level and comes from TEAMS. A match saved before 0.10.0 has
   no level on the Playdate's player and goes on at the level the old System Menu "Level"
   kept in the datastore (the item is gone since 0.13), as it did. The core has no SET row since 0.9 ("Kubb sets"). Up/down choose a row, left/right change it (the chosen row black, with arrows),
   a line under the rows says what the row is for; A starts, B goes back to TEAMS. The
@@ -265,7 +263,7 @@ scene at a time and rebuilds the System Menu for it (the scene's own item; until
   still finished whatever engine wrote it: finishing replays no throw. What does not
   depend on the engine stays: the roster, the players' histories, the game files, the
   practice records, the kept match options (a kept sand or snow reads as grass), the
-  crank, THROW TO GO and SPEED. `tests/lua/test_savetag.lua` also checks build 27 at a hand-off and a finished Kid
+  crank, THROW FOR FIRST and SPEED. `tests/lua/test_savetag.lua` also checks build 27 at a hand-off and a finished Kid
   match whose saved bytes name the old rules. A rematch switches a retired
   computer level to Club. Earlier fixtures include two real saves written
   in the Simulator: build 22's (`tests/fixtures/saves/match-engine-1.8.0-build-22.json`,
@@ -310,7 +308,7 @@ scene at a time and rebuilds the System Menu for it (the scene's own item; until
   gives the same match: self-test `watch-skip` plays one seed watched (SPEED stepped to
   4X) and one skipped and needs the same game file (bar the clock tags).
 - **Throw to go** (game 1.1.0, Kubb Engine 1.4 `core/togo`; DESIGN Q1). The match option
-  THROW TO GO (ON by default, kept in `playdate.datastore` "togo", `{ on = bool }`) decides who throws first with one baton a side at the king
+  THROW FOR FIRST (ON by default, kept in `playdate.datastore` "togo", `{ on = bool }`) decides who throws first with one baton a side at the king
   before turn 1. It runs when the option is on, nothing has
   been thrown and a person throws first on some side (`togoWanted` in `scenes/match`).
   The steps are CLIENTS.md's five: each side's set-up from `match.togoSetup(m, side)`
@@ -322,12 +320,12 @@ scene at a time and rebuilds the System Menu for it (the scene's own item; until
   measured with `togo.gap(res, setup.batonId)`, the verdict from `togo.decide`, then
   `match.setFirst(m, first, togo.text(...))`, which the game file writes as
   `[Engine:first]` (the notation gate passes it). Order: the person first, then the
-  Playdate (A then B in PASS + PLAY). A card comes before each person's baton: THROW TO
-  GO (with PASS THE PLAYDATE TO in PASS + PLAY for the second baton and every baton of a
-  later round), the thrower's name, what to do. A flag after each baton says how far it
+  Playdate (A then B in PASS + PLAY). PASS + PLAY shows a THROW FOR FIRST card before each person's baton.
+  It names the thrower and explains how to win the first turn. A flag after each baton says how far it
   lies from the king (`0.42 M`) or KING DOWN. The verdict card says e.g. TEAM B THROWS
   FIRST (YOU THROW FIRST for the player), 0.42 M AGAINST 0.88 M, or TEAM A FELLED THE
-  KING; TIE: THROW AGAIN and BOTH KINGS DOWN: THROW AGAIN start round 2 (A throw again).
+  KING. A close decision shows three decimal places if two would imply a tie.
+  TIE: THROW AGAIN and BOTH TOPPLED THE KING. THROW AGAIN start another round.
   The Playdate's baton shows from the player's end with the watch bar; SKIP makes it at
   once. A Match: resign during it is queued until the throw at hand is done.
   The save: a match saved during the throw to go keeps the engine game as it was before
@@ -394,10 +392,10 @@ scene at a time and rebuilds the System Menu for it (the scene's own item; until
   settles by hand. No hand-off card before either side's turn (game 1.7.0: "Cues, not
   cards"). The System Menu resign is
   always the player's and waits for the player's turn. It throws at the match option
-  COMPUTER, on its lineup entry (see "Match options"). Its batons leave the hand of their
+  OPPONENT, on its lineup entry (see "Match options"). Its batons leave the hand of their
   own plan (`fire` with `a.plan`'s `handZ`, `handFwd`, `handTip`), not through
   `autothrow.launch`, so the 0.9 note about that call's hand changes nothing here. Self-test
-  `match-vs` (a whole match at COMPUTER pro with the System Menu on beginner, the player's
+  `match-vs` (a whole match at OPPONENT pro with the System Menu on beginner, the player's
   throws seeded, its game file gated and naming the computer pro).
 - Kubb toss: a drilled kubb, always from the baseline ("Drilling"); a kubb with no
   `a.drill` from the computer is lobbed (`world.launchKubb`, end over end, no tilt), drawn
@@ -462,7 +460,7 @@ number is dropped the next time the choice is written), and a match saved with `
 resumes, plays and carries the field on in its saves without drawing it (core/save writes
 what it was given). No game file ever had a set in it. Self-test `set-save`.
 
-The VS PLAYDATE opponent throws at the match's COMPUTER level; a match saved before 0.10.0
+The VS PLAYDATE opponent throws at the match's OPPONENT level; a match saved before 0.10.0
 without one uses the throw level the old System Menu "Level" kept (datastore "level").
 The tagged engine gives Club and Pro their drill spin and baton turnover.
 
@@ -474,11 +472,12 @@ much" (web 1.33.0), and of the Playdate: "Yes playdate should get the same". Sin
 1.7.0, against the Playdate (`s.cpu`) nothing in play waits for A:
 
 - **The player's turn**: no hand-off card; `throw.setCue(ts, scene.cueFor(setup))` puts
-  `YOUR TURN: 6 BATONS` (`2 KUBBS IN`, `1 BATON`; `scene.cueWords`) in the flag at the top
-  right while aiming.
-- **The throw to go**: no card before the player's baton (the cue `THROW TO GO: NEAREST
-  THE KING`, `THROW TO GO AGAIN` in round 2) and no verdict card: the verdict
-  (`YOU THROW FIRST: 0.62 M AGAINST 0.90 M`, `TIE: THROW AGAIN`) is the next aim's cue.
+  `YOUR TURN: 6 BATONS` in the flag while aiming. A resume uses the remaining
+  count, for example `1 BATON LEFT` or `RETHROW 1 KUBB`. The rail shows each
+  round of kubbs separately. These are display counts only.
+- **Throw for first** uses a cue to keep the king standing and a short
+  `YOU THROW FIRST` or `PLAYDATE GOES FIRST` on the first turn. Distance
+  comparisons stay on the pass-and-play card and in the game file.
 - A cue (`throw.setCue`, `throw.tune.cueS` 2.5 s) goes at the first press or crank turn,
   and blocks nothing: it is the flag, not a card.
 

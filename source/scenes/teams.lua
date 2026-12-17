@@ -324,7 +324,7 @@ local function render(s)
 				right = (lv and scene.throwWord[lv]) or (row.entry.guest and "GUEST") or nil
 				if col ~= "M" then text = (i - 1) .. " " .. text end
 			end
-			local room = t.colW - (right and 44 or 14)
+			local room = t.colW - 16 - (right and label:getTextWidth(right) + 4 or 0)
 			local f = fitText(big, label, text, room)
 			if f == label then text = ui.fitName(text, room) end
 			ui.text(f, text, x0 + 8, y + ((f == big) and 0 or 3), ink)
@@ -343,12 +343,20 @@ local function render(s)
 	end
 	if s.flash then ui.text(label, s.flash, 200, 220, true, "center")
 	else
-		ui.button("B", "TITLE", t.colW + 8, 218, true)
-		-- on a team's player: what an A tap changes, under that team's column
 		local r = rows(s, s.col)[s.row]
 		if s.col ~= "M" and r and r.kind == "player" then
-			local word = "THROW " .. scene.throwWord[throwOf(s, r.entry) or "standard"]
-			ui.button("A", word, (s.col == "A" and 0 or 2 * t.colW) + 8, 218)
+			-- The active side has at most six rows. Keep the bench clear.
+			local x = (s.col == "A" and 0 or 2 * t.colW) + 8
+			ui.text(label, "EASY SLOWS", x, 160)
+			ui.text(label, "THE SWING.", x, 173)
+			ui.text(label, "HARD SHRINKS", x, 187)
+			ui.text(label, "THE MARK.", x, 200)
+			gfx.setColor(BLACK)
+			gfx.fillRect(0, 214, 400, 26)
+			ui.button("A", "LEVEL  " .. scene.throwWord[throwOf(s, r.entry) or "standard"], 8, 219, true)
+			ui.button("B", "TITLE", 330, 219, true)
+		else
+			ui.button("B", "TITLE", t.colW + 8, 218, true)
 		end
 	end
 end
