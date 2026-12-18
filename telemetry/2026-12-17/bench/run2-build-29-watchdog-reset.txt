@@ -1,0 +1,9 @@
+
+--- watchdog reset at 2026/12/18 01:35:36---
+build:1a63be33-3.1.2-release.213590-gitlab-runner
+   r0:002124b8    r1:20032548     r2:00000001    r3: 20026ba0
+  r12:006d3000    lr:08015e5b     pc:08015e5a   psr: 810f002c
+rcccsr:00000000
+heap allocated: 11404384
+Lua totalbytes=130052315 GCdebt=-121931896 GCestimate=2332551 stacksize=168
+

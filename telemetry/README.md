@@ -181,3 +181,17 @@ after a full collection 1889 KB.
 | Bench file | Run |
 | --- | --- |
 | `run1-build-26-cap900-perfbench.txt` | the performance check: `perfbench done`, every throw line |
+
+## 2026-12-17
+
+Game 3.2.0 build 29, Kubb Engine 3.2.0. The [device comparison and turn 20
+replay](../docs/notes/performance.md#engine-320-and-game-320-build-29-on-the-device)
+use the second launch. The saved position is from a scripted test match.
+
+| Bench file | Run |
+| --- | --- |
+| `run1-build-29-engine-3.2.0-autobench-cut-short.txt` | Reset during USB Lua tracing. Exclude this partial run from timings. |
+| `run2-build-29-engine-3.2.0-autobench.txt` | Completed without tracing. |
+| `run2-build-29-engine-3.2.0-perfbench.txt` | Completed all five throws. |
+| `run2-build-29-engine-3.2.0-soak-cut-short.txt` | Watchdog reset in match 1. No match totals. |
+| `run2-build-29-soak-match.json`, `run2-build-29-watchdog-reset.txt` | Last scripted checkpoint and corresponding device log entry. |

@@ -1,0 +1,162 @@
+autobench 2026-12-17 18:59; version 3.2.0 (3.2.0); build 29; memory 2293 KB
+micro (ns per iteration, empty loop removed):
+  empty loop                               238 ns
+  clock() call                            4800 ns
+  8 local mul-adds                        3844 ns
+  8 sqrt (local)                         31096 ns
+  8 math.sqrt (global)                   41148 ns
+  8 field reads, 4-field table            4180 ns
+  8 field reads, body table               4467 ns
+  8 field writes, body table              3268 ns
+  8 field reads, 18 bodies in turn       22555 ns
+  16 reads, 16 arrays at one index       29543 ns
+  16 reads, one array record             13448 ns
+  16 reads, flat array stride 16         18988 ns
+  16 local reads (baseline)               3058 ns
+  call, 6 args, 7 results                 8638 ns
+  new table, 5 fields                    51224 ns
+  new closure                            35950 ns
+resume save (turn 4): pack 0.5 ms, write 78.3 ms, read 23.3 ms, unpack 0.3 ms
+gc stopped: 85.4 KB made in 720 steps (0.119 KB/step); 21.788 ms/step, collision 46.748 ms/step
+device: 720 steps (3.0 s simulated) in 15.558 s; 21.609 ms/step; 46 steps/s; 5186.1 ms per simulated s; 0.9 steps per 20 ms frame; collision phase 320 steps at 46.396 ms/step (0.4 per 20 ms frame); awake max 5, contacts max 24; toppled 1; bodies 12, woke 5; GC 0%, audio 0%, game 99%, idle 0%
+device with debris: 720 steps (3.0 s simulated) in 16.885 s; 23.452 ms/step; 43 steps/s; 5628.4 ms per simulated s; 0.9 steps per 20 ms frame; collision phase 320 steps at 49.534 ms/step (0.4 per 20 ms frame); awake max 5, contacts max 24; toppled 1; bodies 28, woke 5
+match case (defaults) (per throw: shown frames, s, mean/max frame ms, starved, stall ms, steps, phys ms, shown speed x real time):
+  hit     91 frames  5.44 s  mean  59.8 ms  max 166.4 ms  starved    0  stall      0 ms  steps  316  phys   2309 ms (7.31 ms/step)  speed 0.24
+    release to rest 5.29 s; flight frames 91, dt sd 20.6 ms; held 8; min pace 0.10; draws: cached 51 layer 0 (built 0) full 83; burst 5 ms of shown time after the impact
+    {"v":1,"time":"autobench","scene":"match","proj":"baton","pre":[33,1.63,49.3,149.4],"slow":[58,3.81,65.8,166.4],"post":[0,0.00,0.0,0.0],"starved":0,"stall":0.0,"awake":2,"contacts":7,"bodies":21,"steps":316,"phys":2309.0}
+  miss    59 frames  2.84 s  mean  48.1 ms  max 143.6 ms  starved    0  stall      0 ms  steps  299  phys   1101 ms (3.68 ms/step)  speed 0.44
+    release to rest 2.69 s; flight frames 59, dt sd 19.2 ms; held 3; min pace 0.12; draws: cached 46 layer 12 (built 2) full 44
+    {"v":1,"time":"autobench","scene":"match","proj":"baton","pre":[59,2.84,48.1,143.6],"slow":[0,0.00,0.0,0.0],"post":[0,0.00,0.0,0.0],"starved":0,"stall":0.0,"awake":1,"contacts":2,"bodies":21,"steps":299,"phys":1100.8}
+  drill  206 frames  9.55 s  mean  46.3 ms  max 147.3 ms  starved    1  stall    147 ms  steps  544  phys   2904 ms (5.34 ms/step)  speed 0.24
+    release to rest 9.40 s; flight frames 206, dt sd 13.0 ms; held 7; min pace 0.10; draws: cached 50 layer 64 (built 2) full 135
+    {"v":1,"time":"autobench","scene":"match","proj":"drill","pre":[206,9.55,46.3,147.3],"slow":[0,0.00,0.0,0.0],"post":[0,0.00,0.0,0.0],"starved":1,"stall":147.3,"awake":1,"contacts":4,"bodies":21,"steps":544,"phys":2903.7}
+  all    356 frames 17.82 s  mean  50.1 ms  max 166.4 ms  starved    1  steps 1159  phys   6313 ms (5.45 ms/step)  speed 0.27
+match case (flat grass: no ground texture) (per throw: shown frames, s, mean/max frame ms, starved, stall ms, steps, phys ms, shown speed x real time):
+  hit     96 frames  5.78 s  mean  60.2 ms  max 149.7 ms  starved    0  stall      0 ms  steps  353  phys   2620 ms (7.42 ms/step)  speed 0.25
+    release to rest 5.63 s; flight frames 96, dt sd 15.8 ms; held 8; min pace 0.10; draws: cached 51 layer 0 (built 0) full 88; burst 2 ms of shown time after the impact
+    {"v":1,"time":"autobench","scene":"match","proj":"baton","pre":[31,1.55,50.1,149.7],"slow":[45,2.73,60.7,66.7],"post":[20,1.49,74.6,103.7],"starved":0,"stall":0.0,"awake":2,"contacts":7,"bodies":21,"steps":353,"phys":2620.0}
+  miss    63 frames  2.99 s  mean  47.4 ms  max 143.8 ms  starved    0  stall      0 ms  steps  311  phys   1201 ms (3.86 ms/step)  speed 0.43
+    release to rest 2.84 s; flight frames 63, dt sd 19.1 ms; held 3; min pace 0.12; draws: cached 46 layer 16 (built 2) full 44
+    {"v":1,"time":"autobench","scene":"match","proj":"baton","pre":[63,2.99,47.4,143.8],"slow":[0,0.00,0.0,0.0],"post":[0,0.00,0.0,0.0],"starved":0,"stall":0.0,"awake":1,"contacts":2,"bodies":21,"steps":311,"phys":1200.5}
+  drill  197 frames  9.29 s  mean  47.2 ms  max 148.3 ms  starved    1  stall    148 ms  steps  565  phys   3040 ms (5.38 ms/step)  speed 0.25
+    release to rest 9.14 s; flight frames 197, dt sd 13.2 ms; held 8; min pace 0.10; draws: cached 52 layer 68 (built 2) full 121
+    {"v":1,"time":"autobench","scene":"match","proj":"drill","pre":[197,9.29,47.2,148.3],"slow":[0,0.00,0.0,0.0],"post":[0,0.00,0.0,0.0],"starved":1,"stall":148.3,"awake":1,"contacts":4,"bodies":21,"steps":565,"phys":3040.0}
+  all    356 frames 18.05 s  mean  50.7 ms  max 149.7 ms  starved    1  steps 1229  phys   6861 ms (5.58 ms/step)  speed 0.28
+match case (framePeriod 50 ms) (per throw: shown frames, s, mean/max frame ms, starved, stall ms, steps, phys ms, shown speed x real time):
+  hit     75 frames  4.74 s  mean  63.2 ms  max 147.3 ms  starved    0  stall      0 ms  steps  316  phys   2317 ms (7.33 ms/step)  speed 0.28
+    release to rest 4.60 s; flight frames 75, dt sd 16.3 ms; held 8; min pace 0.10; draws: cached 51 layer 0 (built 0) full 67; burst 4 ms of shown time after the impact
+    {"v":1,"time":"autobench","scene":"match","proj":"baton","pre":[20,1.24,62.0,147.3],"slow":[55,3.50,63.7,111.7],"post":[0,0.00,0.0,0.0],"starved":0,"stall":0.0,"awake":2,"contacts":7,"bodies":21,"steps":316,"phys":2316.6}
+  miss    37 frames  2.18 s  mean  58.9 ms  max 143.7 ms  starved    0  stall      0 ms  steps  299  phys   1054 ms (3.53 ms/step)  speed 0.57
+    release to rest 2.04 s; flight frames 37, dt sd 21.1 ms; held 3; min pace 0.23; draws: cached 47 layer 7 (built 2) full 27
+    {"v":1,"time":"autobench","scene":"match","proj":"baton","pre":[37,2.18,58.9,143.7],"slow":[0,0.00,0.0,0.0],"post":[0,0.00,0.0,0.0],"starved":0,"stall":0.0,"awake":1,"contacts":2,"bodies":21,"steps":299,"phys":1054.2}
+  drill   99 frames  5.63 s  mean  56.9 ms  max 147.9 ms  starved    0  stall      0 ms  steps  544  phys   2772 ms (5.10 ms/step)  speed 0.40
+    release to rest 5.48 s; flight frames 99, dt sd 16.2 ms; held 7; min pace 0.21; draws: cached 51 layer 41 (built 2) full 51
+    {"v":1,"time":"autobench","scene":"match","proj":"drill","pre":[99,5.63,56.9,147.9],"slow":[0,0.00,0.0,0.0],"post":[0,0.00,0.0,0.0],"starved":0,"stall":0.0,"awake":1,"contacts":4,"bodies":21,"steps":544,"phys":2771.9}
+  all    211 frames 12.55 s  mean  59.5 ms  max 147.9 ms  starved    0  steps 1159  phys   6143 ms (5.30 ms/step)  speed 0.38
+match case (no layer) (per throw: shown frames, s, mean/max frame ms, starved, stall ms, steps, phys ms, shown speed x real time):
+  hit     90 frames  5.24 s  mean  58.2 ms  max 149.0 ms  starved    0  stall      0 ms  steps  316  phys   2351 ms (7.44 ms/step)  speed 0.25
+    release to rest 5.09 s; flight frames 90, dt sd 16.7 ms; held 8; min pace 0.10; draws: cached 51 layer 0 (built 0) full 82; burst 4 ms of shown time after the impact
+    {"v":1,"time":"autobench","scene":"match","proj":"baton","pre":[32,1.58,49.3,149.0],"slow":[58,3.66,63.2,110.8],"post":[0,0.00,0.0,0.0],"starved":0,"stall":0.0,"awake":2,"contacts":7,"bodies":21,"steps":316,"phys":2350.9}
+  miss    60 frames  2.99 s  mean  49.9 ms  max 147.8 ms  starved    0  stall      0 ms  steps  299  phys   1085 ms (3.63 ms/step)  speed 0.42
+    release to rest 2.85 s; flight frames 60, dt sd 18.6 ms; held 5; min pace 0.11; draws: cached 49 layer 0 (built 0) full 55
+    {"v":1,"time":"autobench","scene":"match","proj":"baton","pre":[60,2.99,49.9,147.8],"slow":[0,0.00,0.0,0.0],"post":[0,0.00,0.0,0.0],"starved":0,"stall":0.0,"awake":1,"contacts":2,"bodies":21,"steps":299,"phys":1085.4}
+  drill  291 frames 13.68 s  mean  47.0 ms  max 147.3 ms  starved    9  stall    147 ms  steps  544  phys   2833 ms (5.21 ms/step)  speed 0.17
+    release to rest 13.54 s; flight frames 291, dt sd 10.9 ms; held 10; min pace 0.10; draws: cached 54 layer 0 (built 0) full 281
+    {"v":1,"time":"autobench","scene":"match","proj":"drill","pre":[291,13.68,47.0,147.3],"slow":[0,0.00,0.0,0.0],"post":[0,0.00,0.0,0.0],"starved":9,"stall":147.3,"awake":1,"contacts":4,"bodies":21,"steps":544,"phys":2832.9}
+  all    441 frames 21.92 s  mean  49.7 ms  max 149.0 ms  starved    9  steps 1159  phys   6269 ms (5.41 ms/step)  speed 0.22
+match case (camera holds on the impact: frameRadius 0) (per throw: shown frames, s, mean/max frame ms, starved, stall ms, steps, phys ms, shown speed x real time):
+  hit     89 frames  5.18 s  mean  58.2 ms  max 148.0 ms  starved    0  stall      0 ms  steps  316  phys   2279 ms (7.21 ms/step)  speed 0.25
+    release to rest 5.03 s; flight frames 89, dt sd 17.0 ms; held 8; min pace 0.10; draws: cached 51 layer 0 (built 0) full 81; burst 3 ms of shown time after the impact
+    {"v":1,"time":"autobench","scene":"match","proj":"baton","pre":[32,1.59,49.6,148.0],"slow":[57,3.59,63.0,108.7],"post":[0,0.00,0.0,0.0],"starved":0,"stall":0.0,"awake":2,"contacts":7,"bodies":21,"steps":316,"phys":2279.3}
+  miss    57 frames  2.77 s  mean  48.6 ms  max 147.2 ms  starved    0  stall      0 ms  steps  299  phys   1089 ms (3.64 ms/step)  speed 0.45
+    release to rest 2.62 s; flight frames 57, dt sd 19.9 ms; held 3; min pace 0.14; draws: cached 46 layer 11 (built 2) full 43
+    {"v":1,"time":"autobench","scene":"match","proj":"baton","pre":[57,2.77,48.6,147.2],"slow":[0,0.00,0.0,0.0],"post":[0,0.00,0.0,0.0],"starved":0,"stall":0.0,"awake":1,"contacts":2,"bodies":21,"steps":299,"phys":1089.1}
+  drill  184 frames  8.49 s  mean  46.1 ms  max 147.7 ms  starved    1  stall    148 ms  steps  544  phys   2799 ms (5.15 ms/step)  speed 0.27
+    release to rest 8.34 s; flight frames 184, dt sd 13.8 ms; held 7; min pace 0.10; draws: cached 51 layer 68 (built 2) full 109
+    {"v":1,"time":"autobench","scene":"match","proj":"drill","pre":[184,8.49,46.1,147.7],"slow":[0,0.00,0.0,0.0],"post":[0,0.00,0.0,0.0],"starved":1,"stall":147.7,"awake":1,"contacts":4,"bodies":21,"steps":544,"phys":2798.9}
+  all    330 frames 16.43 s  mean  49.8 ms  max 148.0 ms  starved    1  steps 1159  phys   6167 ms (5.32 ms/step)  speed 0.29
+match case (defaults, profiled) (per throw: shown frames, s, mean/max frame ms, starved, stall ms, steps, phys ms, shown speed x real time):
+  hit     92 frames  5.38 s  mean  58.4 ms  max 147.8 ms  starved    0  stall      0 ms  steps  316  phys   2300 ms (7.28 ms/step)  speed 0.24
+    release to rest 5.23 s; flight frames 92, dt sd 16.8 ms; held 8; min pace 0.10; draws: cached 51 layer 0 (built 0) full 84; burst 1 ms of shown time after the impact
+    {"v":1,"time":"autobench","scene":"match","proj":"baton","pre":[35,1.71,49.0,147.8],"slow":[57,3.66,64.3,110.8],"post":[0,0.00,0.0,0.0],"starved":0,"stall":0.0,"awake":2,"contacts":7,"bodies":21,"steps":316,"phys":2299.7}
+    flight frames 91: draw mean 26.9 ms (max 31.5) = world 22.5 + burst 0.12 + hud 3.2 + other 1.1; display mean 1.8 ms (max 4.1); estimate taken from the physics mean 29.0 ms
+    render/world (ms/frame): cached 0.08, clear 0.58, lines 2.18, outside 1.86, pieces 11.36, prepare 0.79, shadows 5.51
+  miss    60 frames  2.92 s  mean  48.6 ms  max 143.3 ms  starved    0  stall      0 ms  steps  299  phys   1080 ms (3.61 ms/step)  speed 0.43
+    release to rest 2.78 s; flight frames 60, dt sd 19.2 ms; held 3; min pace 0.12; draws: cached 46 layer 12 (built 2) full 45
+    {"v":1,"time":"autobench","scene":"match","proj":"baton","pre":[60,2.92,48.6,143.3],"slow":[0,0.00,0.0,0.0],"post":[0,0.00,0.0,0.0],"starved":0,"stall":0.0,"awake":1,"contacts":2,"bodies":21,"steps":299,"phys":1079.6}
+    flight frames 59: draw mean 23.0 ms (max 38.1) = world 19.6 + burst 0.05 + hud 2.3 + other 1.1; display mean 1.7 ms (max 3.1); estimate taken from the physics mean 25.0 ms
+    render/world (ms/frame): cached 0.05, clear 0.51, layer 1.08, lines 1.62, outside 1.63, pieces 9.58, prepare 0.37, shadows 4.62
+  drill  210 frames  9.80 s  mean  46.7 ms  max 148.4 ms  starved    1  stall    148 ms  steps  544  phys   2808 ms (5.16 ms/step)  speed 0.23
+    release to rest 9.65 s; flight frames 210, dt sd 13.1 ms; held 7; min pace 0.10; draws: cached 50 layer 64 (built 2) full 139
+    {"v":1,"time":"autobench","scene":"match","proj":"drill","pre":[210,9.80,46.7,148.4],"slow":[0,0.00,0.0,0.0],"post":[0,0.00,0.0,0.0],"starved":1,"stall":148.4,"awake":1,"contacts":4,"bodies":21,"steps":544,"phys":2808.0}
+    flight frames 209: draw mean 26.5 ms (max 45.1) = world 18.9 + burst 0.05 + hud 4.1 + other 3.4; display mean 1.7 ms (max 3.8); estimate taken from the physics mean 28.3 ms
+    render/world (ms/frame): cached 0.03, clear 0.45, layer 1.35, lines 1.48, outside 1.30, pieces 8.61, prepare 1.53, shadows 4.09
+  all    362 frames 18.10 s  mean  50.0 ms  max 148.4 ms  starved    1  steps 1159  phys   6187 ms (5.34 ms/step)  speed 0.27
+match case (no bursts) (per throw: shown frames, s, mean/max frame ms, starved, stall ms, steps, phys ms, shown speed x real time):
+  hit    110 frames  5.19 s  mean  47.1 ms  max 148.1 ms  starved    0  stall      0 ms  steps  316  phys   2411 ms (7.63 ms/step)  speed 0.25
+    release to rest 5.04 s; flight frames 110, dt sd 18.2 ms; held 7; min pace 0.10; draws: cached 51 layer 57 (built 2) full 46
+    {"v":1,"time":"autobench","scene":"match","proj":"baton","pre":[33,1.61,48.8,148.1],"slow":[77,3.58,46.4,120.8],"post":[0,0.00,0.0,0.0],"starved":0,"stall":0.0,"awake":2,"contacts":7,"bodies":21,"steps":316,"phys":2411.1}
+  miss    59 frames  2.83 s  mean  48.0 ms  max 149.4 ms  starved    0  stall      0 ms  steps  299  phys   1120 ms (3.74 ms/step)  speed 0.44
+    release to rest 2.68 s; flight frames 59, dt sd 19.9 ms; held 3; min pace 0.13; draws: cached 46 layer 12 (built 2) full 44
+    {"v":1,"time":"autobench","scene":"match","proj":"baton","pre":[59,2.83,48.0,149.4],"slow":[0,0.00,0.0,0.0],"post":[0,0.00,0.0,0.0],"starved":0,"stall":0.0,"awake":1,"contacts":2,"bodies":21,"steps":299,"phys":1119.7}
+  drill  206 frames  9.57 s  mean  46.5 ms  max 150.2 ms  starved    1  stall    150 ms  steps  544  phys   2913 ms (5.36 ms/step)  speed 0.24
+    release to rest 9.42 s; flight frames 206, dt sd 13.3 ms; held 7; min pace 0.10; draws: cached 50 layer 64 (built 2) full 135
+    {"v":1,"time":"autobench","scene":"match","proj":"drill","pre":[206,9.57,46.5,150.2],"slow":[0,0.00,0.0,0.0],"post":[0,0.00,0.0,0.0],"starved":1,"stall":150.2,"awake":1,"contacts":4,"bodies":21,"steps":544,"phys":2913.4}
+  all    375 frames 17.59 s  mean  46.9 ms  max 150.2 ms  starved    1  steps 1159  phys   6444 ms (5.56 ms/step)  speed 0.27
+match case (no camera half circle: swingDeg 0) (per throw: shown frames, s, mean/max frame ms, starved, stall ms, steps, phys ms, shown speed x real time):
+  hit    107 frames  5.14 s  mean  48.0 ms  max 145.9 ms  starved    0  stall      0 ms  steps  316  phys   2365 ms (7.48 ms/step)  speed 0.26
+    release to rest 4.99 s; flight frames 107, dt sd 17.7 ms; held 7; min pace 0.10; draws: cached 50 layer 55 (built 2) full 45; burst 4 ms of shown time after the impact
+    {"v":1,"time":"autobench","scene":"match","proj":"baton","pre":[32,1.58,49.3,145.9],"slow":[75,3.56,47.5,112.8],"post":[0,0.00,0.0,0.0],"starved":0,"stall":0.0,"awake":2,"contacts":7,"bodies":21,"steps":316,"phys":2364.8}
+  miss    57 frames  2.79 s  mean  48.9 ms  max 149.9 ms  starved    0  stall      0 ms  steps  299  phys   1108 ms (3.70 ms/step)  speed 0.45
+    release to rest 2.64 s; flight frames 57, dt sd 20.0 ms; held 3; min pace 0.14; draws: cached 46 layer 11 (built 2) full 43
+    {"v":1,"time":"autobench","scene":"match","proj":"baton","pre":[57,2.79,48.9,149.9],"slow":[0,0.00,0.0,0.0],"post":[0,0.00,0.0,0.0],"starved":0,"stall":0.0,"awake":1,"contacts":2,"bodies":21,"steps":299,"phys":1107.7}
+  drill  198 frames  9.23 s  mean  46.6 ms  max 150.4 ms  starved    1  stall    150 ms  steps  544  phys   2815 ms (5.17 ms/step)  speed 0.25
+    release to rest 9.08 s; flight frames 198, dt sd 13.5 ms; held 7; min pace 0.10; draws: cached 50 layer 63 (built 2) full 128
+    {"v":1,"time":"autobench","scene":"match","proj":"drill","pre":[198,9.23,46.6,150.4],"slow":[0,0.00,0.0,0.0],"post":[0,0.00,0.0,0.0],"starved":1,"stall":150.4,"awake":1,"contacts":4,"bodies":21,"steps":544,"phys":2814.8}
+  all    362 frames 17.15 s  mean  47.4 ms  max 150.4 ms  starved    1  steps 1159  phys   6287 ms (5.42 ms/step)  speed 0.28
+match case (half circle at 40 ms a frame) (per throw: shown frames, s, mean/max frame ms, starved, stall ms, steps, phys ms, shown speed x real time):
+  hit    103 frames  5.67 s  mean  55.1 ms  max 145.0 ms  starved    6  stall    110 ms  steps  316  phys   2325 ms (7.36 ms/step)  speed 0.23
+    release to rest 5.53 s; flight frames 103, dt sd 16.1 ms; held 9; min pace 0.10; draws: cached 53 layer 0 (built 0) full 92; burst 4 ms of shown time after the impact
+    {"v":1,"time":"autobench","scene":"match","proj":"baton","pre":[33,1.64,49.6,145.0],"slow":[70,4.04,57.7,109.7],"post":[0,0.00,0.0,0.0],"starved":6,"stall":109.8,"awake":2,"contacts":7,"bodies":21,"steps":316,"phys":2325.1}
+  miss    57 frames  2.77 s  mean  48.7 ms  max 142.6 ms  starved    0  stall      0 ms  steps  299  phys   1106 ms (3.70 ms/step)  speed 0.45
+    release to rest 2.63 s; flight frames 57, dt sd 19.3 ms; held 3; min pace 0.14; draws: cached 46 layer 11 (built 2) full 43
+    {"v":1,"time":"autobench","scene":"match","proj":"baton","pre":[57,2.77,48.7,142.6],"slow":[0,0.00,0.0,0.0],"post":[0,0.00,0.0,0.0],"starved":0,"stall":0.0,"awake":1,"contacts":2,"bodies":21,"steps":299,"phys":1106.3}
+  drill  189 frames  8.78 s  mean  46.5 ms  max 147.5 ms  starved    1  stall    148 ms  steps  544  phys   2810 ms (5.17 ms/step)  speed 0.26
+    release to rest 8.64 s; flight frames 189, dt sd 13.7 ms; held 7; min pace 0.10; draws: cached 51 layer 62 (built 2) full 120
+    {"v":1,"time":"autobench","scene":"match","proj":"drill","pre":[189,8.78,46.5,147.5],"slow":[0,0.00,0.0,0.0],"post":[0,0.00,0.0,0.0],"starved":1,"stall":147.5,"awake":1,"contacts":4,"bodies":21,"steps":544,"phys":2810.3}
+  all    349 frames 17.23 s  mean  49.4 ms  max 147.5 ms  starved    7  steps 1159  phys   6242 ms (5.39 ms/step)  speed 0.28
+match case (no rough) (per throw: shown frames, s, mean/max frame ms, starved, stall ms, steps, phys ms, shown speed x real time):
+  hit     82 frames  4.78 s  mean  58.2 ms  max 148.3 ms  starved    0  stall      0 ms  steps  316  phys   2271 ms (7.19 ms/step)  speed 0.28
+    release to rest 4.63 s; flight frames 82, dt sd 17.5 ms; held 7; min pace 0.10; draws: cached 50 layer 0 (built 0) full 75; burst 5 ms of shown time after the impact
+    {"v":1,"time":"autobench","scene":"match","proj":"baton","pre":[30,1.47,48.9,148.3],"slow":[52,3.31,63.6,104.8],"post":[0,0.00,0.0,0.0],"starved":0,"stall":0.0,"awake":2,"contacts":7,"bodies":21,"steps":316,"phys":2270.9}
+  miss    54 frames  2.61 s  mean  48.3 ms  max 143.1 ms  starved    0  stall      0 ms  steps  299  phys   1095 ms (3.66 ms/step)  speed 0.48
+    release to rest 2.46 s; flight frames 54, dt sd 19.7 ms; held 3; min pace 0.16; draws: cached 46 layer 10 (built 2) full 41
+    {"v":1,"time":"autobench","scene":"match","proj":"baton","pre":[54,2.61,48.3,143.1],"slow":[0,0.00,0.0,0.0],"post":[0,0.00,0.0,0.0],"starved":0,"stall":0.0,"awake":1,"contacts":2,"bodies":21,"steps":299,"phys":1094.8}
+  drill  169 frames  7.85 s  mean  46.5 ms  max 147.4 ms  starved    1  stall    147 ms  steps  544  phys   2792 ms (5.13 ms/step)  speed 0.29
+    release to rest 7.71 s; flight frames 169, dt sd 14.6 ms; held 7; min pace 0.14; draws: cached 51 layer 60 (built 2) full 102
+    {"v":1,"time":"autobench","scene":"match","proj":"drill","pre":[169,7.85,46.5,147.4],"slow":[0,0.00,0.0,0.0],"post":[0,0.00,0.0,0.0],"starved":1,"stall":147.4,"awake":1,"contacts":4,"bodies":21,"steps":544,"phys":2791.7}
+  all    305 frames 15.23 s  mean  50.0 ms  max 148.3 ms  starved    1  steps 1159  phys   6157 ms (5.31 ms/step)  speed 0.32
+match physics (lone flight off): 1098 steps, 6.162 ms/step; lone 0 at 0.000, air 740 at 3.883, ground 284 at 9.521, multi 74 at 16.062
+match physics (lone flight on): 1098 steps, 4.744 ms/step; lone 544 at 0.914, air 196 at 4.009, ground 284 at 9.682, multi 74 at 15.899
+physics profile (ms per step by phase; clock overhead included):
+  collision steps 320: 46.763 ms/step (narrowphase pairs 10.0, contacts 14.6 per step)
+    forces 1.073, pairs 10.294, ground 1.462, prepare 9.588, solve 15.644, integrate 1.205, relax 3.982, restitution 1.080, store 1.059, tail 1.377, lone 0.000
+  other steps 400: 1.657 ms/step (narrowphase pairs 0.2, contacts 0.1 per step)
+    forces 0.125, pairs 0.550, ground 0.090, prepare 0.112, solve 0.147, integrate 0.097, relax 0.052, restitution 0.026, store 0.031, tail 0.123, lone 0.303
+  aim still       30 frames: update 2.7 ms (max 2.9), draw 12.8 ms (max 57.0), total 15.5 ms (max 59.2) = 50.0 fps
+  aim still render/world (ms/frame): cached 1.03, clear 0.05, lines 0.09, outside 0.15, pieces 0.59, prepare 1.29, shadows 0.28
+  hud (ms): minimap 0.97, rail 0.50, clock 1.77, verdicts 0.68, plan chip 0.36, readout 6.05
+  primitives (ms): clear 0.17, image 400x240 draw 0.72, fillRect 400x240 pattern 0.30, fillRect 400x120 pattern 0.20, fillPolygon 400x120 pattern 0.35, fillPolygon 400x120 black 0.31, drawText label 0.63, label image draw 0.13, 100 setDitherPattern 1.87, 100 setPattern 3.25, 100 fillPolygon 8px quad 4.13, 100 drawPolygon 8px quad 5.04, 100 fillRect 8px 1.73, 100 drawLine 4.64, 100 drawLine 2px 6.59, 100 drawPolygon 8px quad 2px 7.17, 100 drawPolygon 30px quad 2px 14.57, 100 drawPolygon 30px quad 10.01, 100 image 15x11 draw 6.57
+  aim target      50 frames: update 7.4 ms (max 14.2), draw 26.4 ms (max 55.9), total 33.7 ms (max 58.9) = 29.6 fps
+  aim target render/world (ms/frame): cached 0.38, clear 0.81, lines 1.78, outside 2.44, pieces 8.13, prepare 0.93, shadows 4.32
+  aim walk        50 frames: update 13.3 ms (max 14.3), draw 25.1 ms (max 53.8), total 38.4 ms (max 65.3) = 26.1 fps
+  aim walk render/world (ms/frame): clear 0.68, lines 1.90, outside 1.94, pieces 8.51, prepare 0.92, shadows 3.76
+  aim (windup)    65 frames: update 2.7 ms (max 3.1), draw 12.2 ms (max 57.9), total 14.9 ms (max 60.1) = 50.0 fps
+  flight          50 frames: update 19.5 ms (max 139.7), draw 19.3 ms (max 33.2), total 38.8 ms (max 172.9) = 25.8 fps
+  impact         170 frames: update 17.7 ms (max 23.9), draw 18.0 ms (max 26.0), total 35.7 ms (max 44.9) = 28.0 fps
+  rest            51 frames: update 2.0 ms (max 30.6), draw 6.9 ms (max 31.8), total 8.9 ms (max 62.4) = 50.0 fps
+  flight render/world (ms/frame): clear 0.66, layer 0.44, lines 1.57, outside 1.82, pieces 7.40, prepare 0.34, shadows 3.83
+  impact render/world (ms/frame): cached 0.21, clear 0.53, lines 1.54, outside 1.48, pieces 5.61, prepare 1.03, shadows 3.14
+  throw: 337 frames, first hit b3, toppled 1; memory 2154 KB before, max 2317 KB; GC 11%, audio 1%, game 41%, idle 47%, kernel 0%
+autobench done
+

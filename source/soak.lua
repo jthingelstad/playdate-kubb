@@ -129,6 +129,28 @@ local function endMatch(st, why)
 	playdate.display.setInverted(false)
 end
 
+-- A known crowded position before the random matches. Use a separate
+-- input and never write a resume save, a result or a player history.
+function soak.replay(m)
+	local turn, side = m.game.turn, m.game.attacker
+	assert(m.game.phase == "raise", "expected a raise")
+	local before = tw.raisebudget.yields
+	local ms = match.new(tw.input.scripted({}), { resume = m, seed = 23, skipHandoff = true,
+		noSave = true, noFile = true })
+	assert(ms.setup and ms.setup.kind == "baton" and ms.setup.side == side and m.game.turn == turn,
+		"raise did not reach the attacking team's batons")
+	return ms, tw.raisebudget.yields - before
+end
+
+local function replayFile()
+	local t = playdate.getCurrentTimeMilliseconds()
+	local m = assert(tw.save.unpack(playdate.datastore.read("soak-replay")))
+	local ms, yields = soak.replay(m)
+	out { string.format("replay turn %d: raised %d, %s baton, %d yields, %d ms, build %d",
+		m.game.turn, m.settled.raised, ms.setup.side, yields,
+		playdate.getCurrentTimeMilliseconds() - t, tw.version.build) }
+end
+
 function soak.start()
 	playdate.file.delete(soak.flag)
 	local rec = tw.recorder
@@ -140,6 +162,14 @@ function soak.start()
 	playdate.setAutoLockDisabled(true)
 	out { "", string.format("soak %s: %d matches, max %d turns; memory %.0f KB", stamp(), soak.tune.matches,
 		soak.tune.maxTurns, kb()) }
+	if not tw.selftestRun and playdate.file.exists("soak-replay.json") then
+		local ok, err = xpcall(replayFile, debug.traceback)
+		if not ok then
+			out { "replay error: " .. tostring(err) }
+			st.failedStart, st.errors = true, 1
+			return st
+		end
+	end
 	local ok, err = xpcall(newMatch, debug.traceback, st)
 	if not ok then
 		out { "match 1: error setting up: " .. tostring(err) }

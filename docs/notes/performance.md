@@ -669,6 +669,87 @@ run). The soak (3 matches, 20.1 min; match 3 Kid): 0 ended by an error, 20 save 
 good, 29,423 frames, 557 over 100 ms and 106 over 200 ms (0.36%; 2026-11-14's runs 0.39%),
 the slowest 325 ms, every slow frame a flight frame ending in rest as before.
 
+### Engine 3.2.0 and game 3.2.0 build 29 on the device
+
+The files are in `telemetry/2026-12-17/bench/`. Use run 2 for timings. The
+comparison is build 26's December 4 autobench and December 5 performance
+check (900 s cap). Both build 29 benchmarks finished. The first soak hit
+the device watchdog.
+
+| Device measurement (ms unless marked) | Build 26 | Build 29 |
+| --- | ---: | ---: |
+| Still aim / crank wind-up, mean update and draw together | 16.0 / 15.0 | 15.5 / 14.9 |
+| Move target / walk, mean update and draw together | 34.7 / 38.7 | 33.7 / 38.4 |
+| Impact, mean update and draw together | 34.1 | 35.7 |
+| New match / save / resume | 158 / 73 / 174 | 159 / 78 / 176 |
+| Default plan at 1 / 1.5 / 3 / 8 m | 24.60 / 2.79 / 4.98 / 7.34 | 21.91 / 27.31 / 5.21 / 7.60 |
+| Choose against eight field kubbs, Beginner / Club / Pro | 61.8 / 64.7 / 61.6 | 61.2 / 64.1 / 59.4 |
+| Pro first baton, slowest frame / live frames (count) / live mean | 151 / 129 / 59.6 | 149 / 151 / 59.8 |
+| After full collection at the end of perfbench (KB) | 1889 | 2112 |
+
+Still aim and wind-up average under the 20 ms budget. Their slowest
+frames took 59 and 60 ms. Moving the target and walking remain over budget.
+The 1.5 m default plan alone now exceeds it. A Simulator counter around
+`flight.speedForCarry` after warm-up found 20 calls per solve at 1.50 m
+and 21 at 1.51 m, up from one each. At 1.49 and 1.55 m both builds made
+one call. The firmer drive can trigger the search for a higher aim point
+in `throwplan.solve`. These are call counts before the carry cache. Keep
+the engine's answer when investigating the cost.
+
+| Throw, median of five | Live mean (ms), 26 → 29 | Release to rest (s), 26 → 29 | Toppled, 26 → 29 |
+| --- | ---: | ---: | ---: |
+| Cluster at 5 m | 57.8 → 59.0 | 9.58 → 10.02 | 2 → 2 |
+| Cluster at 1 m | 58.5 → 61.1 | 11.94 → 10.02 | 1 → 2 |
+| Drive at 1.5 m | 57.3 → 65.1 | 8.71 → 12.87 | 2 → 3 |
+| Base at 8 m | 51.8 → 53.3 | 3.42 → 4.04 | 1 → 1 |
+| Drill | 43.8 → 44.0 | 7.94 → 9.37 | 0 → 0 |
+
+The engine also changed how the pieces fall. The close drive took 182
+live frames against 131. Separately, the fixed 720-step physics case
+went from 18.09 to 21.61 ms per step. The flight target remains 40 ms.
+
+#### Turn 20 watchdog reset
+
+Run 2 reset during the first scripted match. Its last private test save
+(`run2-build-29-soak-match.json`) has five lying kubbs on turn 20. To
+replay in the Simulator, unpack a fresh copy with `tw.save.unpack`, then
+pass the match as `resume` to `tw.scenes.match.new` with `seed = 23`,
+`skipHandoff = true`, `noSave = true` and `noFile = true`. The seed is
+only for the next throw. The position and raises come from the save.
+
+The Simulator reached the first baton. Counting `tw.raising.probe` calls
+during setup located a large burst of work. Both `Game:need` and
+`Game:raise` checked 576 candidate positions for b1 and 1,018 for b2,
+3,188 in all. With collection stopped for measurement, setup allocated
+about 17 MB in one update on the Simulator. This is cumulative allocation,
+not live device memory. In an isolated Simulator experiment, yielding
+every 16 checks with collection running reached the same phase and piece
+poses over 200 updates. The sampled heap peaked 240 KB above its start.
+The device reset log has no Lua backtrace, so confirm any fix by replaying
+the position on hardware before release.
+
+### Crowded raises on build 30
+
+The engine calls `raising.probe` before testing candidate positions. From
+inside [the SDK update coroutine](https://sdk.play.date/3.1.2/Inside%20Playdate.html#_coroutines_and_playdate_update),
+`device/raisebudget` yields at the next probe after 16 ms or 128 attempts.
+The time limit leaves room for collection and the count limit bounds work
+even on a coarse clock. A clear footprint needs no probe. The same search
+resumes in place, including in manual raise setup and save checks. Input
+advances once for the whole update. If the system closes the game during
+a yield, the previous complete checkpoint stands. A change to Auto raise
+waits until the update completes. The engine tag and crank release stay
+the same.
+
+For a device replay, copy the scripted checkpoint above to the game's
+Data folder as `soak-replay.json` alongside the empty `soak` flag. Before
+the three fresh matches the game runs that position through match setup
+with saving and game files off. Read the replay line in `soak.txt` for the
+turn, raises, side, yield count, elapsed time and build. Remove the replay
+copy after the run. A normal soak needs only the flag. The soak measures
+from one scene update to the next, so its slowest entries include any
+intervening yields.
+
 ## Drawing speed
 
 On the device a graphics call costs 20 to 50 us (a small `fillPolygon` 41 us,
