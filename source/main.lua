@@ -58,6 +58,7 @@ import "scenes/options"
 import "core/save"
 import "savedmatch"
 import "device/crank"
+import "device/raisebudget"
 import "device/enginetune"  -- the engine plays switched off on the device (before any match)
 import "scenes/games"
 import "scenes/drills"
@@ -72,6 +73,7 @@ import "selftest/runner"
 import "selftest/hello"
 import "selftest/title"
 import "selftest/settle"
+import "selftest/crowded-raise"
 import "selftest/auto-raise"
 import "selftest/watch-skip"
 import "selftest/watch-cam"
@@ -168,6 +170,14 @@ local function launchArgs()
 	return args
 end
 
+-- Install only inside the SDK update coroutine. The launch callbacks and
+-- the timing benchmarks (which run their own coroutines) stay synchronous.
+local budget = tw.raisebudget
+local function beginFrame()
+	budget.beginFrame(playdate.getCurrentTimeMilliseconds)
+	tw.raising.probe = budget.probe
+end
+
 local args = launchArgs()
 
 if args.selftest then
@@ -175,6 +185,7 @@ if args.selftest then
 	tw.selftestRun = true    -- saves go to their own key (scenes/match.saveKey)
 	tw.selftest.start(args.selftest, args.out, args.film == "1")
 	function playdate.update()
+		beginFrame()
 		tw.selftest.update()
 	end
 else
@@ -236,7 +247,7 @@ else
 	end
 
 	-- the match's "Auto raise" checkmark, kept in step with the match (gameWillPause)
-	local raiseItem
+	local raiseItem, pendingRaise
 	function playdate.gameWillPause()
 		if raiseItem and kind == "match" and current and current.autoRaise then
 			raiseItem:setValue(current.autoRaise.on)
@@ -310,7 +321,8 @@ else
 			-- the raise view before); only where raising is by hand
 			if current and current.byHand then
 				raiseItem = menu:addCheckmarkMenuItem("Auto raise", current.autoRaise.on, function(on)
-					match.setAutoRaise(current, on)
+					if budget.paused then pendingRaise = on
+					else match.setAutoRaise(current, on) end
 				end)
 			end
 		end
@@ -443,6 +455,8 @@ else
 	-- puts the device to sleep: a match in progress is saved once more, so
 	-- nothing since the last throw's save is lost (Catalog guidelines).
 	local function saveForSystem()
+		-- Keep the last complete checkpoint if a rule is still resolving.
+		if budget.paused then return end
 		if kind == "match" and current then
 			local ok = pcall(match.saveNow, current)
 			if not ok then print("save on exit failed") end
@@ -482,6 +496,7 @@ else
 			if tw.perfbench.update(perfRun) then perfRun = nil; open("title") end
 			return
 		end
+		beginFrame()
 		if soakWanted then
 			soakWanted = false
 			soakRun = tw.soak.start()
@@ -493,6 +508,10 @@ else
 		if benchRun then
 			if tw.benchscreen.update(benchRun) then benchRun = nil end
 			return
+		end
+		if pendingRaise ~= nil then
+			if kind == "match" then match.setAutoRaise(current, pendingRaise) end
+			pendingRaise = nil
 		end
 		if pending then
 			local which = pending
