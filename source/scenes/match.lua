@@ -409,6 +409,9 @@ local function nextThrow(s)
 			return
 		end
 		if (n.kind == "raise" or n.kind == "punish") and n.side ~= s.cpu then
+			-- Clear the previous handoff before settle.new can yield to the
+			-- System Menu. The attacker still holds it until the new card.
+			s.settleCard, s.settleCarded, s.settleImg = nil, false, nil
 			s.phase = "settle"
 			s.settle = settle.new(m.game, function(side) return string.upper(cmatch.teamName(side, m.game)) end, s.input,
 				s.autoRaise, function(side) return cmatch.raisePolicy(m, side) end)
@@ -416,7 +419,6 @@ local function nextThrow(s)
 			-- first (a card, A to start); against the Playdate the player
 			-- holds it already. Raises the game makes need no one to hold it:
 			-- the card waits for a punishment kubb, or for BY HAND
-			s.settleCard, s.settleCarded, s.settleImg = nil, false, nil
 			settleCard(s)
 			return
 		end
@@ -795,7 +797,7 @@ end
 -- Playdate has not changed hands: the attacker's.
 function scene.holder(s)
 	if s.phase == "settle" then
-		if s.settleCarded then return s.settle.side end
+		if s.settleCarded and s.settle then return s.settle.side end
 		return s.m.game.attacker
 	end
 	if s.phase == "togo" then return s.tg and s.tg.side end
