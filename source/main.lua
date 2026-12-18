@@ -60,6 +60,7 @@ import "savedmatch"
 import "device/crank"
 import "device/raisebudget"
 import "device/enginetune"  -- the engine plays switched off on the device (before any match)
+import "device/errlog"
 import "scenes/games"
 import "scenes/drills"
 import "scenes/players"
@@ -200,6 +201,15 @@ else
 	local benchRun = nil
 	local pending = nil              -- a scene to open on the next frame (from a menu callback)
 	local open, savedMatch
+
+	-- An error the game catches, or one it is about to stop on: printed to the
+	-- console and appended to errors.txt in the Data folder with the version,
+	-- build and scene (device/errlog), so it can be read off the device later.
+	local function logError(where, message)
+		local entry = tw.errlog.write(playdate.file, where, message, playdate.getTime())
+		print("ERROR " .. (entry or tostring(message)))
+	end
+	tw.logError = logError
 
 	-- "debug" in the Data folder shows the developer's items (the practice
 	-- pitch's "Pitch: readout" and "bench") and records the crank traces
@@ -424,7 +434,7 @@ else
 			-- that will not open is set aside and the title opens (savedmatch.open)
 			local opened, err = tw.savedmatch.open("match", function() resumeMatch(saved) end)
 			if not opened then
-				print("could not resume the saved match: " .. tostring(err))
+				logError("resume", "could not resume the saved match: " .. tostring(err))
 				current, kind = nil, nil
 				return open("title")
 			end
@@ -458,8 +468,8 @@ else
 		-- Keep the last complete checkpoint if a rule is still resolving.
 		if budget.paused then return end
 		if kind == "match" and current then
-			local ok = pcall(match.saveNow, current)
-			if not ok then print("save on exit failed") end
+			local ok, err = pcall(match.saveNow, current)
+			if not ok then logError("save on exit", err) end
 		end
 	end
 	function playdate.gameWillTerminate() saveForSystem() end
@@ -483,7 +493,7 @@ else
 	local perfWanted = playdate.file.exists(tw.perfbench.flag)
 	local perfRun = nil
 
-	function playdate.update()
+	local function frame()
 		if autoRun then
 			if tw.autobench.update(autoRun) then autoRun = nil end
 			return
@@ -562,6 +572,22 @@ else
 			title.update(current)
 			if current.exit then return open(current.exit) end
 			title.draw(current)
+		end
+	end
+
+	-- Every frame runs under xpcall so an error is logged with its traceback, the
+	-- version and the scene, then raised again (with that traceback) for the
+	-- system's crash screen. xpcall lets the raise budget yield to the SDK as
+	-- before. A match keeps its last save (before each throw, after each raise),
+	-- which B RESUME opens on the next launch.
+	local function traced(message)
+		return debug.traceback(tostring(message), 2)
+	end
+	function playdate.update()
+		local ok, err = xpcall(frame, traced)
+		if not ok then
+			logError(kind or "launch", err)
+			error(err, 0)
 		end
 	end
 end

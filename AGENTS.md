@@ -90,7 +90,7 @@ nothing else without asking. On Linux (the cloud environment) the Makefile uses
   bit-exact) and its notes, tests and tools are in kubb-engine's `AGENTS.md`.
 - Playdate-only pure modules live in `source/device/` (`version`, `crank`, `frametel`,
   `microbench`, `namepick`, `enginetune`, `batonhand`, `corepieces`, `savetag`, `timedcrank`,
-  `carrycache`), tested on the desktop like the core and kept
+  `carrycache`, `errlog`), tested on the desktop like the core and kept
   free of `playdate.*`.
   Drawing, input and files live in `main.lua`, `input.lua`, `recorder.lua`, `scenes/`,
   `render/` and `selftest/`. In per-frame paths avoid making tables or closures.
@@ -152,6 +152,12 @@ notation, physics, throwing order and tunables are kubb-engine's (its `AGENTS.md
   the performance check names the step it stalled in; delete it too), delete `nolock` when the
   testing is done, and never touch `traces.jsonl`, `frames.jsonl` or `games/` (players'
   recordings and games).
+- **Errors**: every frame runs under `xpcall` in `main.lua`. An error, and each failure the
+  game catches (a resume, the save on exit, a finished match's file), is printed and appended
+  to `errors.txt` in the Data folder with the time, version, build and scene
+  (`device/errlog`; past 32 KB it becomes `errors-1.txt`). A frame's error is then raised
+  again for the system's crash screen; the match was saved after the last action. Read
+  `errors.txt` off the data disk when a player reports a crash.
 
 ## Subsystem notes
 
