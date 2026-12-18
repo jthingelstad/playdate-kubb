@@ -31,3 +31,19 @@ test("short searches in distinct updates never accumulate", function()
 	end
 	expect.eq(b.yields, before)
 end)
+
+test("only a long placement search draws a cue and it draws once", function()
+	local time, shown = 0, 0
+	b.beginFrame(function() return time end, function() shown = shown + 1 end)
+	local worker = coroutine.create(function()
+		for _, t in ipairs { 0, 50, 249, 270, 600 } do
+			time = t
+			b.probe()
+		end
+	end)
+	for _, expected in ipairs { 0, 0, 1, 1, 1 } do
+		assert(coroutine.resume(worker))
+		expect.eq(shown, expected)
+	end
+	expect.eq(coroutine.status(worker), "dead")
+end)

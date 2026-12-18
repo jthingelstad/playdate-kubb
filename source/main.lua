@@ -174,7 +174,7 @@ end
 -- the timing benchmarks (which run their own coroutines) stay synchronous.
 local budget = tw.raisebudget
 local function beginFrame()
-	budget.beginFrame(playdate.getCurrentTimeMilliseconds)
+	budget.beginFrame(playdate.getCurrentTimeMilliseconds, tw.render.ui.checkingPlacement)
 	tw.raising.probe = budget.probe
 end
 

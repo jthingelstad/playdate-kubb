@@ -139,4 +139,19 @@ function ui.fitName(text, w)
 	return out
 end
 
+-- A long placement search can span many refreshes. Leave the group
+-- visible above this single cue and the button labels below it.
+function ui.checkingPlacement()
+	local font, text = ui.label(), "CHECKING PLACEMENT"
+	local w, h = font:getTextWidth(text) + 20, font:getHeight() + 8
+	local x, y = 200 - w // 2, 183
+	gfx.pushContext()
+	gfx.setColor(gfx.kColorBlack)
+	gfx.fillRect(x, y, w, h)
+	gfx.setColor(gfx.kColorWhite)
+	gfx.drawRect(x + 1, y + 1, w - 2, h - 2)
+	ui.text(font, text, 200, y + 4, true, "center")
+	gfx.popContext()
+end
+
 tw.render.ui = ui

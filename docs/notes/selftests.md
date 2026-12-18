@@ -85,7 +85,7 @@ Subsystem notes moved out of `AGENTS.md` (2026-11-17). The hard rules are also i
   reset. The automatic search must yield, then give every piece the same pose
   as a single uninterrupted search. The manual path must wait at the pass
   card. Resign belongs to the attacker while setup is pending and the defender
-  once the card appears. Frames show the next baton, the pass card and the manual raise.
+  once the card appears. Frames show the next baton, the pass card, the manual raise and CHECKING PLACEMENT.
 - `soak`: the device soak for one short match (soak.lua), against Beginner
   (`soak.tune.beginner`), the save read back after every throw; `soak.txt` must end with `soak done`, no error and no failed save check.
 - `resume`: a match driven to turn 3, saved by the scene, read back through the
