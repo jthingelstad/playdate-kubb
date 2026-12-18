@@ -99,4 +99,12 @@ tw.cpu.tune.king.step = enginetune.kingStep
 -- to 89 ms, once, while its aim is shown still for cpuThink (0.9 s): under the 100 ms
 -- the soak counts.
 
+-- The turn 20 device replay in docs/notes/performance.md: the same
+-- neighbours tested at 3,188 possible centres. Cache their projections
+-- only while choosing ends. Keep both original functions for comparison.
+import "device/raisecache"
+local raising = tw.raising
+enginetune.engineRaiseOptions, enginetune.engineObstruction = raising.options, raising.obstruction
+raising.options, raising.obstruction = tw.raisecache.wrap(raising.options, raising.obstruction)
+
 tw.enginetune = enginetune

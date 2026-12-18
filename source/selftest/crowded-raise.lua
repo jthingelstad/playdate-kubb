@@ -27,10 +27,10 @@ end
 tw.selftest.scenarios["crowded-raise"] = {
 	step = function(ctx)
 		local m, ref = position(), position()
-		local probe = tw.raising.probe
-		tw.raising.probe = nil
+		local probe, decide = tw.raising.probe, tw.raising.options
+		tw.raising.probe, tw.raising.options = nil, tw.enginetune.engineRaiseOptions
 		tw.soak.replay(ref)
-		tw.raising.probe = probe
+		tw.raising.probe, tw.raising.options = probe, decide
 		local ok, ms, yields = xpcall(tw.soak.replay, debug.traceback, m)
 		assert(ok, ms)
 		assert(yields > 0 and not tw.raisebudget.paused, "the search never resumed")
@@ -62,6 +62,8 @@ tw.selftest.scenarios["crowded-raise"] = {
 		scene.update(hand)
 		assert(not hand.settleCard and hand.settle.raised == 0)
 		scene.draw(hand)
+		ctx:capture()
+		tw.render.ui.checkingPlacement()
 		ctx:capture()
 		ctx.note = string.format("5 raised, %d yields, same poses, six batons, manual handoff", yields)
 		return true

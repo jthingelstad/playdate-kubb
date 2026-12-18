@@ -728,6 +728,12 @@ poses over 200 updates. The sampled heap peaked 240 KB above its start.
 The device reset log has no Lua backtrace, so confirm any fix by replaying
 the position on hardware before release.
 
+The separate build 29 soak (run 3, new seeds) completed all three matches
+in 39.8 minutes with 35 good save checks. Of 54,043 frames, 1,333 exceeded
+100 ms (2.47%) and 233 exceeded 200 ms (0.43%). A rest-to-aim transition
+took 8,015 ms and grew the heap by 4,222 KB. The lack of a reset on the
+second soak did not clear the problem.
+
 ### Crowded raises on build 30
 
 The engine calls `raising.probe` before testing candidate positions. From
@@ -749,6 +755,27 @@ turn, raises, side, yield count, elapsed time and build. Remove the replay
 copy after the run. A normal soak needs only the flag. The soak measures
 from one scene update to the next, so its slowest entries include any
 intervening yields.
+
+### Reusing placement geometry on build 31
+
+In one `raising.options` call the standing end slides, but its orientation
+and its neighbours stay fixed. After the two ordinary end checks,
+`device/raisecache` stores the four axes and thresholds that
+`rect.overlap` would otherwise construct at every trial. It keeps the
+engine's arithmetic order, including the tolerance at contact, and checks
+the king, stakes and neighbouring kubbs in the same order. The footprint
+of a leaning neighbour still comes from `raising.kubbRect`. Custom obstacles
+and centres outside the prepared box use the original function. The cache
+expires on return or error. The engine still chooses the first clear spot
+and bisects the same intervals. The update can still yield. After 250 ms a
+long search shows CHECKING PLACEMENT once over the previous frame.
+
+On the turn 20 checkpoint the Simulator tried 3,188 spots both ways and
+reached identical poses for all ten pieces. With collection stopped and
+a probe counting calls instead of yielding, one setup took 103.2 ms and
+allocated 17,198 KB without the cache, 13.7 ms and 1,062 KB with it.
+These numbers compare setup work only. The Simulator scenario also
+checks the normal yielding path against an uninterrupted engine search.
 
 ## Drawing speed
 

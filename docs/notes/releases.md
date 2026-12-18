@@ -83,7 +83,7 @@ https://playdate.thingelstad.xyz/throwing-wood/ (that site's repository).
   throws settle 3 to 5% sooner; 40 ms flight frames kept. Benched on the device as build 26
   (telemetry 2026-12-04 and 2026-12-05). A match saved by 1.7.0 (build 26) resumes.
 
-- 3.2.0 (build 30), candidate on Kubb Engine 3.2.0. The crowned king and two kubbs
+- 3.2.0 (build 31), candidate on Kubb Engine 3.2.0. The crowned king and two kubbs
   join the new Throwing Wood lettering on the title and launcher. Easy gives you
   more time to release. Standard and Hard keep their timing. Close drives hit
   harder. The crank still sets power and release timing still affects elevation.
@@ -95,7 +95,9 @@ https://playdate.thingelstad.xyz/throwing-wood/ (that site's repository).
   who goes next, even on a six-player team. Throw for First shows the deciding
   millimetres in a close call. POWER ON and ON TIME distinguish the two marks.
   Build 30 splits the search for room to stand tightly packed kubbs across
-  frames so the Playdate can keep responding during a raise.
+  frames so the Playdate can keep responding during a raise. Build 31
+  reuses the measurements of neighbouring pieces during the search.
+  CHECKING PLACEMENT appears when the search takes a while.
   **Finish your current match before updating.** Games in progress on 1.7.1 cannot
   resume. Players, histories, completed games and drill records carry over.
 

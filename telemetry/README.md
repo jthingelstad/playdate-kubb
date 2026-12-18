@@ -195,3 +195,4 @@ use the second launch. The saved position is from a scripted test match.
 | `run2-build-29-engine-3.2.0-perfbench.txt` | Completed all five throws. |
 | `run2-build-29-engine-3.2.0-soak-cut-short.txt` | Watchdog reset in match 1. No match totals. |
 | `run2-build-29-soak-match.json`, `run2-build-29-watchdog-reset.txt` | Last scripted checkpoint and corresponding device log entry. |
+| `run3-build-29-engine-3.2.0-soak.txt` | Three fresh matches, 260 throws and 35 good save checks. One transition lasted 8,015 ms. |
