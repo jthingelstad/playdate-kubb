@@ -777,6 +777,34 @@ allocated 17,198 KB without the cache, 13.7 ms and 1,062 KB with it.
 These numbers compare setup work only. The Simulator scenario also
 checks the normal yielding path against an uninterrupted engine search.
 
+#### Hardware replay and soak results
+
+On December 17, the same checkpoint reached team B's first baton after
+five raises on both builds. The whole setup took 35,526 ms (1,058 yields)
+on build 30 and 4,415 ms (124 yields) on build 31. This includes loading
+the save. A crowded raise can still take several seconds.
+
+The fresh matches after each replay used different seeds. Both sets
+finished with no errors or failed save checks. Match 2 on each build
+reached the scripted limit and resigned on turn 25. The other four games
+ended at the king. Runs 4 and 5 are in `telemetry/2026-12-17/bench/`.
+
+| Device soak | Build 30 | Build 31 |
+| --- | ---: | ---: |
+| Minutes including replay | 73.9 | 65.7 |
+| Throws / successful save checks | 458 / 64 | 418 / 57 |
+| Recorded updates | 97,281 | 88,201 |
+| Over 100 ms | 2,529 (2.60%) | 2,529 (2.87%) |
+| Over 200 ms | 450 (0.46%) | 405 (0.46%) |
+| Longest interval including yields (ms) | 21,648 | 489 |
+| Highest sampled heap (KB) | 7,011 | 2,895 |
+| After collection at end of third match (KB) | 2,357 | 2,340 |
+
+The replay is timed separately from the match updates. Compare the
+identical replay for the speed gain. The soak counts show how often long
+updates occurred across different matches. Build 26 had 0.36% over
+200 ms with a different third match (Kid instead of Beginner).
+
 ## Drawing speed
 
 On the device a graphics call costs 20 to 50 us (a small `fillPolygon` 41 us,
