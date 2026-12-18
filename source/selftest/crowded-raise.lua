@@ -47,9 +47,14 @@ tw.selftest.scenarios["crowded-raise"] = {
 		-- legal ends before anyone chooses one. The pass card must wait.
 		local before = tw.raisebudget.yields
 		local scene = tw.scenes.match
+		-- Resign can arrive from the System Menu before settle.new returns.
+		-- Even with a previous turn's card, the new defender has no handoff yet.
+		local loading = { m = position(), phase = "settle", settleCarded = true }
+		scene.resign(loading)
+		assert(loading.resignWanted and loading.resignSide == "B")
 		local hand = scene.new(tw.input.scripted({ { press = { "a" } } }),
 			{ resume = position(), noSave = true, noFile = true })
-		assert(hand.phase == "settle" and hand.settleCard)
+		assert(hand.phase == "settle" and hand.settleCard and scene.holder(hand) == "A")
 		assert(hand.settle.raised == 0 and tw.raisebudget.yields > before)
 		scene.enter()
 		scene.draw(hand)
