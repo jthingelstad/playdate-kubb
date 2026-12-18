@@ -1,0 +1,35 @@
+
+soak 2026-12-17 20:19: 3 matches, max 24 turns; memory 2301 KB
+replay turn 20: raised 5, B baton, 1058 yields, 35526 ms, build 30
+match 1 (seed 850875602): finished; turn 15, throws 145, winner A (king)
+  frames 30079, over 100 ms 866, over 200 ms 140; memory 2002 KB -> 2374 KB after collection, most 7011 KB
+  save checks 20, failed 0
+  slowest ms:
+    21648 play/rest -> aim (update 21599, phys 0 in 0 steps, draw 49; awake 0 of 0; mem +4593 KB)
+    381 play/flight -> rest (update 349, phys 61 in 7 steps, draw 30; awake 1 of 21; mem +35 KB)
+    375 play/flight -> rest (update 342, phys 66 in 5 steps, draw 30; awake 1 of 21; mem +34 KB)
+    366 play/flight -> rest (update 330, phys 92 in 11 steps, draw 35; awake 1 of 21; mem +29 KB)
+    365 play/flight -> rest (update 338, phys 64 in 5 steps, draw 26; awake 1 of 16; mem +33 KB)
+    360 play/flight -> rest (update 332, phys 83 in 10 steps, draw 26; awake 1 of 19; mem +34 KB)
+match 2 (seed 850877003): finished; turn 25, throws 233, winner B (resigned)
+  frames 49208, over 100 ms 1306, over 200 ms 238; memory 2373 KB -> 2350 KB after collection, most 5920 KB
+  save checks 33, failed 0
+  slowest ms:
+    9368 play/rest -> aim (update 9316, phys 0 in 0 steps, draw 50; awake 0 of 0; mem +2135 KB)
+    477 play/flight -> rest (update 418, phys 94 in 7 steps, draw 58; awake 1 of 19; mem +43 KB)
+    461 play/flight -> rest (update 397, phys 66 in 5 steps, draw 62; awake 1 of 21; mem +42 KB)
+    454 play/flight -> rest (update 406, phys 86 in 7 steps, draw 46; awake 1 of 15; mem +39 KB)
+    448 play/flight -> rest (update 418, phys 88 in 7 steps, draw 29; awake 1 of 22; mem +43 KB)
+    436 play/flight -> rest (update 402, phys 44 in 5 steps, draw 33; awake 1 of 20; mem +42 KB)
+match 3 (seed 850879270, Beginner): finished; turn 11, throws 80, winner A (king)
+  frames 17994, over 100 ms 357, over 200 ms 72; memory 2350 KB -> 2357 KB after collection, most 2713 KB
+  save checks 11, failed 0
+  slowest ms:
+    312 play/flight -> rest (update 264, phys 79 in 6 steps, draw 46; awake 1 of 22; mem +29 KB)
+    300 play/flight -> rest (update 272, phys 78 in 9 steps, draw 26; awake 1 of 23; mem +25 KB)
+    299 play/flight -> rest (update 267, phys 88 in 6 steps, draw 30; awake 1 of 18; mem +28 KB)
+    298 play/flight -> rest (update 269, phys 54 in 6 steps, draw 28; awake 1 of 21; mem +28 KB)
+    293 play/flight -> rest (update 260, phys 65 in 5 steps, draw 31; awake 1 of 20; mem +28 KB)
+    290 play/flight -> rest (update 259, phys 79 in 4 steps, draw 29; awake 2 of 23; mem +27 KB)
+soak summary: 3 matches, 0 ended by an error, 97281 frames, 450 over 200 ms, 73.9 min
+soak done

@@ -184,9 +184,9 @@ after a full collection 1889 KB.
 
 ## 2026-12-17
 
-Game 3.2.0 build 29, Kubb Engine 3.2.0. The [device comparison and turn 20
+Game 3.2.0 builds 29 to 31, Kubb Engine 3.2.0. The [device comparison and turn 20
 replay](../docs/notes/performance.md#engine-320-and-game-320-build-29-on-the-device)
-use the second launch. The saved position is from a scripted test match.
+use runs 2 through 5. The saved position is from a scripted test match.
 
 | Bench file | Run |
 | --- | --- |
@@ -196,3 +196,5 @@ use the second launch. The saved position is from a scripted test match.
 | `run2-build-29-engine-3.2.0-soak-cut-short.txt` | Watchdog reset in match 1. No match totals. |
 | `run2-build-29-soak-match.json`, `run2-build-29-watchdog-reset.txt` | Last scripted checkpoint and corresponding device log entry. |
 | `run3-build-29-engine-3.2.0-soak.txt` | Three fresh matches, 260 throws and 35 good save checks. One transition lasted 8,015 ms. |
+| `run4-build-30-engine-3.2.0-soak.txt` | Turn 20 replay in 35,526 ms. Three fresh matches, 458 throws and 64 good save checks. |
+| `run5-build-31-engine-3.2.0-soak.txt` | Same replay in 4,415 ms. Three fresh matches, 418 throws and 57 good save checks. |
