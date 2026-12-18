@@ -52,9 +52,9 @@ stands, the listing assets and the accessibility disclosure).
   (`tw.version.text`; the engine's from `source/engine/version.lua`). The build number is
   not in the label: it stays in pdxinfo and `tw.version.build`, and the bench logs print it
   on its own as `build 17`.
-  The zip is published on files.thingelstad.com and linked from
-  https://playdate.thingelstad.xyz/throwing-wood/ (that site's repository). Each release so
-  far: `docs/notes/releases.md`.
+  Since 3.2.0 the Playdate games site hosts the ZIP under `public/throwing-wood/downloads/`.
+  Both https://playdate.thingelstad.xyz/throwing-wood/ and https://throwingwood.com/playdate/
+  link to that file. See `docs/notes/releases.md` for the release history.
 
 Tools are called by full path: SDK at `~/Developer/PlaydateSDK` (no `PLAYDATE_SDK_PATH`),
 `/opt/homebrew/opt/lua@5.4/bin/lua5.4` (keg-only), `/opt/homebrew/bin/node`. Install

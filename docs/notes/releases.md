@@ -3,8 +3,9 @@
 The release history moved out of `AGENTS.md` (2026-11-17). How to make a release is in
 `AGENTS.md` ("Commands", `make release`).
 
-The zip is published on files.thingelstad.com and linked from
-https://playdate.thingelstad.xyz/throwing-wood/ (that site's repository).
+The [Playdate games site](https://playdate.thingelstad.xyz/throwing-wood/#try) hosts
+the sideload ZIP from 3.2.0 onward. The [Throwing Wood site](https://throwingwood.com/playdate/#get)
+links to the same file. Earlier downloads remain on files.thingelstad.com.
 
 - 0.1.0 (build 2), 2026-11-14: the first for friends.
 - 0.2.0 (build 3), 2026-11-14: HOW TO THROW walks through the real crank; drills set the
@@ -83,7 +84,8 @@ https://playdate.thingelstad.xyz/throwing-wood/ (that site's repository).
   throws settle 3 to 5% sooner; 40 ms flight frames kept. Benched on the device as build 26
   (telemetry 2026-12-04 and 2026-12-05). A match saved by 1.7.0 (build 26) resumes.
 
-- 3.2.0 (build 31), candidate on Kubb Engine 3.2.0. The crowned king and two kubbs
+- [3.2.0 (build 31)](https://playdate.thingelstad.xyz/throwing-wood/downloads/ThrowingWood-3.2.0.pdx.zip), 2026-12-18,
+  on Kubb Engine 3.2.0. The crowned king and two kubbs
   join the new Throwing Wood lettering on the title and launcher. Easy gives you
   more time to release. Standard and Hard keep their timing. Close drives hit
   harder. The crank still sets power and release timing still affects elevation.
