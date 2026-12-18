@@ -272,7 +272,8 @@ local function finishMatch(s)
 		s.file, s.finalized = s.completion.path, true
 		s.completion = nil
 	else
-		print("Could not save finished match: " .. tostring(err))
+		local msg = "Could not save finished match: " .. tostring(err)
+		if tw.logError then tw.logError("finish", msg) else print(msg) end
 	end
 	return ok
 end
